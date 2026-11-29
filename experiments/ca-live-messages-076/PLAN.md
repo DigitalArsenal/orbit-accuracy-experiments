@@ -1,0 +1,90 @@
+# Conjunction warnings against live provider messages, at each provider's own limits, days and method
+
+Stack issue DigitalArsenal/spacedatanetwork-stack#1296. This file is the registration. It replaces
+`experiments/ca-public-limits-076/` (a simulation, registered the same day and stopped before any count was read) on the
+owner's words of 2026-11-29: "our methodology and days run should match the others exactly" and "we need to compare to
+live messages, not a simulation. the rigor here must be whitepaper worthy to pass muster with reviewers".
+
+## Question
+
+When a catalog made from public data (and operator ephemerides where an operator publishes them) is screened the way
+each provider screens, over that provider's own look-ahead and at that provider's own published limits, how do its
+warnings compare with the provider's live messages: how many of the provider's events does it also report, how many
+warnings does it raise that the provider never raised, and how early?
+
+## Live reference lists
+
+| List | What it is | In the archive |
+| --- | --- | --- |
+| R1 Space-Track public conjunction messages (`cdm_public`) | every message has collision probability 1e-4 or more and a closest approach within 3 days: the provider's emergency list, from its own precise catalog | one file a day since 2026-10-11 |
+| R2 CelesTrak SOCRATES Plus | every pass under 5 km in the next 7 days, public sets on SGP4, active payloads against everything | one run on 2026-10-28, daily runs since 2026-11-21 |
+
+Not available as live lists, and therefore not scored: TraCSS public notifications (announced, not yet served), full
+Space-Track messages (operator agreement), SpaceX (publishes its limits, not its events). The TraCSS and SpaceX limits
+are applied to our own screens and reported as counts only, with no claim of right or wrong.
+
+## Arms (all causal: nothing created after the screening epoch is read)
+
+- S: the newest public element set on SGP4 (what SOCRATES Plus flies).
+- X: SGP4-XP record built from public set history.
+- A: SDN-AP 0.7.6 record built from public set history.
+- O: A, with the operator's own ephemeris where one is published before the epoch.
+
+Builds: `space-data-network-modules` `a25262626af865b19561ff49e0ee1195941bb802` (SDN-AP 0.7.6, catalog-builder 0.2.8,
+gp-error-model 0.19.3, conjunction-assessment 0.19.3), hashes in `config.json` of the stopped simulation folder.
+
+## Method, matched to each provider
+
+**Space-Track (R1).** Screening epochs every 8 hours (the handbook's re-screening interval). At each epoch every arm
+screens the whole catalog 3 days ahead and reports an event when its predicted miss is 1 km or less and its collision
+probability is 1e-4 or more (near Earth; 5 km or less in deep space), the handbook's emergency criteria. An arm's
+collision probability uses that arm's own position uncertainty. An arm event and a provider event are the same event
+when the pair is the same and the closest approaches are within 60 s.
+
+**CelesTrak (R2).** At each archived run's epoch, with the element sets that run used, every arm screens active payloads
+against the catalog 7 days ahead and lists every pass under 5 km. Arm S must reproduce the published list (parity)
+before any other arm is read.
+
+**TraCSS and SpaceX limits (counts only).** The same epochs; TraCSS's screening volumes over 5 days (low orbit) and 10
+days (above); SpaceX's 3e-7, 1e-6 and miss box judged 12 hours before closest approach, and 1e-5 at 48 hours.
+
+## Endpoints
+
+Primary (R1), per arm against S, paired by event:
+
+1. Recall: the share of the provider's events the arm reports at or before the provider's first message.
+2. Extra warnings per day: events the arm reports that the provider never reports.
+3. Miss-distance error against the provider's last message before closest approach (median, and worst 1 in 20).
+
+Secondary: lead time of first report; the same three by orbit band and by object type; R2 list agreement (shared, only
+ours, only theirs) per arm; for pairs where both objects have an independent truth orbit (operator ephemeris issued
+later, precise orbit), which list was right.
+
+Rule for reading endpoint 1 and 2 at the probability limit: an arm's probability counts are confirmatory only for
+orbit groups whose position uncertainty passes the realism check registered in `ca-rollup-075` (held-out containment
+inside its limits). For every other group the distance part alone is reported and the probability counts are printed
+as "uncertainty not validated".
+
+## Windows
+
+- Development: every archived day up to 2026-11-29. These days have been read by earlier work, and the 0.7.6 builds
+  were made on 2026-11-27, so nothing from them is a confirmatory result. They size the test and prove the code.
+- Confirmatory: closest approaches from 2026-11-30T00:00Z to 2026-12-13T24:00Z, run once on or after 2026-12-14, code
+  and builds frozen at the commit that merges this file's last amendment before 2026-11-30T00:00Z.
+
+## Statistics
+
+Paired differences between arms on the same events; 95% intervals from a cluster bootstrap over objects and days
+(10,000 draws); Holm's correction across the three primary endpoints and the two comparisons (A against S, O against
+S); a primary is confirmed only when its corrected interval excludes no difference. Fewer than 300 provider events in
+the confirmatory window reads INSUFFICIENT. Every exclusion is counted by reason in the output. Aggregates only are
+published: no message row, no object identifier.
+
+## What this cannot show
+
+- The reference is each provider's own assessment, not ground truth: an "extra" warning is a warning the provider did
+  not raise, which is a false warning only if the provider's precise catalog was right.
+- R1 holds only events past the provider's emergency limit; agreement below that limit cannot be scored.
+- R2 is made from the same public sets as arm S; it is a list to compare with, not a truth.
+- The registered test `conjunction-miss-from-public-sets` (looks on 2026-11-24, 12-01 and 12-15) is a separate
+  registration on the same feed and is not changed or re-read here.
