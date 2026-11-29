@@ -1,37 +1,53 @@
 #!/usr/bin/env node
-// Item 5 (#1128 / #976): Build Live Full-Catalog 3-Arm Snapshot (32,988 objects, T0 = 2026-11-24T17:00:00Z)
-// Runs every object through compiled flows/catalog-builder 0.2.7 + analysis/gp-error-model 0.19.3
-// (capturing the ANNOTATED $OCM with native empirical covariance on ALL AP and SGP4-XP branches!)
-// plus stock Space-Track public GP $OMM for SGP4.
-// Strict pre-T0 causality: GP snapshot <= T0, 21-day gp_history <= T0, SpaceX 16-57Z cycle < T0, causal SPW.
+// ca-live-messages-076 (stack #1296): build the arm records of one screening epoch T0 for every object
+// (PLAN.md arms and Amendment 1, points 1 and 2):
+//   S  sgp4-catalog.omm.bin       each object's newest public set created at or before T0
+//   X  xp-public-catalog.ocm.bin  SGP4-XP records from public set history only
+//   A  ap-public-catalog.ocm.bin  SDN-AP 0.7.6 records from public set history only
+//   O  ap-catalog.ocm.bin         A, with the operator's ephemeris where one was captured before T0
+// Causal: public sets created at or before T0 (21 days of history), the newest operator ephemeris cycle captured
+// before T0, space weather retrieved before T0. Inputs created after T0 are counted in build-summary.json.
 //
-// Usage:
-//   SDN_MODULES_ROOT=... node build-live-catalog-075.mjs --workers 14 [--smoke]
+//   SDN_MODULES_ROOT=... node build-live-catalog.mjs --t0 2026-12-02T00:00:00Z [--out <dir>] [--workers 8]
+//     [--objects <list.json>] [--smoke] [--operator-cycle <name>] [--weather-cutoff YYYY-MM-DD]
+//     [--patch-from <an earlier build of the same T0>]   (rebuild only what that build lacks; reuse the rest)
+// Safe to re-run: finished worker shards are kept and only missing ones run.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import {
-  DAY_MS, nowUtc, utcMs, dayStr, sha256File,
-  loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords,
-} from './lib.mjs';
+import { DAY_MS, nowUtc, utcMs, dayStr, sha256File, loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords } from './lib.mjs';
+import { newestPublicSets, cycleBefore, CADENCE_NOTE } from './match-lib.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const OAE = path.resolve(path.dirname(SELF), '../..');
 const MODULES = process.env.SDN_MODULES_ROOT || path.resolve(OAE, '../../main-packages/space-data-network-modules');
 const ARCHIVE = process.env.SDN_ARCHIVE_ROOT || '/opt/data/sdn-archive';
-const LIVE_DIR = process.env.SDN_LIVE_CATALOG_DIR || path.join(OAE, 'runs/ca-live-messages-076/live-20261124');
-const T0_ISO = '2026-11-24T17:00:00.000Z';
-const T0_MS = Date.parse(T0_ISO);
-const SL_CYCLE = '2026-11-24T16-57-57-960Z';
-const WEATHER_CUTOFF = '2026-11-24';
-
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : d; };
 const has = (k) => process.argv.includes(k);
 
-// Drive catalog-builder 0.2.7 + gp-error-model 0.19.3 capturing the FINAL ANNOTATED $OCM (with native covariance!)
-async function buildAnnotatedBatch({ sds, kind, nowMs, seeds, historyByNorad, ephemeridesByNorad, weatherRecords, reusable }) {
+const T0_MS = Date.parse(arg('--t0') ?? '');
+if (!Number.isFinite(T0_MS)) throw new Error('--t0 <ISO> is required');
+const T0_ISO = new Date(T0_MS).toISOString();
+const T0_TAG = T0_ISO.replace(/[-:]/g, '').slice(0, 13) + 'Z';
+const LIVE_DIR = path.resolve(arg('--out') ?? process.env.SDN_LIVE_CATALOG_DIR ?? path.join(OAE, 'runs/ca-live-messages-076', `live-${T0_TAG}`));
+const CYCLES_DIR = path.join(ARCHIVE, 'operator-capture/cycles');
+const WEATHER_FILES = (d) => [`hac/gfz-kp/2026/${d}/Kp_ap_Ap_SN_F107_nowcast.txt`,
+  ...['daily-solar-indices.txt', 'daily-geomagnetic-indices.txt', 'sgarf.txt'].map((f) => `hac/noaa-swpc/2026/${d}/${f}`)];
+
+/** The newest day whose space-weather files were all retrieved at or before T0. */
+function weatherCutoffFor(t0Ms) {
+  for (let k = 0; k < 5; k++) {
+    const d = dayStr(t0Ms - k * DAY_MS);
+    const files = WEATHER_FILES(d).map((f) => path.join(ARCHIVE, f)).filter((f) => fs.existsSync(f));
+    if (files.length && files.every((f) => fs.statSync(f).mtimeMs <= t0Ms)) return d;
+  }
+  throw new Error(`no space-weather files retrieved before ${T0_ISO}`);
+}
+
+// One batch of objects through the compiled catalog-builder flow; returns each object's final record.
+async function buildBatch({ sds, kind, nowMs, seeds, historyByNorad, ephemeridesByNorad, weatherRecords, reusable }) {
   const { fb, sdkBrowser, sdkRuntime, OMM_MOD, OCM_MOD, CAT_MOD, QRP_MOD, pack, frame, splitPrefixed } = sds;
   const controlDir = path.join(MODULES, 'flows/catalog-builder/dist/flow/control');
   const manifest = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'plugin-manifest.json'), 'utf8'));
@@ -181,59 +197,68 @@ function sizePrefix(buf) {
   return out;
 }
 
-function prepareInputs(workers, smoke) {
+/** Records of a catalog file by catalog number. */
+function recordsByNorad(sds, file, isOmm) {
+  const map = new Map();
+  if (!fs.existsSync(file)) return map;
+  const buf = fs.readFileSync(file);
+  for (let i = 0; i < buf.length;) {
+    const sz = buf.readUInt32LE(i);
+    const body = buf.subarray(i + 4, i + 4 + sz);
+    const id = isOmm ? sds.OMM_MOD.OMM.getRootAsOMM(new sds.fb.ByteBuffer(body)).NORAD_CAT_ID() : sds.OCM_MOD.OCM.getRootAsOCM(new sds.fb.ByteBuffer(body)).METADATA()?.NORAD_CAT_ID();
+    map.set(id, buf.subarray(i, i + 4 + sz));
+    i += 4 + sz;
+  }
+  return map;
+}
+
+async function prepareInputs(workers, smoke) {
   const prepDir = path.join(LIVE_DIR, 'prep');
   const metaPath = path.join(prepDir, 'meta.json');
+  const key = { workers, smoke, t0: T0_ISO, objectsFile: arg('--objects'), patchFrom: arg('--patch-from') ? path.resolve(arg('--patch-from')) : null };
   if (fs.existsSync(metaPath)) {
     const m = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-    if (m.workers === workers && m.smoke === smoke) return m;
+    if (Object.entries(key).every(([k, v]) => m[k] === v)) return m;
   }
   fs.mkdirSync(prepDir, { recursive: true });
-  console.log(`${nowUtc()} Preparing 2026-11-24 live catalog inputs (workers=${workers}, smoke=${smoke})...`);
-  const gpSnap = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ARCHIVE, 'spacetrack/gp/2026/2026-11-24.json.gz'))));
-  const seedByNorad = new Map();
-  for (const r of gpSnap) {
-    const id = Number(r.NORAD_CAT_ID);
-    const cMs = utcMs(r.CREATION_DATE), eMs = utcMs(r.EPOCH);
-    if (cMs > T0_MS || eMs >= T0_MS) continue;
-    const prev = seedByNorad.get(id);
-    if (!prev || eMs > utcMs(prev.EPOCH)) seedByNorad.set(id, r);
-  }
-  let norads = [...seedByNorad.keys()].sort((a, b) => a - b);
+  console.log(`${nowUtc()} Preparing inputs for T0 ${T0_ISO} (workers=${workers})...`);
+  const sds = await loadSdsAndSdk(MODULES);
+
+  // Starting sets: every object's newest public set created at or before T0 (Amendment 1, point 2).
+  const newest = newestPublicSets(ARCHIVE, T0_MS);
+  if (!newest.historyReachesT0) throw new Error(`the public set history in the archive does not reach ${T0_ISO} yet`);
+  let norads = [...newest.sets.keys()].sort((a, b) => a - b);
   if (smoke) norads = norads.slice(0, 140);
-  // --objects <file.json>: build only the listed catalog numbers (a small test catalog).
-  if (arg('--objects')) {
-    const keep = new Set(JSON.parse(fs.readFileSync(arg('--objects'), 'utf8')).map(Number));
-    norads = [...seedByNorad.keys()].filter((id) => keep.has(id)).sort((a, b) => a - b);
+  if (key.objectsFile) {
+    const keep = new Set(JSON.parse(fs.readFileSync(key.objectsFile, 'utf8')).map(Number));
+    norads = norads.filter((id) => keep.has(id));
   }
   const want = new Set(norads);
+  const seedOf = (id) => newest.sets.get(id).r;
 
-  const slDir = path.join(ARCHIVE, 'operator-capture/cycles', SL_CYCLE);
-  const slSet = new Set(fs.readdirSync(slDir).filter((f) => f.endsWith('.ocm')).map((f) => Number(f.slice(0, -4))));
+  // Operator ephemerides: the newest cycle captured before T0.
+  const cycle = arg('--operator-cycle') ? { name: arg('--operator-cycle') } : cycleBefore(fs.readdirSync(CYCLES_DIR), T0_MS);
+  if (!cycle) throw new Error(`no operator ephemeris cycle before ${T0_ISO}`);
+  const slDir = path.join(CYCLES_DIR, cycle.name);
+  const slFiles = fs.readdirSync(slDir).filter((f) => f.endsWith('.ocm'));
+  const slSet = new Set(slFiles.map((f) => Number(f.slice(0, -4))));
+  const operatorFilesAfterT0 = slFiles.filter((f) => want.has(Number(f.slice(0, -4))) && fs.statSync(path.join(slDir, f)).mtimeMs > T0_MS).length;
+  const weatherCutoff = arg('--weather-cutoff') ?? weatherCutoffFor(T0_MS);
+  const weatherFilesAfterT0 = WEATHER_FILES(weatherCutoff).map((f) => path.join(ARCHIVE, f)).filter((f) => fs.existsSync(f) && fs.statSync(f).mtimeMs > T0_MS).length;
 
-  // Load 21-day gp_history strictly <= T0
+  // 21 days of public set history created at or before T0.
   const fromMs = T0_MS - 21 * DAY_MS;
-  const fromDay = dayStr(fromMs - DAY_MS);
-  const toDay = dayStr(T0_MS);
+  const fromDay = dayStr(fromMs - DAY_MS), toDay = dayStr(T0_MS);
   const histDir = path.join(ARCHIVE, 'spacetrack/gp_history/by-creation/2026');
   const files = fs.readdirSync(histDir).filter((f) => f.endsWith('.json.gz')).filter((f) => {
     const m = /^(\d{4}-\d{2}-\d{2})/.exec(f);
     return m && m[1] >= fromDay && m[1] <= toDay;
   }).sort();
-
-  const histByNorad = new Map(norads.map((id) => [id, new Map()]));
-  for (const id of norads) {
-    const s = seedByNorad.get(id);
-    histByNorad.get(id).set(s.EPOCH, s);
-  }
+  const histByNorad = new Map(norads.map((id) => [id, new Map([[seedOf(id).EPOCH, seedOf(id)]])]));
   for (const f of files) {
-    const mStart = /^(\d{4}-\d{2}-\d{2}T\d{2}\d{2}\d{2}Z)/.exec(f);
-    if (mStart) {
-      const ts = mStart[1].replace(/T(\d{2})(\d{2})(\d{2})Z/, 'T$1:$2:$3Z');
-      if (Date.parse(ts) > T0_MS) continue;
-    }
-    const arr = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(histDir, f))));
-    for (const r of arr) {
+    const mStart = /^(\d{4}-\d{2}-\d{2})T(\d{2})(\d{2})(\d{2})Z/.exec(f);
+    if (mStart && Date.parse(`${mStart[1]}T${mStart[2]}:${mStart[3]}:${mStart[4]}Z`) > T0_MS) continue;
+    for (const r of JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(histDir, f))))) {
       const id = Number(r.NORAD_CAT_ID);
       if (!want.has(id)) continue;
       const cMs = utcMs(r.CREATION_DATE), eMs = utcMs(r.EPOCH);
@@ -242,141 +267,178 @@ function prepareInputs(workers, smoke) {
     }
   }
 
+  // What to build: everything, or (patch) only what the earlier build of this T0 lacks.
+  const tasksOf = new Map();
+  const patch = { reuse: { X: 0, A: 0, O: 0 }, rebuiltForStartingSet: 0, rebuiltPublicOnly: 0 };
+  let oldSeeds = null;
+  if (key.patchFrom) {
+    const oldSummary = JSON.parse(fs.readFileSync(path.join(key.patchFrom, 'build-summary.json'), 'utf8'));
+    if (Date.parse(oldSummary.t0) !== T0_MS) throw new Error(`--patch-from was built for ${oldSummary.t0}, not ${T0_ISO}`);
+    oldSeeds = new Map();
+    for (const [id, rec] of recordsByNorad(sds, path.join(key.patchFrom, 'sgp4-catalog.omm.bin'), true)) {
+      const o = sds.OMM_MOD.OMM.getRootAsOMM(new sds.fb.ByteBuffer(rec.subarray(4)));
+      oldSeeds.set(id, `${o.EPOCH()}|${o.CREATION_DATE()}`);
+    }
+  }
+  const norm = (s) => String(s).replace(' ', 'T').replace(/Z$/, '');
+  for (const id of norads) {
+    const s = seedOf(id), eph = slSet.has(id);
+    if (!oldSeeds) { tasksOf.set(id, eph ? ['A', 'O', 'X'] : ['A', 'X']); continue; }
+    const same = oldSeeds.get(id) === `${norm(s.EPOCH)}|${norm(s.CREATION_DATE)}`;
+    if (!same) { tasksOf.set(id, eph ? ['A', 'O', 'X'] : ['A', 'X']); patch.rebuiltForStartingSet++; } else if (eph) { tasksOf.set(id, ['A', 'X']); patch.rebuiltPublicOnly++; patch.reuse.O++; } else { patch.reuse.X++; patch.reuse.A++; patch.reuse.O++; }
+  }
+
+  let inputRows = 0, inputsCreatedAfterT0 = 0;
+  const todo = norads.filter((id) => tasksOf.has(id));
   for (let w = 0; w < workers; w++) {
     const rows = [];
-    for (let i = w; i < norads.length; i += workers) {
-      const id = norads[i];
+    for (let i = w; i < todo.length; i += workers) {
+      const id = todo[i];
       const hist = [...histByNorad.get(id).values()].sort((a, b) => utcMs(a.EPOCH) - utcMs(b.EPOCH));
-      rows.push({ norad: id, seed: seedByNorad.get(id), hist, hasOpEph: slSet.has(id) });
+      for (const r of hist) { inputRows++; if (!(utcMs(r.CREATION_DATE) <= T0_MS)) inputsCreatedAfterT0++; }
+      rows.push({ norad: id, seed: seedOf(id), hist, hasOpEph: slSet.has(id), tasks: tasksOf.get(id) });
     }
     fs.writeFileSync(path.join(prepDir, `shard-${w}.json`), JSON.stringify(rows));
   }
-  const meta = { workers, smoke, objects: norads.length, operatorOcmsAvailable: norads.filter((id) => slSet.has(id)).length, t0: T0_ISO };
+  // Arm S records (and the build's object list) in catalog-number order.
+  fs.writeFileSync(path.join(LIVE_DIR, 'sgp4-catalog.omm.bin'), Buffer.concat(norads.map((id) => gpJsonToOmm(seedOf(id), sds, true))));
+  fs.writeFileSync(path.join(prepDir, 'objects.json'), JSON.stringify(norads));
+  fs.writeFileSync(path.join(prepDir, 'plan.json'), JSON.stringify(Object.fromEntries(todo.map((id) => [id, { tasks: tasksOf.get(id), eph: slSet.has(id) }]))));
+  const meta = {
+    ...key, objects: norads.length, toBuild: todo.length, operatorCycle: cycle.name,
+    operatorOcmsAvailable: norads.filter((id) => slSet.has(id)).length, weatherCutoff,
+    seedRule: 'newest public set created at or before T0 (latest creation; a tie goes to the later epoch)',
+    audit: { setsRead: newest.counts.read, setsCreatedAfterT0Skipped: newest.counts.createdAfterT0, inputRows, inputsCreatedAfterT0, operatorFilesAfterT0, weatherFilesAfterT0 },
+    patch: key.patchFrom ? patch : null,
+  };
   fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2));
-  console.log(`${nowUtc()} Prepared ${norads.length} objects (${meta.operatorOcmsAvailable} with SpaceX ephemerides)`);
+  console.log(`${nowUtc()} Prepared ${norads.length} objects (${meta.operatorOcmsAvailable} with operator ephemerides in ${cycle.name}); ${todo.length} to build`);
   return meta;
 }
 
 async function runWorker(w, total) {
   const t0 = Date.now();
+  const meta = JSON.parse(fs.readFileSync(path.join(LIVE_DIR, 'prep/meta.json'), 'utf8'));
   const sds = await loadSdsAndSdk(MODULES);
-  const { sdkBrowser, sdkIso, OCM_MOD, fb } = sds;
+  const { sdkBrowser, sdkIso } = sds;
   const manifest = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'plugin-manifest.json'), 'utf8'));
-  const shardPath = path.join(LIVE_DIR, 'prep', `shard-${w}.json`);
-  const items = JSON.parse(fs.readFileSync(shardPath, 'utf8'));
-  const weatherRecords = buildCausalSpwRecords({
-    archiveRoot: ARCHIVE, sds,
-    firstDate: dayStr(T0_MS - 35 * DAY_MS),
-    lastDate: dayStr(T0_MS + 14 * DAY_MS),
-    cutoffDate: WEATHER_CUTOFF,
-  });
-  const slDir = path.join(ARCHIVE, 'operator-capture/cycles', SL_CYCLE);
-
+  const items = JSON.parse(fs.readFileSync(path.join(LIVE_DIR, 'prep', `shard-${w}.json`), 'utf8'));
+  const weatherRecords = buildCausalSpwRecords({ archiveRoot: ARCHIVE, sds, firstDate: dayStr(T0_MS - 35 * DAY_MS), lastDate: dayStr(T0_MS + 14 * DAY_MS), cutoffDate: meta.weatherCutoff });
+  const slDir = path.join(CYCLES_DIR, meta.operatorCycle);
   const reusable = {
     chain: await sdkIso.createStandaloneHarness('browser', path.join(MODULES, 'flows/catalog-builder/dist/isomorphic/module.wasm'), { surface: 'direct', enableBrowserWasiThreads: false }),
     gp: await sdkBrowser.createBrowserModuleHarness({ wasmSource: fs.readFileSync(path.join(MODULES, 'analysis/gp-error-model/dist/isomorphic/module.wasm')), manifest: manifest(path.join(MODULES, 'analysis/gp-error-model')), surface: 'direct' }),
     composer: await sdkBrowser.createBrowserModuleHarness({ wasmSource: fs.readFileSync(path.join(MODULES, 'analysis/catalog-composer/dist/isomorphic/module.wasm')), manifest: manifest(path.join(MODULES, 'analysis/catalog-composer')), surface: 'direct' }),
   };
-
-  const sgp4Chunks = [], apChunks = [], xpChunks = [];
-  const stats = { objects: items.length, apOk: 0, apFallback: 0, apAnnotated: 0, apFromEph: 0, xpOk: 0, xpFallback: 0, xpAnnotated: 0, xpFromEph: 0, apCpuMs: 0, xpCpuMs: 0 };
+  const out = { A: [], O: [], X: [] };
+  const stats = { objects: items.length };
+  for (const k of ['A', 'O', 'X']) Object.assign(stats, { [`${k}ok`]: 0, [`${k}fallback`]: 0, [`${k}annotated`]: 0, [`${k}fromEph`]: 0, [`${k}missing`]: 0, [`${k}cpuMs`]: 0 });
   const BATCH = 32;
+  const run = async (k, kind, list, withEph) => {
+    if (!list.length) return new Map();
+    const seeds = new Map(), histMap = new Map(), ephMap = new Map();
+    for (const it of list) {
+      seeds.set(it.norad, gpJsonToOmm(it.seed, sds, true));
+      histMap.set(it.norad, it.hist.map((r) => ({ ms: utcMs(r.EPOCH), buf: gpJsonToOmm(r, sds, true) })));
+      if (withEph) ephMap.set(it.norad, fs.readFileSync(path.join(slDir, `${it.norad}.ocm`)));
+    }
+    const t = Date.now();
+    const res = await buildBatch({ sds, kind, nowMs: T0_MS, seeds, historyByNorad: histMap, ephemeridesByNorad: ephMap, weatherRecords, reusable });
+    stats[`${k}cpuMs`] += Date.now() - t;
+    return res;
+  };
+  const keep = (k, res, it) => {
+    const r = res.get(it.norad);
+    if (!r?.ocmBuf) { stats[`${k}missing`]++; return; }
+    out[k].push(sizePrefix(r.ocmBuf));
+    stats[r.isFallback ? `${k}fallback` : `${k}ok`]++;
+    if (r.annotated) stats[`${k}annotated`]++;
+    if (r.fromEph) stats[`${k}fromEph`]++;
+  };
   for (let off = 0; off < items.length; off += BATCH) {
     const slice = items.slice(off, off + BATCH);
-    const seeds = new Map();
-    const histMap = new Map();
-    const ephMap = new Map();
+    // A: public set history only. O: A with the operator ephemeris (built apart only where one exists). X: public only.
+    const aRes = await run('A', 'sdn-ap', slice.filter((it) => it.tasks.includes('A')), false);
+    const oRes = await run('O', 'sdn-ap', slice.filter((it) => it.tasks.includes('O') && it.hasOpEph), true);
+    const xRes = await run('X', 'sgp4-xp', slice.filter((it) => it.tasks.includes('X')), false);
     for (const it of slice) {
-      const ommPref = gpJsonToOmm(it.seed, sds, true);
-      seeds.set(it.norad, ommPref);
-      sgp4Chunks.push(ommPref);
-      histMap.set(it.norad, it.hist.map((r) => ({ ms: utcMs(r.EPOCH), buf: gpJsonToOmm(r, sds, true) })));
-      if (it.hasOpEph) ephMap.set(it.norad, fs.readFileSync(path.join(slDir, `${it.norad}.ocm`)));
-    }
-    const tAp = Date.now();
-    const apRes = await buildAnnotatedBatch({ sds, kind: 'sdn-ap', nowMs: T0_MS, seeds, historyByNorad: histMap, ephemeridesByNorad: ephMap, weatherRecords, reusable });
-    stats.apCpuMs += Date.now() - tAp;
-    const tXp = Date.now();
-    const xpRes = await buildAnnotatedBatch({ sds, kind: 'sgp4-xp', nowMs: T0_MS, seeds, historyByNorad: histMap, ephemeridesByNorad: ephMap, weatherRecords, reusable });
-    stats.xpCpuMs += Date.now() - tXp;
-
-    for (const it of slice) {
-      const a = apRes.get(it.norad);
-      if (a?.ocmBuf) {
-        apChunks.push(sizePrefix(a.ocmBuf));
-        if (a.isFallback) stats.apFallback++; else stats.apOk++;
-        if (a.annotated) stats.apAnnotated++;
-        if (a.fromEph) stats.apFromEph++;
-      }
-      const x = xpRes.get(it.norad);
-      if (x?.ocmBuf) {
-        xpChunks.push(sizePrefix(x.ocmBuf));
-        if (x.isFallback) stats.xpFallback++; else stats.xpOk++;
-        if (x.annotated) stats.xpAnnotated++;
-        if (x.fromEph) stats.xpFromEph++;
-      }
+      if (it.tasks.includes('A')) keep('A', aRes, it);
+      if (it.tasks.includes('O') && it.hasOpEph) keep('O', oRes, it);
+      else if (it.tasks.includes('A') && !it.hasOpEph) keep('O', aRes, it); // no operator ephemeris: O is A
+      if (it.tasks.includes('X')) keep('X', xRes, it);
     }
     if ((off + slice.length) % 64 === 0 || off + slice.length === items.length) {
-      console.log(`${nowUtc()} [cat w${w}/${total}] ${off + slice.length}/${items.length} apOk=${stats.apOk} apCov=${stats.apAnnotated} xpCov=${stats.xpAnnotated} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+      console.log(`${nowUtc()} [build w${w}/${total}] ${off + slice.length}/${items.length} A=${stats.Aok} O=${stats.Ook} X=${stats.Xok} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
     }
   }
   await reusable.chain.destroy?.();
   await reusable.gp.destroy?.();
   await reusable.composer.destroy?.();
-
-  fs.writeFileSync(path.join(LIVE_DIR, `shard-${w}-sgp4.omm.bin`), Buffer.concat(sgp4Chunks));
-  fs.writeFileSync(path.join(LIVE_DIR, `shard-${w}-ap.ocm.bin`), Buffer.concat(apChunks));
-  fs.writeFileSync(path.join(LIVE_DIR, `shard-${w}-xp.ocm.bin`), Buffer.concat(xpChunks));
+  fs.writeFileSync(path.join(LIVE_DIR, `shard-${w}-ap-public.ocm.bin`), Buffer.concat(out.A));
+  fs.writeFileSync(path.join(LIVE_DIR, `shard-${w}-ap.ocm.bin`), Buffer.concat(out.O));
+  fs.writeFileSync(path.join(LIVE_DIR, `shard-${w}-xp-public.ocm.bin`), Buffer.concat(out.X));
   fs.writeFileSync(path.join(LIVE_DIR, `shard-${w}-stats.json`), JSON.stringify(stats));
 }
 
 async function runParent(workers, smoke) {
   const tStart = Date.now();
   fs.mkdirSync(LIVE_DIR, { recursive: true });
-  const meta = prepareInputs(workers, smoke);
+  const meta = await prepareInputs(workers, smoke);
   const todo = [];
-  for (let w = 0; w < workers; w++) {
-    if (!fs.existsSync(path.join(LIVE_DIR, `shard-${w}-stats.json`))) todo.push(w);
-  }
+  for (let w = 0; w < workers; w++) if (!fs.existsSync(path.join(LIVE_DIR, `shard-${w}-stats.json`))) todo.push(w);
   await Promise.all(todo.map((w) => new Promise((resolve, reject) => {
     const child = spawn('nice', ['-n', '10', process.execPath, '--max-old-space-size=4096', SELF,
-      '--worker', String(w), '--of', String(workers)], { stdio: 'inherit', env: { ...process.env, SDN_MODULES_ROOT: MODULES } });
+      '--worker', String(w), '--of', String(workers), '--t0', T0_ISO, '--out', LIVE_DIR], { stdio: 'inherit', env: { ...process.env, SDN_MODULES_ROOT: MODULES } });
     child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`worker ${w} exited ${code}`))));
   })));
 
-  // Concatenate shards into sgp4-catalog.omm.bin, ap-catalog.ocm.bin, xp-catalog.ocm.bin
-  const sgp4Out = [], apOut = [], xpOut = [];
+  const sds = await loadSdsAndSdk(MODULES);
+  const built = { A: new Map(), O: new Map(), X: new Map() };
+  const stats = {};
+  for (let w = 0; w < workers; w++) {
+    for (const [k, f] of [['A', 'ap-public'], ['O', 'ap'], ['X', 'xp-public']]) for (const [id, rec] of recordsByNorad(sds, path.join(LIVE_DIR, `shard-${w}-${f}.ocm.bin`), false)) built[k].set(id, rec);
+    const st = JSON.parse(fs.readFileSync(path.join(LIVE_DIR, `shard-${w}-stats.json`), 'utf8'));
+    for (const [k, v] of Object.entries(st)) stats[k] = (stats[k] ?? 0) + v;
+  }
+  // Patch: the earlier build's records where nothing changed (its X and A only for objects without an operator ephemeris).
+  const old = meta.patchFrom ? { ap: recordsByNorad(sds, path.join(meta.patchFrom, 'ap-catalog.ocm.bin'), false), xp: recordsByNorad(sds, path.join(meta.patchFrom, 'xp-catalog.ocm.bin'), false) } : null;
+  const norads = JSON.parse(fs.readFileSync(path.join(LIVE_DIR, 'prep/objects.json'), 'utf8'));
+  const outRecs = { A: [], O: [], X: [] };
+  const withoutRecord = { A: 0, O: 0, X: 0 }, reused = { A: 0, O: 0, X: 0 };
+  const plan = JSON.parse(fs.readFileSync(path.join(LIVE_DIR, 'prep/plan.json'), 'utf8'));
+  for (const id of norads) {
+    const p = plan[id];
+    const builds = new Set(p ? p.tasks : []);
+    if (p && builds.has('A') && !p.eph) builds.add('O');
+    for (const k of ['A', 'O', 'X']) {
+      let rec = built[k].get(id);
+      if (!rec && !builds.has(k) && old) { rec = k === 'X' ? old.xp.get(id) : old.ap.get(id); if (rec) reused[k]++; }
+      if (rec) outRecs[k].push(rec); else withoutRecord[k]++;
+    }
+  }
+  fs.writeFileSync(path.join(LIVE_DIR, 'ap-public-catalog.ocm.bin'), Buffer.concat(outRecs.A));
+  fs.writeFileSync(path.join(LIVE_DIR, 'ap-catalog.ocm.bin'), Buffer.concat(outRecs.O));
+  fs.writeFileSync(path.join(LIVE_DIR, 'xp-public-catalog.ocm.bin'), Buffer.concat(outRecs.X));
   const summary = {
-    objects: meta.objects,
-    t0: T0_ISO,
-    operatorOcmsAvailable: meta.operatorOcmsAvailable,
-    apOk: 0, apFallback: 0, apAnnotated: 0, apFromEph: 0,
-    xpOk: 0, xpFallback: 0, xpAnnotated: 0, xpFromEph: 0,
-    apCpuMs: 0, xpCpuMs: 0,
-    wallMs: Date.now() - tStart,
-    catalogBuilderVersion: '0.2.8',
-    gpErrorModelVersion: '0.19.3',
-    sdnApVersion: '0.7.6',
+    schema: 'ca-live-messages-076-build-2', t0: T0_ISO, objects: meta.objects, built: meta.toBuild,
+    arms: { S: 'sgp4-catalog.omm.bin', X: 'xp-public-catalog.ocm.bin', A: 'ap-public-catalog.ocm.bin', O: 'ap-catalog.ocm.bin' },
+    seedRule: meta.seedRule, operatorCycle: meta.operatorCycle, operatorOcmsAvailable: meta.operatorOcmsAvailable, weatherCutoff: meta.weatherCutoff,
+    inputsAudit: meta.audit, patchedFrom: meta.patchFrom ? { path: meta.patchFrom, ...meta.patch, reusedRecords: reused } : null,
+    withoutRecord, stats,
+    // Keys screen-match reads.
+    apFromEph: (stats.OfromEph ?? 0) + (meta.patch?.rebuiltPublicOnly ?? 0), xpFromEph: stats.XfromEph ?? 0, xpAnnotated: stats.Xannotated ?? 0, apAnnotated: stats.Aannotated ?? 0,
+    wallMs: Date.now() - tStart, cadence: CADENCE_NOTE,
+    catalogBuilderVersion: '0.2.8', gpErrorModelVersion: '0.19.3', sdnApVersion: '0.7.6',
     chainWasmSha256: sha256File(path.join(MODULES, 'flows/catalog-builder/dist/isomorphic/module.wasm')),
     gpErrorModelWasmSha256: sha256File(path.join(MODULES, 'analysis/gp-error-model/dist/isomorphic/module.wasm')),
   };
-  for (let w = 0; w < workers; w++) {
-    sgp4Out.push(fs.readFileSync(path.join(LIVE_DIR, `shard-${w}-sgp4.omm.bin`)));
-    apOut.push(fs.readFileSync(path.join(LIVE_DIR, `shard-${w}-ap.ocm.bin`)));
-    xpOut.push(fs.readFileSync(path.join(LIVE_DIR, `shard-${w}-xp.ocm.bin`)));
-    const st = JSON.parse(fs.readFileSync(path.join(LIVE_DIR, `shard-${w}-stats.json`), 'utf8'));
-    for (const k of ['apOk', 'apFallback', 'apAnnotated', 'apFromEph', 'xpOk', 'xpFallback', 'xpAnnotated', 'xpFromEph', 'apCpuMs', 'xpCpuMs']) summary[k] += st[k];
-  }
-  fs.writeFileSync(path.join(LIVE_DIR, 'sgp4-catalog.omm.bin'), Buffer.concat(sgp4Out));
-  fs.writeFileSync(path.join(LIVE_DIR, 'ap-catalog.ocm.bin'), Buffer.concat(apOut));
-  fs.writeFileSync(path.join(LIVE_DIR, 'xp-catalog.ocm.bin'), Buffer.concat(xpOut));
   fs.writeFileSync(path.join(LIVE_DIR, 'build-summary.json'), JSON.stringify(summary, null, 2) + '\n');
-  console.log('LIVE CATALOG 0.7.6 COMPLETE:', JSON.stringify(summary, null, 2));
+  console.log(`${nowUtc()} BUILD COMPLETE ${T0_ISO}: objects ${summary.objects}, built ${summary.built}, without record ${JSON.stringify(withoutRecord)}, reused ${JSON.stringify(reused)} (${(summary.wallMs / 60000).toFixed(1)} min)`);
 }
 
 if (arg('--worker') !== null) {
-  await runWorker(Number(arg('--worker')), Number(arg('--of', '14')));
+  await runWorker(Number(arg('--worker')), Number(arg('--of', '8')));
 } else {
-  await runParent(Number(arg('--workers', '14')), has('--smoke'));
+  await runParent(Number(arg('--workers', '8')), has('--smoke'));
 }
 process.exit(0);

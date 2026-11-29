@@ -14,7 +14,7 @@ import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { sha256File, utcMs, dayStr, loadSdsAndSdk, gpJsonToOmm } from './lib.mjs';
-import { readProviderMessages, groupProviderEvents, DAY_MS } from './match-lib.mjs';
+import { readProviderMessages, groupProviderEvents, DAY_MS, newestPublicSets, cycleBefore, CADENCE_NOTE } from './match-lib.mjs';
 import { CORE_PATH, splitCatalogAuto, ocmWindowCount, sgp4WindowCount, mergeArmWindows } from './screen-core.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -31,32 +31,6 @@ function newestRetrievedBefore(dir, re, cutMs) {
   const ok = fs.readdirSync(dir).filter((f) => re.test(f)).map((f) => path.join(dir, f))
     .filter((f) => fs.statSync(f).mtimeMs <= cutMs).sort();
   return ok.at(-1) ?? null;
-}
-
-/** Arm S: every object's newest public set created at or before T0 (daily snapshot plus the by-creation history). */
-function newestPublicSets(t0Ms, universe, causality) {
-  const gpDir = path.join(ARCHIVE, 'spacetrack/gp/2026');
-  const snaps = fs.readdirSync(gpDir).filter((f) => /^\d{4}-\d\d-\d\d\.json\.gz$/.test(f) && f.slice(0, 10) <= dayStr(t0Ms)).sort();
-  const best = new Map();
-  const offer = (r) => {
-    const id = Number(r.NORAD_CAT_ID);
-    if (!universe.has(id)) return;
-    const c = utcMs(r.CREATION_DATE);
-    causality.setsRead++;
-    if (!(c <= t0Ms)) { causality.setsCreatedAfterT0Skipped++; return; }
-    const p = best.get(id);
-    if (!p || c > p.c || (c === p.c && utcMs(r.EPOCH) > utcMs(p.r.EPOCH))) best.set(id, { c, r });
-  };
-  for (const f of snaps.slice(-2)) for (const r of JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(gpDir, f))))) offer(r);
-  const histDir = path.join(ARCHIVE, 'spacetrack/gp_history/by-creation/2026');
-  const fromDay = dayStr(t0Ms - 2 * DAY_MS);
-  for (const f of fs.readdirSync(histDir).filter((x) => x.endsWith('.json.gz')).sort()) {
-    const m = /^(\d{4}-\d\d-\d\d)T(\d\d)(\d\d)(\d\d)Z/.exec(f);
-    if (!m || m[1] < fromDay) continue;
-    if (Date.parse(`${m[1]}T${m[2]}:${m[3]}:${m[4]}Z`) > t0Ms) continue;
-    for (const r of JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(histDir, f))))) offer(r);
-  }
-  return best;
 }
 
 /** Count prep inputs created after T0 by scanning the shard text (the shards are too large to parse whole). */
@@ -150,7 +124,10 @@ async function main() {
   const uSet = new Set(universe);
 
   // Arm S: newest public set created at or before T0 for every object.
-  const newest = newestPublicSets(t0Ms, uSet, causality);
+  const ns = newestPublicSets(ARCHIVE, t0Ms, { universe: uSet });
+  causality.setsRead = ns.counts.read;
+  causality.setsCreatedAfterT0Skipped = ns.counts.createdAfterT0;
+  const newest = ns.sets;
   const sRecords = [];
   let sDiffersFromBuildSeed = 0, sMissing = 0;
   const seedEpoch = new Map(buildSgp4.map((b) => { const o = sds.OMM_MOD.OMM.getRootAsOMM(new sds.fb.ByteBuffer(b)); return [o.NORAD_CAT_ID(), o.EPOCH()]; }));
@@ -166,11 +143,20 @@ async function main() {
   fs.writeFileSync(sPath, Buffer.concat(sRecords));
   const sCatalog = splitCatalogAuto(fs.readFileSync(sPath));
 
-  // Build inputs of the X, A and O records (seed and history sets) created after T0.
-  const prepAudit = auditPrep(path.join(catDir, 'prep'), t0Ms);
-  causality.violations.buildInputsCreatedAfterT0 = prepAudit.createdAfterT0;
-  causality.buildInputsAudited = prepAudit;
+  // Inputs of the X, A and O records created after T0: the prep shards when kept, else the build's own audit;
+  // for a patched build also the earlier build's prep. The operator cycle must be captured before T0.
+  const ba = summary.inputsAudit ?? null;
+  const audits = [auditPrep(path.join(catDir, 'prep'), t0Ms)];
+  if (summary.patchedFrom?.path) audits.push(auditPrep(path.join(summary.patchedFrom.path, 'prep'), t0Ms));
+  const scanned = audits.filter((x) => x.files);
+  causality.violations.buildInputsCreatedAfterT0 = scanned.length ? scanned.reduce((n, x) => n + x.createdAfterT0, 0) : (ba?.inputsCreatedAfterT0 ?? 0);
+  causality.violations.operatorFilesAfterT0 = ba?.operatorFilesAfterT0 ?? 0;
+  causality.violations.weatherFilesAfterT0 = ba?.weatherFilesAfterT0 ?? 0;
+  causality.violations.operatorCycleNotBeforeT0 = summary.operatorCycle && !cycleBefore([summary.operatorCycle], t0Ms) ? 1 : 0;
+  causality.buildInputsAudited = { prepShards: scanned, buildAudit: ba };
+  if (!scanned.length && !ba) causality.unaudited = 'build inputs not audited: no prep shards and no build audit';
   causality.operatorEphemerisCycle = summary.operatorCycle ?? 'not recorded by the build';
+  causality.weatherCutoff = summary.weatherCutoff ?? 'not recorded by the build';
 
   const { objects, sources: objSources } = objectTable(sCatalog, sds, t0Ms);
   causality.objectSources = objSources;
@@ -200,8 +186,15 @@ async function main() {
   // PLAN.md: X is built from public set history. An X file built with operator ephemerides is not arm X, unless
   // --x-as-built asks to screen it anyway (reported with a note, for information).
   const xPublic = path.join(catDir, 'xp-public-catalog.ocm.bin');
-  const arms = {
-    S: { kind: 'sgp4', file: sPath, uncertainty: 'gp-error-model public-set error model (e14-s3-kc)', status: 'screened' },
+  const sArm = { kind: 'sgp4', file: sPath, uncertainty: 'public-set error model of ca-rollup-075 (gp-error-model e14-s3-kc)', status: 'screened' };
+  const arms = summary.arms ? {
+    S: sArm,
+    X: { kind: 'ocm', file: ocmFile(summary.arms.X), uncertainty: 'covariance its record carries', status: 'screened', note: 'public set history only' },
+    O: { kind: 'ocm', ap: true, file: ocmFile(summary.arms.O), uncertainty: 'covariance its record carries', status: 'screened',
+      note: `${summary.apFromEph} records with the operator ephemeris of cycle ${summary.operatorCycle}` },
+    A: { kind: 'ocm', ap: true, file: ocmFile(summary.arms.A), uncertainty: 'covariance its record carries', status: 'screened', note: 'public set history only' },
+  } : {
+    S: sArm,
     X: fs.existsSync(xPublic) ? { kind: 'ocm', file: ocmFile('xp-public-catalog.ocm.bin'), uncertainty: xUnc, status: 'screened' }
       : !xEph || process.argv.includes('--x-as-built')
         ? { kind: 'ocm', file: ocmFile('xp-catalog.ocm.bin'), uncertainty: xUnc, status: 'screened', note: xEph ? `as built: ${summary.xpFromEph} records from operator ephemerides (not arm X of PLAN.md)` : null }
@@ -217,6 +210,13 @@ async function main() {
   const want = (arg('--arms') ?? 'S,X,A,O').split(',');
   for (const k of Object.keys(arms)) if (!want.includes(k)) arms[k] = { status: 'not requested' };
   for (const [k, a] of Object.entries(arms)) if (a.status === 'screened' && !a.file) Object.assign(arms[k], { status: 'not buildable from this catalog', reason: 'record file missing' });
+  // Objects of the build without a record in an arm (counted, and absent from that arm's screen).
+  for (const a of Object.values(arms)) {
+    if (a.status !== 'screened' || a.kind !== 'ocm') continue;
+    const buf = fs.readFileSync(a.file), ids = new Set();
+    for (let i = 0; i < buf.length;) { const sz = buf.readUInt32LE(i); ids.add(sds.OCM_MOD.OCM.getRootAsOCM(new sds.fb.ByteBuffer(buf.subarray(i + 4, i + 4 + sz))).METADATA()?.NORAD_CAT_ID()); i += 4 + sz; }
+    a.objectsWithoutRecord = universe.filter((id) => !ids.has(id)).length;
+  }
   // A and O on identical records are screened once.
   if (arms.A.status === 'screened' && arms.O.status === 'screened' && arms.A.file === arms.O.file) arms.A.sameAs = 'O';
 
@@ -267,7 +267,7 @@ async function main() {
   for (const [k, a] of Object.entries(arms)) if (a.sameAs) fs.copyFileSync(path.join(outDir, `pairs-${a.sameAs}.json`), path.join(outDir, `pairs-${k}.json`));
 
   const meta = {
-    schema: 'ca-live-messages-076-screen-1', t0: t0Iso, days, thresholdKm, objects: universe.length, limit,
+    schema: 'ca-live-messages-076-screen-2', t0: t0Iso, cadence: CADENCE_NOTE, epochAt0000Z: t0Ms % DAY_MS === 0, days, thresholdKm, objects: universe.length, limit,
     arms: Object.fromEntries(Object.entries(arms).map(([k, a]) => [k, { ...a, file: a.file ? path.basename(a.file) : null, wideDir: undefined }])),
     armS: { newestSets: sRecords.length, newerThanBuildSeed: sDiffersFromBuildSeed, missing: sMissing },
     referencePairsMeasured: pairs.length, pairsWallMs: Date.now() - tPairs,

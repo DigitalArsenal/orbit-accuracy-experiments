@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {
   providerMs, groupProviderEvents, providerIndex, sameEvent, meetsEmergency, isNearEarth, clusterArmEvents,
   clusterBootstrap, bootSummary, holm, resampleCounts, rng, quantile, weightedQuantileSorted,
+  pickNewest, cycleBefore, scoringAllowed, WINDOWS, CADENCE_NOTE,
 } from './match-lib.mjs';
 
 const T = Date.parse('2026-12-01T00:00:00Z');
@@ -107,4 +108,39 @@ test("Holm's step-down across six tests", () => {
   assert.equal(h.zero.confirmed, false);
   assert.equal(h.missing.confirmed, false);
   assert.equal(h.missing.p, 1);
+});
+
+test('starting sets: newest public set created at or before T0 (Amendment 1, point 2)', () => {
+  const t0 = Date.parse('2026-12-02T00:00:00Z');
+  const rows = [
+    { NORAD_CAT_ID: '5', CREATION_DATE: '2026-12-01T10:00:00', EPOCH: '2026-12-01T06:00:00' },
+    { NORAD_CAT_ID: '5', CREATION_DATE: '2026-12-01T22:00:00', EPOCH: '2026-12-01T12:00:00' },
+    { NORAD_CAT_ID: '5', CREATION_DATE: '2026-12-02T00:00:01', EPOCH: '2026-12-01T20:00:00' }, // created after T0
+    { NORAD_CAT_ID: '7', CREATION_DATE: '2026-12-01T22:00:00', EPOCH: '2026-12-01T01:00:00' },
+    { NORAD_CAT_ID: '7', CREATION_DATE: '2026-12-01T22:00:00', EPOCH: '2026-12-01T03:00:00' }, // tie: later epoch
+    { NORAD_CAT_ID: '9', CREATION_DATE: '2026-12-01T23:00:00', EPOCH: '2026-12-02T06:00:00' }, // epoch after T0: kept
+  ];
+  const counts = { read: 0, createdAfterT0: 0 };
+  const best = pickNewest(rows, t0, null, counts);
+  assert.equal(best.get(5).r.EPOCH, '2026-12-01T12:00:00');
+  assert.equal(best.get(7).r.EPOCH, '2026-12-01T03:00:00');
+  assert.equal(best.get(9).r.EPOCH, '2026-12-02T06:00:00');
+  assert.deepEqual(counts, { read: 6, createdAfterT0: 1 });
+  assert.equal(pickNewest(rows, t0, new Set([7])).size, 1);
+});
+
+test('operator ephemeris cycle: the newest captured before T0', () => {
+  const names = ['2026-12-01T08-57-57-986Z', '2026-12-01T16-57-57-984Z', '2026-12-02T00-57-57-985Z', 'notes'];
+  assert.equal(cycleBefore(names, Date.parse('2026-12-02T00:00:00Z')).name, '2026-12-01T16-57-57-984Z');
+  assert.equal(cycleBefore(names, Date.parse('2026-12-01T08:57:57.986Z')), null);
+});
+
+test('windows and the scoring guard (Amendment 1, point 12)', () => {
+  const before = Date.parse('2026-12-10T00:00:00Z'), after = Date.parse('2026-12-22T00:00:00Z');
+  assert.equal(scoringAllowed(...WINDOWS.development, before).ok, true);
+  assert.equal(scoringAllowed(...WINDOWS.confirmatory, before).ok, false);
+  assert.equal(scoringAllowed(-Infinity, Infinity, before).ok, false);
+  assert.equal(scoringAllowed(...WINDOWS.confirmatory, after).ok, true);
+  assert.equal(WINDOWS.confirmatory[1] - WINDOWS.confirmatory[0], 18 * 86400000);
+  assert.match(CADENCE_NOTE, /one screening epoch a day at 00:00Z/);
 });

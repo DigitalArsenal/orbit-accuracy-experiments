@@ -8,13 +8,18 @@
 //   SDN_MODULES_ROOT=... node socrates-match.mjs --run 2026-11-24 [--catalog <catalog built at the run's epoch>]
 //     [--workers 4] [--limit n] [--hours 168] [--out <run folder>] [--result <json>]
 //   node socrates-match.mjs --csv /opt/data/sdn-archive/ca-socrates-gp-parity/raw/socrates-20261029T210829Z/sort-minRange.csv ...
+//   node socrates-match.mjs --run 2026-12-07 --epoch-only        (print the run's epoch, to build X, A and O at it)
+// Amendment 1, point 11: the run's epoch is the creation time of the newest set it used; X, A and O are compared for
+// the runs of 2026-12-07, 12-14 and 12-21 only (--development lifts that for a development check, marked as such).
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { sha256File, utcMs, dayStr, loadSdsAndSdk, gpJsonToOmm } from './lib.mjs';
-import { DAY_MS, pairKey, quantile } from './match-lib.mjs';
+import { DAY_MS, pairKey, quantile, CADENCE_NOTE } from './match-lib.mjs';
+
+const REGISTERED_ARM_RUNS = ['2026-12-07', '2026-12-14', '2026-12-21'];
 import { CORE_PATH, splitCatalogAuto, ocmWindowCount, sgp4WindowCount, mergeArmWindows } from './screen-core.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -191,6 +196,12 @@ async function main() {
   fs.writeFileSync(path.join(outDir, 'objects.json'), JSON.stringify(objects));
   fs.writeFileSync(path.join(outDir, 'primaries.json'), JSON.stringify(primaries));
   // The run's epoch is its edition cut: no arm may read anything created after it.
+  if (process.argv.includes('--epoch-only')) {
+    const doc = { run: label, epochUtc: new Date(cut).toISOString(), windowStartUtc: new Date(startMs).toISOString(), editions: editionClass };
+    fs.writeFileSync(path.join(outDir, 'epoch.json'), JSON.stringify(doc, null, 2) + '\n');
+    console.log(JSON.stringify(doc));
+    return;
+  }
   const createdAfterEpoch = sRecords.filter((b) => !(utcMs(sds.OMM_MOD.OMM.getSizePrefixedRootAsOMM(new sds.fb.ByteBuffer(b)).CREATION_DATE()) <= cut)).length;
   if (createdAfterEpoch) throw new Error(`causality: ${createdAfterEpoch} sets created after the run's epoch`);
 
@@ -234,7 +245,11 @@ async function main() {
   const catT0 = catDir && fs.existsSync(path.join(catDir, 'build-summary.json')) ? Date.parse(JSON.parse(fs.readFileSync(path.join(catDir, 'build-summary.json'), 'utf8')).t0) : null;
   const summary = catDir ? JSON.parse(fs.readFileSync(path.join(catDir, 'build-summary.json'), 'utf8')) : {};
   const usedEph = (summary.apFromEph ?? 0) > 0;
-  const armFiles = { X: ['xp-catalog.ocm.bin', 'ocm'], O: ['ap-catalog.ocm.bin', 'ap'], A: [usedEph ? 'ap-public-catalog.ocm.bin' : 'ap-catalog.ocm.bin', 'ap'] };
+  const armFiles = summary.arms
+    ? { X: [summary.arms.X, 'ocm'], O: [summary.arms.O, 'ap'], A: [summary.arms.A, 'ap'] }
+    : { X: ['xp-public-catalog.ocm.bin', 'ocm'], O: ['ap-catalog.ocm.bin', 'ap'], A: [usedEph ? 'ap-public-catalog.ocm.bin' : 'ap-catalog.ocm.bin', 'ap'] };
+  const development = process.argv.includes('--development');
+  const registered = REGISTERED_ARM_RUNS.includes(label);
   const compare = (ev) => {
     const own = ev.filter((e) => e.m < 5000);
     const m = oneToOne(ref, own);
@@ -247,8 +262,9 @@ async function main() {
   armOut.S.comparison = compare(sEv);
   for (const [k, [file, kind]] of Object.entries(armFiles)) {
     if (parity.verdict !== 'PASS') { armOut[k] = { status: 'not read: arm S parity did not pass' }; continue; }
+    if (!registered && !development) { armOut[k] = { status: 'not compared: X, A and O are compared for the runs of 2026-12-07, 12-14 and 12-21 only' }; continue; }
     if (!catDir) { armOut[k] = { status: 'not buildable: no catalog built at this run\'s epoch was given' }; continue; }
-    if (!(catT0 <= cut + 3600000 && catT0 >= cut)) { armOut[k] = { status: `not buildable: the catalog was built for ${new Date(catT0).toISOString()}, not within an hour after the run's edition cut ${new Date(cut).toISOString()}` }; continue; }
+    if (catT0 !== cut) { armOut[k] = { status: `not buildable: the catalog was built for ${new Date(catT0).toISOString()}, not the run's epoch ${new Date(cut).toISOString()}` }; continue; }
     let p = path.join(catDir, file);
     if (!fs.existsSync(p)) { armOut[k] = { status: `not buildable from this catalog: ${file} missing` }; continue; }
     if (universeWant) {
@@ -259,11 +275,13 @@ async function main() {
     }
     const run = await screenArm({ arm: k, kind, file: p, outDir, workers, base, days });
     fs.writeFileSync(path.join(outDir, `events-${k}.json`), JSON.stringify(run.events));
-    armOut[k] = { wallMs: run.wallMs, events: run.events.length, excludedByReason: run.excludedByReason, comparison: compare(run.events) };
+    armOut[k] = { wallMs: run.wallMs, events: run.events.length, excludedByReason: run.excludedByReason, comparison: compare(run.events),
+      ...(registered ? {} : { note: 'development check, not a registered comparison' }) };
   }
 
   const doc = {
-    schema: 'ca-live-messages-076-socrates-1', generatedUtc: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), run: label,
+    schema: 'ca-live-messages-076-socrates-2', generatedUtc: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), run: label,
+    cadence: CADENCE_NOTE, runEpochUtc: Number.isFinite(cut) ? new Date(cut).toISOString() : null, registeredArmComparison: registered,
     csvSha256: sha256File(csv), windowStartUtc: new Date(startMs).toISOString(), hours, rows: allRows.length, rowsInScope: ref.length,
     primaries: primaries.length, objects: sRecords.length, limitedSmoke: Boolean(limit),
     fileLastModifiedUtc: new Date(lastModMs).toISOString(),

@@ -227,3 +227,78 @@ export function holm(tests, alpha = 0.05) {
   });
   return out;
 }
+
+// ---- Amendment 1: cadence, windows, starting sets ------------------------------------------------------------
+
+export const CADENCE_NOTE = 'Cadence: one screening epoch a day at 00:00Z; the provider re-screens every 8 hours. '
+  + 'This is a departure from the provider\'s method (PLAN.md Amendment 1, point 3).';
+export const CONFIRMATORY_FROM = Date.parse('2026-12-04T00:00:00Z');
+export const CONFIRMATORY_TO = Date.parse('2026-12-22T00:00:00Z');
+export const CONFIRMATORY_SCORING_FROM = Date.parse('2026-12-22T00:00:00Z');
+/** Closest-approach windows of Amendment 1, point 12: [from, to) in ms. */
+export const WINDOWS = { development: [-Infinity, CONFIRMATORY_FROM], confirmatory: [CONFIRMATORY_FROM, CONFIRMATORY_TO] };
+
+/** No endpoint over a confirmatory closest approach before the single scoring run on or after 2026-12-22. */
+export function scoringAllowed(tcaFrom, tcaTo, nowMs) {
+  if (tcaTo > CONFIRMATORY_FROM && tcaFrom < CONFIRMATORY_TO && nowMs < CONFIRMATORY_SCORING_FROM) {
+    return { ok: false, reason: 'the window reaches confirmatory closest approaches (2026-12-04 to 2026-12-21); they are scored once, on or after 2026-12-22' };
+  }
+  return { ok: true };
+}
+
+const isoMs = (s) => Date.parse(/[zZ]$|[+-]\d\d:?\d\d$/.test(String(s)) ? String(s) : `${String(s).replace(' ', 'T')}Z`);
+
+/** Each object's newest public set created at or before t0Ms (latest creation; a tie goes to the later epoch). */
+export function pickNewest(rows, t0Ms, universe = null, counts = { read: 0, createdAfterT0: 0 }, into = new Map()) {
+  for (const r of rows) {
+    const id = Number(r.NORAD_CAT_ID);
+    if (universe && !universe.has(id)) continue;
+    counts.read++;
+    const c = isoMs(r.CREATION_DATE);
+    if (!(c <= t0Ms)) { counts.createdAfterT0++; continue; }
+    const p = into.get(id);
+    if (!p || c > p.c || (c === p.c && isoMs(r.EPOCH) > isoMs(p.r.EPOCH))) into.set(id, { c, r });
+  }
+  return into;
+}
+
+/**
+ * Every object's newest public set created at or before T0 (Amendment 1, point 2), from the two newest daily
+ * snapshots dated on or before T0's day and the by-creation history of the days before T0. Rows created after T0
+ * are counted and never used.
+ */
+export function newestPublicSets(archiveRoot, t0Ms, { universe = null, daysBack = 3 } = {}) {
+  const counts = { read: 0, createdAfterT0: 0 };
+  const best = new Map();
+  const files = [];
+  const t0Day = new Date(t0Ms).toISOString().slice(0, 10);
+  const fromDay = new Date(t0Ms - daysBack * DAY_MS).toISOString().slice(0, 10);
+  const gpDir = path.join(archiveRoot, 'spacetrack/gp/2026');
+  for (const f of fs.readdirSync(gpDir).filter((x) => /^\d{4}-\d\d-\d\d\.json\.gz$/.test(x) && x.slice(0, 10) <= t0Day).sort().slice(-2)) {
+    files.push(`spacetrack/gp/2026/${f}`);
+    pickNewest(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(gpDir, f)))), t0Ms, universe, counts, best);
+  }
+  const histDir = path.join(archiveRoot, 'spacetrack/gp_history/by-creation/2026');
+  let lastEnd = -Infinity;
+  for (const f of fs.readdirSync(histDir).filter((x) => x.endsWith('.json.gz')).sort()) {
+    const m = /^(\d{4}-\d\d-\d\d)T(\d\d)(\d\d)(\d\d)Z--(\d{4}-\d\d-\d\d)T(\d\d)(\d\d)(\d\d)Z/.exec(f);
+    if (!m || m[1] < fromDay) continue;
+    if (Date.parse(`${m[1]}T${m[2]}:${m[3]}:${m[4]}Z`) > t0Ms) continue;
+    lastEnd = Math.max(lastEnd, Date.parse(`${m[5]}T${m[6]}:${m[7]}:${m[8]}Z`));
+    files.push(`spacetrack/gp_history/by-creation/2026/${f}`);
+    pickNewest(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(histDir, f)))), t0Ms, universe, counts, best);
+  }
+  return { sets: best, counts, historyReachesT0: lastEnd >= t0Ms, files: files.length };
+}
+
+/** The newest operator ephemeris cycle captured before t0Ms, from cycle folder names like 2026-11-24T16-57-57-960Z. */
+export function cycleBefore(names, t0Ms) {
+  let best = null, bestMs = -Infinity;
+  for (const n of names) {
+    const m = /^(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z$/.exec(n);
+    if (!m) continue;
+    const ms = Date.parse(`${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z`);
+    if (ms < t0Ms && ms > bestMs) { best = n; bestMs = ms; }
+  }
+  return best ? { name: best, ms: bestMs } : null;
+}
