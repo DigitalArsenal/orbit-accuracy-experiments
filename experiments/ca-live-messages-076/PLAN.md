@@ -88,3 +88,48 @@ published: no message row, no object identifier.
 - R2 is made from the same public sets as arm S; it is a list to compare with, not a truth.
 - The registered test `conjunction-miss-from-public-sets` (looks on 2026-11-24, 12-01 and 12-15) is a separate
   registration on the same feed and is not changed or re-read here.
+
+## Amendment 1 (2026-11-29, before any confirmatory closest approach can have a provider message)
+
+Writing and smoke-testing the screen on a 142-object set (counts only, no whole-catalog endpoint read) showed points
+the text above leaves open or cannot meet. Each is fixed here. Where this amendment and the text above differ, this
+amendment holds.
+
+1. **Arms X and A use public set history only.** The operator's ephemeris enters arm O only. (The first development
+   build gave the ephemerides to X and A as well; those records are rebuilt.)
+2. **Every arm starts from each object's newest public set created at or before the screening epoch.**
+3. **Cadence: one screening epoch a day, at 00:00Z.** The provider re-screens every 8 hours. One whole-catalog epoch
+   (build and screen of four arms) costs this machine about 7 hours, so 8-hourly epochs cannot be run. This is a
+   departure from the provider's method and is stated in every output.
+4. **Look-ahead stays 3 days** and the criteria stay as the provider states them. An arm reports an event at an epoch
+   when the closest approach is within 3 days of that epoch and the criteria are met.
+5. **Primary endpoint 1 is recall at any epoch:** the share of the provider's events the arm reports at one or more
+   of its epochs before the closest approach. With one epoch a day, "at or before the provider's first message" is
+   quantized to a day; lead time stays a secondary endpoint with that limit stated.
+6. **First message:** the earliest creation time among the archived messages of the event. The archive is one copy of
+   the public list a day; a message created and removed between two copies is not seen.
+7. **Position uncertainty.** S uses the public-set error model of `ca-rollup-075`; X, A and O use the covariance
+   their records carry. The realism check of `ca-rollup-075` tested a different uncertainty model, so it does not
+   validate these. Therefore no arm's uncertainty is validated for this study: primary endpoints 1 and 2 are read on
+   the distance part of the criteria (miss 1 km or less near Earth, 5 km or less in deep space). The version with
+   each arm's own collision probability, exactly as the provider states its criteria, is reported beside it as
+   descriptive and marked "uncertainty not validated".
+8. **Primary endpoint 3 pairing:** the arm's latest epoch at or before the provider's last message; the arm's closest
+   approach of that pair nearest the provider's time, within 10 minutes. Holm's correction covers the difference in
+   medians; the worst 1 in 20 is reported with its interval outside the Holm family.
+9. **Bootstrap:** days and objects resampled with replacement; an event weighs its day's count times both its
+   objects' counts.
+10. **TraCSS and SpaceX counts.** TraCSS volumes reach 44 to 51 km over 5 and 10 days; the screen keeps 5 km over 3
+    days, so TraCSS counts are counts inside the 3-day 5 km screen and are lower bounds. SpaceX limits are judged at
+    the latest epoch at least 12 hours (maneuver limits) or 48 hours (operator alert) before the closest approach,
+    for all pairs and for pairs with a Starlink satellite. Counts only, as before.
+11. **CelesTrak (R2).** A run has no single time cut: its epoch is the creation time of the newest set it used.
+    Arm S must reproduce every archived run in the window (parity). X, A and O are built at the run's epoch and
+    compared for three runs only (2026-12-07, 12-14 and 12-21), because each needs its own build. Primaries are the
+    run's listed first objects: an active payload with no listed pass is not screened as a primary by the other arms.
+12. **Windows.** Development: closest approaches up to 2026-12-03. Confirmatory: closest approaches from
+    2026-12-04T00:00Z to 2026-12-21T24:00Z (18 days: the public list averages about 17 events a day, so 14 days
+    would be expected to fall under the 300-event floor, which stays). The public list holds only approaches within
+    3 days, so no message about a confirmatory approach can exist before 2026-12-01T00:00Z. Code and builds are
+    frozen at the commit that merges the last amendment before 2026-12-01T00:00Z. Screens run day by day as the
+    archive fills; no endpoint is computed until the single scoring run on or after 2026-12-22.
