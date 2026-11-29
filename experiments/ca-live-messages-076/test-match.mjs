@@ -5,8 +5,12 @@ import assert from 'node:assert/strict';
 import {
   providerMs, groupProviderEvents, providerIndex, sameEvent, meetsEmergency, isNearEarth, clusterArmEvents,
   clusterBootstrap, bootSummary, holm, resampleCounts, rng, quantile, weightedQuantileSorted,
-  pickNewest, cycleBefore, scoringAllowed, WINDOWS, CADENCE_NOTE,
+  pickNewest, cycleBefore, scoringAllowed, WINDOWS, CADENCE_NOTE, judgeEphemeris, auditOperatorCycle,
 } from './match-lib.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import zlib from 'node:zlib';
 
 const T = Date.parse('2026-12-01T00:00:00Z');
 const msg = (id, a, b, tSec, createdSec, missM = 500, pc = 2e-4) => ({ id, a, b, t: T + tSec * 1000, createdMs: T + createdSec * 1000, missM, pc });
@@ -143,4 +147,32 @@ test('windows and the scoring guard (Amendment 1, point 12)', () => {
   assert.equal(scoringAllowed(...WINDOWS.confirmatory, after).ok, true);
   assert.equal(WINDOWS.confirmatory[1] - WINDOWS.confirmatory[0], 18 * 86400000);
   assert.match(CADENCE_NOTE, /one screening epoch a day at 00:00Z/);
+});
+
+test('operator ephemerides are judged by the operator\'s creation time, not the archive copy\'s time', () => {
+  const t0 = Date.parse('2026-11-24T17:00:00Z');
+  // Created before T0, copied into the archive after it (the first build's cycle): it existed at T0, so it passes.
+  assert.deepEqual(judgeEphemeris({ createdUtc: '2026-11-24T13:19:52Z', retrievedUtc: '2026-11-24T17:30:06Z' }, t0), { ok: true, reason: null, copiedAfterT0: true });
+  assert.equal(judgeEphemeris({ createdUtc: '2026-11-24T17:00:01Z', retrievedUtc: '2026-11-24T17:05:00Z' }, t0).reason, 'created by the operator after T0');
+  assert.equal(judgeEphemeris({ retrievedUtc: '2026-11-24T16:00:00Z' }, t0).reason, 'no operator creation time');
+  assert.equal(judgeEphemeris(null, t0).ok, false);
+
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ca076-cycle-'));
+  const put = (cycle, id, source) => {
+    fs.mkdirSync(path.join(root, cycle), { recursive: true });
+    fs.writeFileSync(path.join(root, cycle, `${id}.ocm`), 'x');
+    if (source) fs.writeFileSync(path.join(root, cycle, `${id}.json.gz`), zlib.gzipSync(JSON.stringify({ source })));
+  };
+  const c = '2026-11-24T16-57-57-960Z';
+  put(c, 1, { createdUtc: '2026-11-24T13:00:00Z', retrievedUtc: '2026-11-24T18:00:00Z' });
+  put(c, 2, { createdUtc: '2026-11-24T17:10:00Z', retrievedUtc: '2026-11-24T17:20:00Z' });
+  put(c, 3, null);
+  put(c, 4, { createdUtc: '2026-11-24T12:00:00Z', retrievedUtc: '2026-11-24T16:59:00Z' });
+  const a = auditOperatorCycle(root, c, [1, 2, 3, 4, 5], t0);
+  assert.deepEqual([a.ephemerides, a.createdAfterT0, a.withoutCreationTime, a.copiesRetrievedAfterT0, [...a.failing].sort()], [4, 1, 1, 2, [2, 3]]);
+  put('2026-11-24T17-10-00-000Z', 1, { createdUtc: '2026-11-24T13:00:00Z', retrievedUtc: '2026-11-24T17:11:00Z' });
+  const late = auditOperatorCycle(root, '2026-11-24T17-10-00-000Z', [1], t0);
+  assert.equal(late.startedBeforeT0, false);
+  assert.equal(late.failing.size, 1);
+  fs.rmSync(root, { recursive: true, force: true });
 });

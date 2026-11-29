@@ -54,6 +54,10 @@ node experiments/ca-live-messages-076/screen-match.mjs --t0 2026-12-02T00:00:00Z
 
 `build-live-catalog.mjs --patch-from <earlier build of the same T0>` rebuilds only what the earlier build lacks
 (objects whose starting set changed, and X and A for objects with an operator ephemeris) and reuses its other records.
+A record is reused only when its inputs pass the same audit a fresh build passes: its starting set unchanged, every
+input set created at or before T0 (from the earlier build's prep shards), the same space-weather day, and for O the
+same operator cycle with an ephemeris that passes the operator audit. An earlier build that does not record its cycle
+and space-weather day needs them declared: `--patch-from-cycle <name> --patch-from-weather-cutoff YYYY-MM-DD`.
 
 ## 3. Score
 
@@ -95,5 +99,8 @@ compared only after parity passes, only from a catalog built at the run's epoch,
   replacement; an event weighs its day's count times both its objects' counts), Holm's correction across the three
   primaries and the two comparisons (endpoint 3 as the difference in medians; the worst 1 in 20 outside the family),
   INSUFFICIENT below 300 provider events. Every exclusion is counted by reason.
+- Operator ephemerides: one counts as created before T0 by the time the operator created it (the capture's
+  record of it); a missing time fails. A copy the archive retrieved after T0 of an ephemeris created before it is
+  counted and reported, not judged. An ephemeris that fails is not used (O is then A for that object).
 - TraCSS counts are counts inside the 3-day 5 km screen (lower bounds); SpaceX limits are judged at the latest epoch at
   least 12 hours (maneuver) or 48 hours (operator alert) before closest approach.

@@ -14,7 +14,7 @@ import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { sha256File, utcMs, dayStr, loadSdsAndSdk, gpJsonToOmm } from './lib.mjs';
-import { readProviderMessages, groupProviderEvents, DAY_MS, newestPublicSets, cycleBefore, CADENCE_NOTE } from './match-lib.mjs';
+import { readProviderMessages, groupProviderEvents, DAY_MS, newestPublicSets, cycleBefore, auditOperatorCycle, CADENCE_NOTE } from './match-lib.mjs';
 import { CORE_PATH, splitCatalogAuto, ocmWindowCount, sgp4WindowCount, mergeArmWindows } from './screen-core.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -150,7 +150,20 @@ async function main() {
   if (summary.patchedFrom?.path) audits.push(auditPrep(path.join(summary.patchedFrom.path, 'prep'), t0Ms));
   const scanned = audits.filter((x) => x.files);
   causality.violations.buildInputsCreatedAfterT0 = scanned.length ? scanned.reduce((n, x) => n + x.createdAfterT0, 0) : (ba?.inputsCreatedAfterT0 ?? 0);
-  causality.violations.operatorFilesAfterT0 = ba?.operatorFilesAfterT0 ?? 0;
+  // Operator ephemerides behind arm O, audited here from the archive whatever the build recorded: each must have been
+  // created by the operator at or before T0 (an archive copy retrieved after T0 is counted, not judged). Ephemerides
+  // the build itself left out (prep/operator-not-used.json) are not inputs and are not judged.
+  if (summary.operatorCycle) {
+    const leftOutPath = path.join(catDir, 'prep/operator-not-used.json');
+    const leftOut = new Set(fs.existsSync(leftOutPath) ? JSON.parse(fs.readFileSync(leftOutPath, 'utf8')) : []);
+    const oa = auditOperatorCycle(path.join(ARCHIVE, 'operator-capture/cycles'), summary.operatorCycle, universe.filter((id) => !leftOut.has(id)), t0Ms);
+    causality.violations.operatorEphemeridesCreatedAfterT0 = oa.createdAfterT0;
+    causality.violations.operatorEphemeridesWithoutCreationTime = oa.withoutCreationTime;
+    causality.operatorEphemerides = { audited: oa.ephemerides, copiesRetrievedAfterT0: oa.copiesRetrievedAfterT0, leftOutByBuild: leftOut.size,
+      rule: 'judged by the operator\'s creation time; the archive copy\'s retrieval time is reported only' };
+  } else if ((summary.apFromEph ?? 0) > 0 || (summary.operatorOcmsAvailable ?? 0) > 0) {
+    causality.violations.operatorCycleNotRecorded = 1;
+  }
   causality.violations.weatherFilesAfterT0 = ba?.weatherFilesAfterT0 ?? 0;
   causality.violations.operatorCycleNotBeforeT0 = summary.operatorCycle && !cycleBefore([summary.operatorCycle], t0Ms) ? 1 : 0;
   causality.buildInputsAudited = { prepShards: scanned, buildAudit: ba };

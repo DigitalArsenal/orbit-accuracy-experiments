@@ -11,6 +11,8 @@
 //   SDN_MODULES_ROOT=... node build-live-catalog.mjs --t0 2026-12-02T00:00:00Z [--out <dir>] [--workers 8]
 //     [--objects <list.json>] [--smoke] [--operator-cycle <name>] [--weather-cutoff YYYY-MM-DD]
 //     [--patch-from <an earlier build of the same T0>]   (rebuild only what that build lacks; reuse the rest)
+//     [--patch-from-cycle <name> --patch-from-weather-cutoff YYYY-MM-DD]   (an earlier build that does not record them)
+// A record of the earlier build is reused only when its inputs pass the same audit a fresh build passes.
 // Safe to re-run: finished worker shards are kept and only missing ones run.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +20,7 @@ import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { DAY_MS, nowUtc, utcMs, dayStr, sha256File, loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords } from './lib.mjs';
-import { newestPublicSets, cycleBefore, CADENCE_NOTE } from './match-lib.mjs';
+import { newestPublicSets, cycleBefore, auditOperatorCycle, CADENCE_NOTE } from './match-lib.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const OAE = path.resolve(path.dirname(SELF), '../..');
@@ -197,6 +199,28 @@ function sizePrefix(buf) {
   return out;
 }
 
+/**
+ * Per-object audit of an earlier build's inputs from its prep shards (scanned as text: they are too large to parse
+ * whole): sets created after T0, and whether the build gave the object an operator ephemeris. null without shards.
+ */
+function auditEarlierPrep(prepDir, t0Ms) {
+  if (!fs.existsSync(prepDir)) return null;
+  const shards = fs.readdirSync(prepDir).filter((x) => /^shard-\d+\.json$/.test(x));
+  if (!shards.length) return null;
+  const out = new Map();
+  for (const f of shards) {
+    const text = fs.readFileSync(path.join(prepDir, f), 'latin1');
+    const starts = [...text.matchAll(/\{"norad":(\d+),"seed":/g)];
+    starts.forEach((m, i) => {
+      const seg = text.slice(m.index, i + 1 < starts.length ? starts[i + 1].index : text.length);
+      let after = 0;
+      for (const c of seg.matchAll(/"CREATION_DATE":"([^"]+)"/g)) if (!(utcMs(c[1]) <= t0Ms)) after++;
+      out.set(Number(m[1]), { createdAfterT0: after, hasOpEph: /"hasOpEph":true/.test(seg) });
+    });
+  }
+  return out;
+}
+
 /** Records of a catalog file by catalog number. */
 function recordsByNorad(sds, file, isOmm) {
   const map = new Map();
@@ -215,7 +239,9 @@ function recordsByNorad(sds, file, isOmm) {
 async function prepareInputs(workers, smoke) {
   const prepDir = path.join(LIVE_DIR, 'prep');
   const metaPath = path.join(prepDir, 'meta.json');
-  const key = { workers, smoke, t0: T0_ISO, objectsFile: arg('--objects'), patchFrom: arg('--patch-from') ? path.resolve(arg('--patch-from')) : null };
+  const key = { prepVersion: 3, workers, smoke, t0: T0_ISO, objectsFile: arg('--objects'), patchFrom: arg('--patch-from') ? path.resolve(arg('--patch-from')) : null };
+  const earlierMeta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, 'utf8')) : null;
+  const earlierPlan = fs.existsSync(path.join(prepDir, 'plan.json')) ? fs.readFileSync(path.join(prepDir, 'plan.json'), 'utf8') : null;
   if (fs.existsSync(metaPath)) {
     const m = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
     if (Object.entries(key).every(([k, v]) => m[k] === v)) return m;
@@ -242,7 +268,10 @@ async function prepareInputs(workers, smoke) {
   const slDir = path.join(CYCLES_DIR, cycle.name);
   const slFiles = fs.readdirSync(slDir).filter((f) => f.endsWith('.ocm'));
   const slSet = new Set(slFiles.map((f) => Number(f.slice(0, -4))));
-  const operatorFilesAfterT0 = slFiles.filter((f) => want.has(Number(f.slice(0, -4))) && fs.statSync(path.join(slDir, f)).mtimeMs > T0_MS).length;
+  // Each ephemeris must have been created by the operator at or before T0; one that fails is not used (O is then A).
+  const opAudit = auditOperatorCycle(CYCLES_DIR, cycle.name, norads.filter((id) => slSet.has(id)), T0_MS);
+  for (const id of opAudit.failing) slSet.delete(id);
+  fs.writeFileSync(path.join(prepDir, 'operator-not-used.json'), JSON.stringify([...opAudit.failing]));
   const weatherCutoff = arg('--weather-cutoff') ?? weatherCutoffFor(T0_MS);
   const weatherFilesAfterT0 = WEATHER_FILES(weatherCutoff).map((f) => path.join(ARCHIVE, f)).filter((f) => fs.existsSync(f) && fs.statSync(f).mtimeMs > T0_MS).length;
 
@@ -269,11 +298,23 @@ async function prepareInputs(workers, smoke) {
 
   // What to build: everything, or (patch) only what the earlier build of this T0 lacks.
   const tasksOf = new Map();
-  const patch = { reuse: { X: 0, A: 0, O: 0 }, rebuiltForStartingSet: 0, rebuiltPublicOnly: 0 };
-  let oldSeeds = null;
+  const patch = { reuse: { X: 0, A: 0, O: 0 }, rebuiltForStartingSet: 0, rebuiltForInputs: 0, rebuiltPublicOnly: 0, rebuiltForOperatorEphemeris: 0 };
+  let oldSeeds = null, oldInputs = null, oldAggregateOk = false, weatherSame = false, cycleSame = false;
   if (key.patchFrom) {
     const oldSummary = JSON.parse(fs.readFileSync(path.join(key.patchFrom, 'build-summary.json'), 'utf8'));
     if (Date.parse(oldSummary.t0) !== T0_MS) throw new Error(`--patch-from was built for ${oldSummary.t0}, not ${T0_ISO}`);
+    // The earlier build's operator cycle and space-weather day: recorded, or declared for a build that predates them.
+    const oldCycle = oldSummary.operatorCycle ?? arg('--patch-from-cycle');
+    const oldWeather = oldSummary.weatherCutoff ?? arg('--patch-from-weather-cutoff');
+    if ((oldSummary.operatorOcmsAvailable ?? 0) > 0 && !oldCycle) throw new Error('the earlier build does not record its operator cycle: declare it with --patch-from-cycle <name>');
+    if (!oldWeather) throw new Error('the earlier build does not record its space-weather day: declare it with --patch-from-weather-cutoff YYYY-MM-DD');
+    weatherSame = oldWeather === weatherCutoff;
+    cycleSame = !oldCycle || oldCycle === cycle.name;
+    Object.assign(patch, { earlierOperatorCycle: oldCycle ?? null, earlierWeatherCutoff: oldWeather, declared: { cycle: !oldSummary.operatorCycle && Boolean(oldCycle), weatherCutoff: !oldSummary.weatherCutoff }, weatherSame, cycleSame });
+    // Per-object audit of the earlier build's inputs (its prep shards), or its own whole-build audit when they are gone.
+    oldInputs = auditEarlierPrep(path.join(key.patchFrom, 'prep'), T0_MS);
+    oldAggregateOk = !oldInputs && oldSummary.inputsAudit?.inputsCreatedAfterT0 === 0;
+    patch.earlierInputsAudit = oldInputs ? { objects: oldInputs.size, objectsWithInputsAfterT0: [...oldInputs.values()].filter((x) => x.createdAfterT0 > 0).length } : { fromSummary: oldAggregateOk };
     oldSeeds = new Map();
     for (const [id, rec] of recordsByNorad(sds, path.join(key.patchFrom, 'sgp4-catalog.omm.bin'), true)) {
       const o = sds.OMM_MOD.OMM.getRootAsOMM(new sds.fb.ByteBuffer(rec.subarray(4)));
@@ -284,8 +325,19 @@ async function prepareInputs(workers, smoke) {
   for (const id of norads) {
     const s = seedOf(id), eph = slSet.has(id);
     if (!oldSeeds) { tasksOf.set(id, eph ? ['A', 'O', 'X'] : ['A', 'X']); continue; }
+    const fresh = eph ? ['A', 'O', 'X'] : ['A', 'X'];
     const same = oldSeeds.get(id) === `${norm(s.EPOCH)}|${norm(s.CREATION_DATE)}`;
-    if (!same) { tasksOf.set(id, eph ? ['A', 'O', 'X'] : ['A', 'X']); patch.rebuiltForStartingSet++; } else if (eph) { tasksOf.set(id, ['A', 'X']); patch.rebuiltPublicOnly++; patch.reuse.O++; } else { patch.reuse.X++; patch.reuse.A++; patch.reuse.O++; }
+    const old = oldInputs?.get(id);
+    const inputsOk = weatherSame && (oldInputs ? Boolean(old) && old.createdAfterT0 === 0 : oldAggregateOk);
+    if (!same) { tasksOf.set(id, fresh); patch.rebuiltForStartingSet++; continue; }
+    if (!inputsOk) { tasksOf.set(id, fresh); patch.rebuiltForInputs++; continue; }
+    const oldEph = old ? old.hasOpEph : undefined; // unknown only when the earlier prep is gone
+    if (eph) {
+      // The earlier O is reused only if it was built from this same audited cycle with this object's ephemeris.
+      if (cycleSame && oldEph !== false) { tasksOf.set(id, ['A', 'X']); patch.rebuiltPublicOnly++; patch.reuse.O++; } else { tasksOf.set(id, fresh); patch.rebuiltForOperatorEphemeris++; }
+    } else if (oldEph === true || (oldEph === undefined && !cycleSame)) {
+      tasksOf.set(id, ['A', 'X']); patch.rebuiltForOperatorEphemeris++; // the earlier build gave it an ephemeris this one does not use
+    } else { patch.reuse.X++; patch.reuse.A++; patch.reuse.O++; }
   }
 
   let inputRows = 0, inputsCreatedAfterT0 = 0;
@@ -303,12 +355,19 @@ async function prepareInputs(workers, smoke) {
   // Arm S records (and the build's object list) in catalog-number order.
   fs.writeFileSync(path.join(LIVE_DIR, 'sgp4-catalog.omm.bin'), Buffer.concat(norads.map((id) => gpJsonToOmm(seedOf(id), sds, true))));
   fs.writeFileSync(path.join(prepDir, 'objects.json'), JSON.stringify(norads));
-  fs.writeFileSync(path.join(prepDir, 'plan.json'), JSON.stringify(Object.fromEntries(todo.map((id) => [id, { tasks: tasksOf.get(id), eph: slSet.has(id) }]))));
+  const planText = JSON.stringify(Object.fromEntries(todo.map((id) => [id, { tasks: tasksOf.get(id), eph: slSet.has(id) }])));
+  fs.writeFileSync(path.join(prepDir, 'plan.json'), planText);
+  // Worker outputs of an earlier preparation stay only when they were made for this exact plan.
+  if (!(earlierPlan === planText && earlierMeta?.workers === workers)) {
+    for (const f of fs.readdirSync(LIVE_DIR).filter((x) => /^shard-\d+-.*\.(bin|json)$/.test(x))) fs.rmSync(path.join(LIVE_DIR, f));
+  }
   const meta = {
     ...key, objects: norads.length, toBuild: todo.length, operatorCycle: cycle.name,
     operatorOcmsAvailable: norads.filter((id) => slSet.has(id)).length, weatherCutoff,
     seedRule: 'newest public set created at or before T0 (latest creation; a tie goes to the later epoch)',
-    audit: { setsRead: newest.counts.read, setsCreatedAfterT0Skipped: newest.counts.createdAfterT0, inputRows, inputsCreatedAfterT0, operatorFilesAfterT0, weatherFilesAfterT0 },
+    audit: { setsRead: newest.counts.read, setsCreatedAfterT0Skipped: newest.counts.createdAfterT0, inputRows, inputsCreatedAfterT0, weatherFilesAfterT0,
+      operatorEphemeridesAudited: opAudit.ephemerides, operatorEphemeridesCreatedAfterT0: opAudit.createdAfterT0, operatorEphemeridesWithoutCreationTime: opAudit.withoutCreationTime,
+      operatorEphemeridesNotUsed: opAudit.failing.size, operatorCopiesRetrievedAfterT0: opAudit.copiesRetrievedAfterT0, operatorCycleStartedBeforeT0: opAudit.startedBeforeT0 },
     patch: key.patchFrom ? patch : null,
   };
   fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2));

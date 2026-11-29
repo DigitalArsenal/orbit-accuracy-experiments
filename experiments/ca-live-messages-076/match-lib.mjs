@@ -302,3 +302,39 @@ export function cycleBefore(names, t0Ms) {
   }
   return best ? { name: best, ms: bestMs } : null;
 }
+
+// ---- operator ephemerides: the causality rule judges the operator's creation time --------------------------
+
+/**
+ * One captured ephemeris against T0. PLAN.md: nothing created after the screening epoch is read. An ephemeris counts
+ * by the time the operator created it (its sidecar's source.createdUtc); a missing or unreadable time fails. The
+ * archive copy's own time (retrieval) is reported, not judged: a copy taken after T0 of a file created before it holds
+ * what existed at T0.
+ */
+export function judgeEphemeris(source, t0Ms) {
+  const c = Date.parse(source?.createdUtc ?? '');
+  const r = Date.parse(source?.retrievedUtc ?? '');
+  return { ok: Number.isFinite(c) && c <= t0Ms, reason: !Number.isFinite(c) ? 'no operator creation time' : c > t0Ms ? 'created by the operator after T0' : null,
+    copiedAfterT0: Number.isFinite(r) && r > t0Ms };
+}
+
+/** Audit a capture cycle's ephemerides of the given objects; returns counts and the objects that fail. */
+export function auditOperatorCycle(cyclesDir, cycleName, ids, t0Ms) {
+  const dir = path.join(cyclesDir, cycleName);
+  const startedBeforeT0 = Boolean(cycleBefore([cycleName], t0Ms));
+  const out = { cycle: cycleName, startedBeforeT0, ephemerides: 0, createdAfterT0: 0, withoutCreationTime: 0, copiesRetrievedAfterT0: 0, failing: new Set() };
+  for (const id of ids) {
+    const ocm = path.join(dir, `${id}.ocm`);
+    if (!fs.existsSync(ocm)) continue;
+    out.ephemerides++;
+    let source = null;
+    try { source = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, `${id}.json.gz`)))).source; } catch { source = null; }
+    const j = judgeEphemeris(source, t0Ms);
+    if (j.copiedAfterT0) out.copiesRetrievedAfterT0++;
+    if (!startedBeforeT0 || !j.ok) {
+      out.failing.add(id);
+      if (j.reason === 'no operator creation time') out.withoutCreationTime++; else out.createdAfterT0++;
+    }
+  }
+  return out;
+}
