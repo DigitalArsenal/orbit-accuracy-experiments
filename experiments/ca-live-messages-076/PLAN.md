@@ -133,3 +133,23 @@ amendment holds.
     3 days, so no message about a confirmatory approach can exist before 2026-12-01T00:00Z. Code and builds are
     frozen at the commit that merges the last amendment before 2026-12-01T00:00Z. Screens run day by day as the
     archive fills; no endpoint is computed until the single scoring run on or after 2026-12-22.
+
+## Amendment 2 (2026-11-29, before the freeze): what "created after the screening epoch" means for operator ephemerides
+
+Running the first development epoch, the causality check stopped the screen: 10,843 of the archive's copies of
+operator ephemerides had been written after the epoch. The provider's file list for that cycle was taken 2 minutes
+before the epoch, each of those ephemerides carries a provider creation time at least 2 hours before the epoch, and
+the archive's copy of a cycle takes more than an hour to write. The check was comparing the wrong time. The rule is
+fixed here:
+
+- An operator ephemeris may be read at an epoch when (a) the provider's cycle that lists it was started before the
+  epoch and (b) the provider's own creation time recorded with the file is at or before the epoch. A file with no
+  recorded creation time is not read. When the archive's copy was written is not judged; the number of copies written
+  after the epoch is counted and printed with every run.
+- The screen audits the cycle from the archive itself, per object, and does not rely on the build's summary. An
+  ephemeris that fails is left out, arm O falls back to arm A for that object, and the count is printed.
+- A record reused from an earlier build of the same epoch must pass the same audit as a fresh one.
+
+Limit, stated: this assumes the provider did not replace a file between its listing and the archive's copy with a
+version carrying the same creation time. The archive keeps each cycle's listing and each file's recorded creation
+time, so a replaced file with a later creation time fails rule (b).
