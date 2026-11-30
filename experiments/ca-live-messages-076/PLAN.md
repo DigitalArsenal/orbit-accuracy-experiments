@@ -153,3 +153,19 @@ fixed here:
 Limit, stated: this assumes the provider did not replace a file between its listing and the archive's copy with a
 version carrying the same creation time. The archive keeps each cycle's listing and each file's recorded creation
 time, so a replaced file with a later creation time fails rule (b).
+
+## Amendment 3 (2026-11-30, before the freeze): what the "extra warnings per day" count is, in words
+
+Written after two development epochs were scored (2026-11-24T17:00Z and 2026-11-26T00:00Z; both print INSUFFICIENT,
+83 provider events pooled) and before any confirmatory closest approach. No endpoint, limit, window or statistic
+changes; only the description of one printed number, so that it is not read as more than it is.
+
+- The provider's public list holds only the events it rates at a collision probability of 1 in 10,000 or more. An arm
+  screened on the distance limit alone reports every predicted pass inside the limit, which the provider also sees
+  and does not list. The count printed as "extra/day" on the distance part is therefore a count of predicted passes
+  inside the limit that have no listed provider event. It is NOT a false-warning rate, and a lower count is not by
+  itself evidence of a better catalog: without ground truth for those passes it cannot be said which arm is right.
+- It is reported with that wording wherever it is published. No claim of "fewer false warnings" is made from it.
+- The count on the probability part (in parentheses in the score's text) stays as registered: not validated, shown
+  only.
+
