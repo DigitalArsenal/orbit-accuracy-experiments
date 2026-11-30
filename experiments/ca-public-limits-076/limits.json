@@ -1,0 +1,91 @@
+{
+  "id": "ca-public-limits-076-limits-1",
+  "note": "Each rule is one provider's published warning limit. zone: near = both objects' perigees under 2000 km, deep = any other pair. A box is half-widths in km, radial x in-track x cross-track, centered on the primary; both objects are tried as the primary. A rule's real events are the encounters whose TRUE geometry meets realMissKm or realBox.",
+  "sources": {
+    "spaceTrack": "Spaceflight Safety Handbook for Satellite Operators, Version 1.7, April 2023, 18 and 19 SDS: https://www.space-track.org/documents/SFS_Handbook_For_Operators_V1.7.pdf (Table 3 screening volumes, Table 5 basic and emergency reporting criteria)",
+    "tracss": "TraCSS User Handbook V1.4, 2026-02-25, NOAA Office of Space Commerce: https://www.space.commerce.gov/wp-content/uploads/2026/02/TraCSS-User-Handbook-Master-Draft-optimized.pdf (Table 3.4.1 screening volumes; a hit inside the volume starts a CDM). Its alertable criteria are not printed in V1.4; the 2025-04-30 listening-session slides say they are based on the 19 SDS emergency criteria.",
+    "spaceX": "Starlink Collision Avoidance CONOPS: https://space-safety.starlink.com/docs/space-safety-articles/starlink_cola_conops (maneuver at 3e-7 on station and 1e-6 while orbit raising or lowering; miss box 100 m radial, 1500 m along-track, 1500 m cross-track; operator alert when risk stays above 1e-5), and the Starlink semiannual constellation status report dated 2026-07-01 (FCC).",
+    "celestrak": "CelesTrak SOCRATES Plus: https://celestrak.org/SOCRATES/ (5 km, 7 days). The page could not be fetched on 2026-11-29; 5 km and 7 days are the settings of the archived SOCRATES Plus run this repository already scores against (results/ca-rollup-075/socrates-parity-ca0193.json).",
+    "owner": "The owner's words, 2026-11-29: warnings against 15 km and a collision probability of 1 in a million. Not a provider's published limit."
+  },
+  "rules": [
+    {
+      "id": "spacetrack_emergency",
+      "provider": "Space-Track (19 SDS) emergency criteria; TraCSS states its initial alertable criteria are based on these",
+      "what": "CDM plus a close-approach notification",
+      "combine": "missAndPc",
+      "missKm": { "near": 1, "deep": 5 },
+      "pcMin": { "near": 1e-4, "deep": null },
+      "realMissKm": { "near": 1, "deep": 5 }
+    },
+    {
+      "id": "spacetrack_basic_cdm",
+      "provider": "Space-Track (19 SDS) basic reporting criteria",
+      "what": "a CDM is sent",
+      "combine": "missAndPc",
+      "missKm": { "near": 1, "deep": 5 },
+      "pcMin": { "near": 1e-7, "deep": null },
+      "realMissKm": { "near": 1, "deep": 5 }
+    },
+    {
+      "id": "spacetrack_screening_volume",
+      "provider": "Space-Track (19 SDS) catalog screening volumes",
+      "what": "a screening hit",
+      "combine": "box",
+      "box": { "LEO1": [0.4, 44, 51], "LEO2": [0.4, 25, 25], "LEO3": [0.4, 12, 12], "LEO4": [0.4, 2, 2], "DEEP": [10, 10, 10] },
+      "realBox": { "LEO1": [0.4, 44, 51], "LEO2": [0.4, 25, 25], "LEO3": [0.4, 12, 12], "LEO4": [0.4, 2, 2], "DEEP": [10, 10, 10] }
+    },
+    {
+      "id": "tracss_screening_volume",
+      "provider": "TraCSS catalog screening volumes",
+      "what": "a screening hit, which starts a CDM",
+      "combine": "box",
+      "box": { "LEO1": [0.4, 44, 51], "LEO2": [0.4, 25, 25], "LEO3": [0.4, 12, 12], "LEO4": [0.4, 2, 2], "DEEP": [24.5, 24.5, 24.5] },
+      "realBox": { "LEO1": [0.4, 44, 51], "LEO2": [0.4, 25, 25], "LEO3": [0.4, 12, 12], "LEO4": [0.4, 2, 2], "DEEP": [24.5, 24.5, 24.5] }
+    },
+    {
+      "id": "spacex_maneuver_3e-7",
+      "provider": "SpaceX Starlink, satellites on station",
+      "what": "a collision avoidance maneuver",
+      "combine": "pcOrBox",
+      "pcMin": { "near": 3e-7, "deep": 3e-7 },
+      "box": [0.1, 1.5, 1.5],
+      "realBox": [0.1, 1.5, 1.5]
+    },
+    {
+      "id": "spacex_maneuver_1e-6",
+      "provider": "SpaceX Starlink, satellites raising or lowering their orbit (and the owner's 1 in a million)",
+      "what": "a collision avoidance maneuver",
+      "combine": "pcOrBox",
+      "pcMin": { "near": 1e-6, "deep": 1e-6 },
+      "box": [0.1, 1.5, 1.5],
+      "realBox": [0.1, 1.5, 1.5]
+    },
+    {
+      "id": "spacex_operator_alert_1e-5",
+      "provider": "SpaceX Starlink operator alert",
+      "what": "an alert to the operators",
+      "combine": "missAndPc",
+      "missKm": null,
+      "pcMin": { "near": 1e-5, "deep": 1e-5 },
+      "realBox": [0.1, 1.5, 1.5]
+    },
+    {
+      "id": "celestrak_socrates_5km",
+      "provider": "CelesTrak SOCRATES Plus",
+      "what": "a listed close approach",
+      "combine": "miss",
+      "missKm": { "near": 5, "deep": 5 },
+      "realMissKm": { "near": 5, "deep": 5 }
+    },
+    {
+      "id": "owner_15km_pc1e-6",
+      "provider": "The owner's rule: inside 15 km and collision probability of 1 in a million or more",
+      "what": "a warning",
+      "combine": "missAndPc",
+      "missKm": { "near": 15, "deep": 15 },
+      "pcMin": { "near": 1e-6, "deep": 1e-6 },
+      "realMissKm": { "near": 1, "deep": 5 }
+    }
+  ]
+}
