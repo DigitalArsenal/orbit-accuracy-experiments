@@ -549,6 +549,39 @@
    "reproducedAt": []
   },
   {
+   "id": "zenodo-lavezzi-vcm",
+   "name": "Lavezzi et al. (2024), USSPACECOM VCM dataset for the classification of resident space objects (Zenodo 13892132)",
+   "provider": "G. Lavezzi, P. M. Siew, D. Wu, Z. Folcik, V. Rodríguez-Fernández, J. Price and R. Linares, on Zenodo",
+   "license": "CC BY 4.0",
+   "terms": [
+    {
+     "title": "Zenodo record 13892132",
+     "url": "https://zenodo.org/records/13892132",
+     "retrieved": "2026-12-06"
+    },
+    {
+     "title": "Zenodo API, record 13892132",
+     "url": "https://zenodo.org/api/records/13892132",
+     "retrieved": "2026-12-06"
+    },
+    {
+     "title": "Creative Commons Attribution 4.0 International, legal code",
+     "url": "https://creativecommons.org/licenses/by/4.0/legalcode.en",
+     "retrieved": "2026-12-06"
+    }
+   ],
+   "redistribution": "The Creative Commons Attribution license allows re-distribution and re-use of a licensed work on the condition that the creator is appropriately credited.",
+   "attributionClause": "identification of the creator(s) of the Licensed Material and any others designated to receive attribution, in any reasonable manner requested by the Licensor (including by pseudonym if designated);",
+   "conditions": "Vector/Covariance Messages for 22,303 objects, September 2022 to February 2023, as released by the authors: U, V, W position and velocity sigmas only (the covariance-matrix block is removed). Say so where the data were adapted or modified.",
+   "reproduce": "yes",
+   "credit": "Lavezzi, G., Siew, P. M., Wu, D., Folcik, Z., Rodríguez-Fernández, V., Price, J., Linares, R. (2024). VCM Dataset for the Classification of Resident Space Objects. Zenodo, doi:10.5281/zenodo.13892132. CC BY 4.0.",
+   "reason": "CC BY 4.0. Cited by DOI rather than copied: the 2.9 GB archive is public with a DOI.",
+   "usedIn": "Stack #1446 (debris reference: public element sets against USSPACECOM VCM states)",
+   "obtain": "https://doi.org/10.5281/zenodo.13892132 (vcm_data.zip, MD5 e0f85f6829af04b4466d4779aa3fc94d, SHA-256 71fe2375688e643ce57980d83ff8c242286914c82f386dcae74bce3161ff5251; VCM_readme.pdf, MD5 2e3d4935ef6215a57c1e9d430353b518, SHA-256 ab2370f0b0417cab817c6f7de3eaa6f200ac04212f0c5a13e5df9cf4a5c303dc).",
+   "notice": null,
+   "reproducedAt": []
+  },
+  {
    "id": "space-track",
    "name": "Space-Track.org GP element sets (gp_history) and SATCAT",
    "provider": "USSPACECOM (18th Space Defense Squadron), via Space-Track.org",
