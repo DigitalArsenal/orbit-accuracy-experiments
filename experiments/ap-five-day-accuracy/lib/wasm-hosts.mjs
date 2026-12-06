@@ -8,8 +8,16 @@ import { createStandaloneHarness } from "space-data-module-sdk/testing/isomorphi
 import { encodeHttpResponse } from "space-data-module-sdk/runtime-contracts";
 import { assertAllowedPath } from "./hold-gate.mjs";
 
+// Six levels up from lib/ is the stack checkout (lib -> ap-five-day-accuracy -> experiments ->
+// orbit-accuracy-experiments -> ancillary-packages -> repos -> stack), as for the imports above.
 export const MODULES_ROOT =
-  process.env.SDN_MODULES_ROOT || new URL("../../../../../../../repos/main-packages/space-data-network-modules", import.meta.url).pathname;
+  process.env.SDN_MODULES_ROOT || new URL("../../../../../../repos/main-packages/space-data-network-modules", import.meta.url).pathname;
+if (!fs.existsSync(MODULES_ROOT)) {
+  throw new Error(
+    `ap-five-day-accuracy: the space-data-network-modules checkout ${MODULES_ROOT} does not exist; ` +
+      "run from a spacedatanetwork-stack checkout or set SDN_MODULES_ROOT to the modules checkout"
+  );
+}
 
 const T = (schemaName, fileIdentifier, rootTypeName) => ({
   schemaName,
