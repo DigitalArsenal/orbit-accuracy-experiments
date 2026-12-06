@@ -1,0 +1,8 @@
+Named 2026-12-06T15:12:40Z, before any GP-vs-VCM row exists (#1446 step 2, public element sets only):
+Headline: for LEO debris (SATCAT type DEBRIS, VCM apogee < 2000 km), the median and 95th-percentile 3D position error (km) of the newest
+public GP set PUBLISHED before the VCM's UTC day (CREATION_DATE < D 00:00), flown by SGP4 to the VCM epoch, against the VCM ECI (TEME of date)
+position; by perigee band (<400, 400-500, 500-600, 600-800, 800-1000, 1000-2000 km), by GP age at the VCM epoch (0-1, 1-2, 2-3, 3-7, >7 d),
+and by RCS size. Also along-track and radial medians of |error|. Sample: one VCM per object per UTC day, 2022-11-27..2023-02-28 (the GP
+history archived by publication date starts 2022-11-20; the first week is warm-up). Hindcast: VCM states were not public at the time.
+Interval: object-cluster bootstrap on the medians (objects resampled), 1000 draws.
+SGP4-XP and SDN-AP arms: not run in this wave.

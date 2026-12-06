@@ -1,0 +1,72 @@
+{
+ "issue": "DigitalArsenal/spacedatanetwork-stack#1446",
+ "dataset": {
+  "doi": "10.5281/zenodo.13892132",
+  "license": "CC BY 4.0",
+  "files": [
+   {
+    "name": "vcm_data.zip",
+    "bytes": 2923143616,
+    "md5": "e0f85f6829af04b4466d4779aa3fc94d",
+    "sha256": "71fe2375688e643ce57980d83ff8c242286914c82f386dcae74bce3161ff5251"
+   },
+   {
+    "name": "VCM_readme.pdf",
+    "bytes": 701251,
+    "md5": "2e3d4935ef6215a57c1e9d430353b518",
+    "sha256": "ab2370f0b0417cab817c6f7de3eaa6f200ac04212f0c5a13e5df9cf4a5c303dc"
+   }
+  ]
+ },
+ "inputs": {
+  "satcat": {
+   "file": "satcat/2026/2026-12-05.json.gz",
+   "bytes": 2638971,
+   "sha256": "19c86c33c6ca7ed80dd2d3274281ec1b45eac8c7fbc0643b9efcb2c0b0a9480f"
+  },
+  "gpHistoryCreationRange": [
+   "2022-11-20",
+   "2023-02-27"
+  ],
+  "scoredUtcDays": [
+   "2022-11-27",
+   "2023-02-28"
+  ],
+  "warmupDays": [
+   "2022-11-20",
+   "2022-11-26"
+  ]
+ },
+ "localDerivedHashes": {
+  "census-objects.jsonl": {
+   "bytes": 8053226,
+   "sha256": "3f4b8b4009ffcfe98676cd8f2825c674f521debc69171a4d2750258a69dc5f8d"
+  },
+  "daily-states.npz": {
+   "bytes": 105021397,
+   "sha256": "4dcda839a4dcf986f93b7104cd345f2b485a4a6bb5861c8786344ea9aebde8ff"
+  },
+  "gp-vs-vcm.npz": {
+   "bytes": 99971439,
+   "sha256": "e7ff69f7f94311f63d301fe3e1488579f015f1fea204fadc1f89da9e1b759100"
+  }
+ },
+ "scripts": {
+  "MEASURE-NAMED-FIRST.txt": "e69f899f740c6782eee0c8e8cb21fbec129981e190490c9481707aa16d30944e",
+  "aggregate.py": "7329ff249cc28e9651b87428c92f37c06941c9e52c2c99294ef14069d373d816",
+  "census.py": "334ec2e39d469955470a56245b024349da01912210bf7afe1b4cf18fed9be964",
+  "census_uncertainty.py": "6173c4f338db5c7adfa8e4468c01b5de5fcce1ea47066b8b8acd2e20d73ba494",
+  "daily-states.py": "5c08818425bb64a4141d214be84cef925b2d54d4c3fa2ea3301baf37011367ac",
+  "gp-vs-vcm.py": "7fab95056f564ba16e685139307e6cf9ae5bb67df9b49b9b870f2444fe7ac526"
+ },
+ "outputs": {
+  "gp-vs-vcm-summary.json": "f84fb6bca418188a459e2198dc88a6cc9c543bb245947b518b92f6888e8340b5",
+  "census-uncertainty-summary.json": "3d1443f3e5b426ed1fc98e6a26abc884ea946e6517503c0738886cb3feb69d2f"
+ },
+ "runtime": {
+  "python": "3.14.7",
+  "numpy": "2.5.5",
+  "sgp4": "2.27"
+ },
+ "namedFirstUtc": "2026-12-06T15:12:40Z"
+}
