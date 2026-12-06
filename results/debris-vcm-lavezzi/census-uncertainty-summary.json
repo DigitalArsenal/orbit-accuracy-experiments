@@ -1,0 +1,513 @@
+{
+ "dataset": "doi:10.5281/zenodo.13892132",
+ "census": {
+  "vcmFilesWithMessages": 22302,
+  "totalMessages": 13589139,
+  "covMatrixLines": 0,
+  "velSigmaAllZeroMessages": 8862230,
+  "firstEpochUtc": "2022-09-01T00:00:04.819000",
+  "lastEpochUtc": "2023-03-01T19:46:43.234000"
+ },
+ "byClass": {
+  "DEBRIS": {
+   "all": {
+    "objects": 10991,
+    "messages": 3630660,
+    "medianLatencyHours": 1.807,
+    "sigU_km": {
+     "objects": 10991,
+     "p50": 0.021,
+     "p95": 0.1702
+    },
+    "sigV_km": {
+     "objects": 10991,
+     "p50": 0.0632,
+     "p95": 0.2172
+    },
+    "sigW_km": {
+     "objects": 10991,
+     "p50": 0.0277,
+     "p95": 0.126
+    },
+    "sig3d_km": {
+     "objects": 10991,
+     "p50": 0.0757,
+     "p95": 0.3179
+    },
+    "sig3dOver10KmObjects": 4
+   },
+   "leo": {
+    "objects": 9507,
+    "messages": 3249249,
+    "medianLatencyHours": 1.793,
+    "sigU_km": {
+     "objects": 9507,
+     "p50": 0.0186,
+     "p95": 0.0718
+    },
+    "sigV_km": {
+     "objects": 9507,
+     "p50": 0.0585,
+     "p95": 0.1405
+    },
+    "sigW_km": {
+     "objects": 9507,
+     "p50": 0.0251,
+     "p95": 0.1052
+    },
+    "sig3d_km": {
+     "objects": 9507,
+     "p50": 0.0692,
+     "p95": 0.1917
+    },
+    "sig3dOver10KmObjects": 2
+   }
+  },
+  "PAYLOAD": {
+   "all": {
+    "objects": 9258,
+    "messages": 8246160,
+    "medianLatencyHours": 2.045,
+    "sigU_km": {
+     "objects": 9258,
+     "p50": 0.0203,
+     "p95": 0.0728
+    },
+    "sigV_km": {
+     "objects": 9258,
+     "p50": 0.0493,
+     "p95": 0.137
+    },
+    "sigW_km": {
+     "objects": 9258,
+     "p50": 0.0195,
+     "p95": 0.0395
+    },
+    "sig3d_km": {
+     "objects": 9258,
+     "p50": 0.0585,
+     "p95": 0.1567
+    },
+    "sig3dOver10KmObjects": 80
+   },
+   "leo": {
+    "objects": 7770,
+    "messages": 7237710,
+    "medianLatencyHours": 2.014,
+    "sigU_km": {
+     "objects": 7770,
+     "p50": 0.019,
+     "p95": 0.0499
+    },
+    "sigV_km": {
+     "objects": 7770,
+     "p50": 0.0475,
+     "p95": 0.0658
+    },
+    "sigW_km": {
+     "objects": 7770,
+     "p50": 0.0184,
+     "p95": 0.0326
+    },
+    "sig3d_km": {
+     "objects": 7770,
+     "p50": 0.0562,
+     "p95": 0.0836
+    },
+    "sig3dOver10KmObjects": 75
+   }
+  },
+  "ROCKET BODY": {
+   "all": {
+    "objects": 1826,
+    "messages": 1306755,
+    "medianLatencyHours": 2.003,
+    "sigU_km": {
+     "objects": 1826,
+     "p50": 0.0147,
+     "p95": 0.1121
+    },
+    "sigV_km": {
+     "objects": 1826,
+     "p50": 0.0401,
+     "p95": 0.15
+    },
+    "sigW_km": {
+     "objects": 1826,
+     "p50": 0.0132,
+     "p95": 0.0571
+    },
+    "sig3d_km": {
+     "objects": 1826,
+     "p50": 0.0458,
+     "p95": 0.1892
+    },
+    "sig3dOver10KmObjects": 0
+   },
+   "leo": {
+    "objects": 843,
+    "messages": 831328,
+    "medianLatencyHours": 1.858,
+    "sigU_km": {
+     "objects": 843,
+     "p50": 0.0056,
+     "p95": 0.0107
+    },
+    "sigV_km": {
+     "objects": 843,
+     "p50": 0.0221,
+     "p95": 0.0353
+    },
+    "sigW_km": {
+     "objects": 843,
+     "p50": 0.0069,
+     "p95": 0.0123
+    },
+    "sig3d_km": {
+     "objects": 843,
+     "p50": 0.0239,
+     "p95": 0.039
+    },
+    "sig3dOver10KmObjects": 0
+   }
+  },
+  "UNKNOWN": {
+   "all": {
+    "objects": 227,
+    "messages": 405564,
+    "medianLatencyHours": 1.855,
+    "sigU_km": {
+     "objects": 227,
+     "p50": 0.0071,
+     "p95": 63781.363
+    },
+    "sigV_km": {
+     "objects": 227,
+     "p50": 0.023,
+     "p95": 63781.363
+    },
+    "sigW_km": {
+     "objects": 227,
+     "p50": 0.0063,
+     "p95": 63781.363
+    },
+    "sig3d_km": {
+     "objects": 227,
+     "p50": 0.025,
+     "p95": 110472.5613
+    },
+    "sig3dOver10KmObjects": 43
+   },
+   "leo": {
+    "objects": 227,
+    "messages": 405564,
+    "medianLatencyHours": 1.855,
+    "sigU_km": {
+     "objects": 227,
+     "p50": 0.0071,
+     "p95": 63781.363
+    },
+    "sigV_km": {
+     "objects": 227,
+     "p50": 0.023,
+     "p95": 63781.363
+    },
+    "sigW_km": {
+     "objects": 227,
+     "p50": 0.0063,
+     "p95": 63781.363
+    },
+    "sig3d_km": {
+     "objects": 227,
+     "p50": 0.025,
+     "p95": 110472.5613
+    },
+    "sig3dOver10KmObjects": 43
+   }
+  }
+ },
+ "leoDebrisByPerigee": {
+  "<400": {
+   "objects": 90,
+   "messages": 33395,
+   "medianLatencyHours": 1.944,
+   "sigU_km": {
+    "objects": 90,
+    "p50": 0.0249,
+    "p95": 0.051
+   },
+   "sigV_km": {
+    "objects": 90,
+    "p50": 0.0519,
+    "p95": 0.1151
+   },
+   "sigW_km": {
+    "objects": 90,
+    "p50": 0.025,
+    "p95": 0.0679
+   },
+   "sig3d_km": {
+    "objects": 90,
+    "p50": 0.0627,
+    "p95": 0.1562
+   },
+   "sig3dOver10KmObjects": 0
+  },
+  "400-500": {
+   "objects": 421,
+   "messages": 190084,
+   "medianLatencyHours": 1.928,
+   "sigU_km": {
+    "objects": 421,
+    "p50": 0.0213,
+    "p95": 0.0449
+   },
+   "sigV_km": {
+    "objects": 421,
+    "p50": 0.0534,
+    "p95": 0.0886
+   },
+   "sigW_km": {
+    "objects": 421,
+    "p50": 0.0258,
+    "p95": 0.0606
+   },
+   "sig3d_km": {
+    "objects": 421,
+    "p50": 0.0646,
+    "p95": 0.111
+   },
+   "sig3dOver10KmObjects": 2
+  },
+  "500-600": {
+   "objects": 865,
+   "messages": 309344,
+   "medianLatencyHours": 1.806,
+   "sigU_km": {
+    "objects": 865,
+    "p50": 0.0233,
+    "p95": 0.0661
+   },
+   "sigV_km": {
+    "objects": 865,
+    "p50": 0.0587,
+    "p95": 0.1266
+   },
+   "sigW_km": {
+    "objects": 865,
+    "p50": 0.031,
+    "p95": 0.0934
+   },
+   "sig3d_km": {
+    "objects": 865,
+    "p50": 0.0736,
+    "p95": 0.1696
+   },
+   "sig3dOver10KmObjects": 0
+  },
+  "600-800": {
+   "objects": 4149,
+   "messages": 1271321,
+   "medianLatencyHours": 1.809,
+   "sigU_km": {
+    "objects": 4149,
+    "p50": 0.0209,
+    "p95": 0.0868
+   },
+   "sigV_km": {
+    "objects": 4149,
+    "p50": 0.0569,
+    "p95": 0.1384
+   },
+   "sigW_km": {
+    "objects": 4149,
+    "p50": 0.0276,
+    "p95": 0.1218
+   },
+   "sig3d_km": {
+    "objects": 4149,
+    "p50": 0.0695,
+    "p95": 0.206
+   },
+   "sig3dOver10KmObjects": 0
+  },
+  "800-1000": {
+   "objects": 2674,
+   "messages": 945758,
+   "medianLatencyHours": 1.778,
+   "sigU_km": {
+    "objects": 2674,
+    "p50": 0.0162,
+    "p95": 0.0661
+   },
+   "sigV_km": {
+    "objects": 2674,
+    "p50": 0.0578,
+    "p95": 0.1351
+   },
+   "sigW_km": {
+    "objects": 2674,
+    "p50": 0.0212,
+    "p95": 0.0973
+   },
+   "sig3d_km": {
+    "objects": 2674,
+    "p50": 0.0653,
+    "p95": 0.1801
+   },
+   "sig3dOver10KmObjects": 0
+  },
+  "1000-2000": {
+   "objects": 1308,
+   "messages": 499347,
+   "medianLatencyHours": 1.753,
+   "sigU_km": {
+    "objects": 1308,
+    "p50": 0.0136,
+    "p95": 0.0574
+   },
+   "sigV_km": {
+    "objects": 1308,
+    "p50": 0.07,
+    "p95": 0.1775
+   },
+   "sigW_km": {
+    "objects": 1308,
+    "p50": 0.0214,
+    "p95": 0.0899
+   },
+   "sig3d_km": {
+    "objects": 1308,
+    "p50": 0.0763,
+    "p95": 0.2173
+   },
+   "sig3dOver10KmObjects": 0
+  }
+ },
+ "leoDebrisByRcs": {
+  "SMALL": {
+   "objects": 3637,
+   "messages": 503216,
+   "medianLatencyHours": 1.769,
+   "sigU_km": {
+    "objects": 3637,
+    "p50": 0.0265,
+    "p95": 0.0801
+   },
+   "sigV_km": {
+    "objects": 3637,
+    "p50": 0.0661,
+    "p95": 0.1387
+   },
+   "sigW_km": {
+    "objects": 3637,
+    "p50": 0.0378,
+    "p95": 0.1204
+   },
+   "sig3d_km": {
+    "objects": 3637,
+    "p50": 0.0854,
+    "p95": 0.1989
+   },
+   "sig3dOver10KmObjects": 0
+  },
+  "MEDIUM": {
+   "objects": 5754,
+   "messages": 2640580,
+   "medianLatencyHours": 1.806,
+   "sigU_km": {
+    "objects": 5754,
+    "p50": 0.0143,
+    "p95": 0.0651
+   },
+   "sigV_km": {
+    "objects": 5754,
+    "p50": 0.0526,
+    "p95": 0.1425
+   },
+   "sigW_km": {
+    "objects": 5754,
+    "p50": 0.0189,
+    "p95": 0.0902
+   },
+   "sig3d_km": {
+    "objects": 5754,
+    "p50": 0.0598,
+    "p95": 0.1853
+   },
+   "sig3dOver10KmObjects": 2
+  },
+  "LARGE": {
+   "objects": 114,
+   "messages": 105164,
+   "medianLatencyHours": 1.879,
+   "sigU_km": {
+    "objects": 114,
+    "p50": 0.0065,
+    "p95": 0.0155
+   },
+   "sigV_km": {
+    "objects": 114,
+    "p50": 0.0229,
+    "p95": 0.0402
+   },
+   "sigW_km": {
+    "objects": 114,
+    "p50": 0.0076,
+    "p95": 0.015
+   },
+   "sig3d_km": {
+    "objects": 114,
+    "p50": 0.0252,
+    "p95": 0.0446
+   },
+   "sig3dOver10KmObjects": 0
+  },
+  "NONE": {
+   "objects": 2,
+   "messages": 289,
+   "medianLatencyHours": 1.977,
+   "sigU_km": {
+    "objects": 2,
+    "p50": 0.0369,
+    "p95": 0.0425
+   },
+   "sigV_km": {
+    "objects": 2,
+    "p50": 0.0806,
+    "p95": 0.1013
+   },
+   "sigW_km": {
+    "objects": 2,
+    "p50": 0.0437,
+    "p95": 0.0446
+   },
+   "sig3d_km": {
+    "objects": 2,
+    "p50": 0.1003,
+    "p95": 0.1153
+   },
+   "sig3dOver10KmObjects": 0
+  }
+ },
+ "gpErrorToVcmSigma3d": {
+  "leoDebris": {
+   "nValid": 637023,
+   "nZeroSigma": 0,
+   "medianErrorToSigma3d": 9.572,
+   "p95ErrorToSigma3d": 64.13
+  },
+  "leoPayload": {
+   "nValid": 689162,
+   "nZeroSigma": 0,
+   "medianErrorToSigma3d": 23.527,
+   "p95ErrorToSigma3d": 201.804
+  },
+  "leoRocketBody": {
+   "nValid": 78629,
+   "nZeroSigma": 0,
+   "medianErrorToSigma3d": 13.518,
+   "p95ErrorToSigma3d": 50.198
+  }
+ }
+}
