@@ -49,6 +49,14 @@
   "gp-vs-vcm.npz": {
    "bytes": 99971439,
    "sha256": "e7ff69f7f94311f63d301fe3e1488579f015f1fea204fadc1f89da9e1b759100"
+  },
+  "step2-sample-tasks.json": {
+   "bytes": 2116708,
+   "sha256": "c8ad10823da7f5fa045c7f651c41531a5bcf9ba069751066b65fbb8c2866c7c5"
+  },
+  "step2-xp-ap-rows.jsonl": {
+   "bytes": 3300700,
+   "sha256": "5f76fabe3107d334f8246ced71ccf8e15f86dda579922ffc2040b2e7b0afec16"
   }
  },
  "scripts": {
@@ -57,16 +65,24 @@
   "census.py": "334ec2e39d469955470a56245b024349da01912210bf7afe1b4cf18fed9be964",
   "census_uncertainty.py": "6173c4f338db5c7adfa8e4468c01b5de5fcce1ea47066b8b8acd2e20d73ba494",
   "daily-states.py": "5c08818425bb64a4141d214be84cef925b2d54d4c3fa2ea3301baf37011367ac",
-  "gp-vs-vcm.py": "7fab95056f564ba16e685139307e6cf9ae5bb67df9b49b9b870f2444fe7ac526"
+  "gp-vs-vcm.py": "7fab95056f564ba16e685139307e6cf9ae5bb67df9b49b9b870f2444fe7ac526",
+  "MEASURE-NAMED-FIRST-STEP2.txt": "7447807ba8d878511f65dbe8c283c80520a8fdfdca18fb149cbde45f829584bf",
+  "aggregate-step2.py": "6ad35d573af4daa119e3525bbb9a0698cbe3cfc7d41dc59a320b5789922a3d8f",
+  "select-sample.py": "37eb3eb79675be6580b710dae39c42996ccf25523f79d041c773bde08da33f3a",
+  "xp-ap-vs-vcm.mjs": "adc12026f0b78605fb23d9eebc5c77296711c519470c4dfabd68fd79f276b35a"
  },
  "outputs": {
   "gp-vs-vcm-summary.json": "f84fb6bca418188a459e2198dc88a6cc9c543bb245947b518b92f6888e8340b5",
-  "census-uncertainty-summary.json": "3d1443f3e5b426ed1fc98e6a26abc884ea946e6517503c0738886cb3feb69d2f"
+  "census-uncertainty-summary.json": "3d1443f3e5b426ed1fc98e6a26abc884ea946e6517503c0738886cb3feb69d2f",
+  "xp-ap-vs-vcm-summary.json": "c731e387cd77127cffa02f449af0e93916a521fd20c129c4b395ec0ed593fd9b"
  },
  "runtime": {
   "python": "3.14.7",
   "numpy": "2.5.5",
-  "sgp4": "2.27"
+  "sgp4": "2.27",
+  "node": "v25.4.0",
+  "sdnApVersion": "0.7.11"
  },
- "namedFirstUtc": "2026-12-06T15:12:40Z"
+ "namedFirstUtc": "2026-12-06T15:12:40Z",
+ "namedFirstStep2Utc": "2026-12-06T18:58:05Z"
 }
