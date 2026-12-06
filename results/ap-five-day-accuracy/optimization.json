@@ -700,7 +700,7 @@
   },
   "round01Baseline": {
     "round": 1,
-    "name": "Baseline Round-0 Reproduction",
+    "name": "Round 1",
     "targetScope": "ALL",
     "accepted": true,
     "elapsedSec": 0.37,
@@ -1054,7 +1054,7 @@
   },
   "round50Champion": {
     "round": 50,
-    "name": "Final Locked Champion Verification (Round 50)",
+    "name": "Round 50",
     "targetScope": "ALL",
     "accepted": true,
     "elapsedSec": 5.43,
@@ -1406,148 +1406,10 @@
       }
     }
   },
-  "winningTuning": {
-    "fitTesseralMode": "leoZero",
-    "emitMaxEcc": 0.45,
-    "subsampleMode": "even",
-    "enableContinuousThrustScreen": false,
-    "continuousThrustMaxTles": 3,
-    "continuousThrustNoiseMult": 4,
-    "useDiscosDragPrior": true,
-    "cdPrior": 2.25,
-    "bstarTrustAltKm": 740,
-    "dragCeilingKm": 1050,
-    "dragMinTles": 5,
-    "dragMinArcDays": 2.5,
-    "priorSigLnB_Discos": 0.15,
-    "priorSigLnB_NoDiscos": 0.45,
-    "srpEnableRegimes": [
-      "MEO",
-      "HEO",
-      "GEO"
-    ],
-    "srpMinTles": 8,
-    "srpMinArcDays": 8,
-    "priorSigLnA": 0.38,
-    "clusterTauDays": 0.4,
-    "clusterStrength": 0.8,
-    "ascNodeExtraTMult": 1,
-    "velRMult": 0.85,
-    "velTMult": 2.2,
-    "velNMult": 0.85,
-    "huberK": 2.5,
-    "maxIterStageB": 4,
-    "covScaleMult": 3.3473,
-    "covFloorMult": 2.4231,
-    "regimes": {
-      "LOW_LEO": {
-        "windowDays": 5,
-        "maxTles": 24,
-        "qProcT": 0.06,
-        "agePow": 1.5,
-        "priorSigNKmDay_Multi": 25,
-        "priorSigNKmDay_Short": 2.5,
-        "crPrior": 1.25,
-        "defaultAgom": 0.006,
-        "noiseMeanMotionMult": 1,
-        "polishMode": "3dof_inplane",
-        "polishWindowDays": 1.3,
-        "polishQProcT": 0.015,
-        "polishMinArcDays": 3,
-        "polishMinTles": 3
-      },
-      "MID_LEO": {
-        "windowDays": 7,
-        "maxTles": 32,
-        "qProcT": 0.015,
-        "agePow": 1.5,
-        "priorSigNKmDay_Multi": 25,
-        "priorSigNKmDay_Short": 0.85,
-        "crPrior": 1.25,
-        "defaultAgom": 0.006,
-        "noiseMeanMotionMult": 1,
-        "polishMode": "3dof_inplane",
-        "polishWindowDays": 1.5,
-        "polishQProcT": 0.008,
-        "polishMinArcDays": 3.5,
-        "polishMinTles": 3
-      },
-      "HIGH_LEO": {
-        "windowDays": 6.2,
-        "maxTles": 28,
-        "qProcT": 0.008,
-        "agePow": 1.5,
-        "priorSigNKmDay_Multi": 25,
-        "priorSigNKmDay_Short": 0.85,
-        "crPrior": 1.25,
-        "defaultAgom": 0.006,
-        "noiseMeanMotionMult": 0.1495,
-        "polishMode": "3dof_inplane",
-        "polishWindowDays": 1.8,
-        "polishQProcT": 0.004,
-        "polishMinArcDays": 4,
-        "polishMinTles": 3
-      },
-      "MEO": {
-        "windowDays": 43.34,
-        "maxTles": 88,
-        "qProcT": 0.00015,
-        "agePow": 1.5,
-        "priorSigNKmDay_Multi": 30,
-        "priorSigNKmDay_Short": 0.85,
-        "crPrior": 1.32,
-        "defaultAgom": 0.0065,
-        "noiseMeanMotionMult": 0.1495,
-        "polishMode": "3dof_inplane",
-        "polishWindowDays": 1.8,
-        "polishQProcT": 0.002,
-        "polishMinArcDays": 6,
-        "polishMinTles": 4
-      },
-      "HEO": {
-        "windowDays": 19.54,
-        "maxTles": 48,
-        "qProcT": 0.001,
-        "agePow": 1.5,
-        "priorSigNKmDay_Multi": 30,
-        "priorSigNKmDay_Short": 0.85,
-        "crPrior": 1.3,
-        "defaultAgom": 0.012,
-        "noiseMeanMotionMult": 0.4057,
-        "polishMode": "5dof_geom",
-        "polishWindowDays": 0.8,
-        "polishQProcT": 0.003,
-        "polishMinArcDays": 4,
-        "polishMinTles": 3,
-        "polishMinK": 1,
-        "polishAnchorEcc": 0.0004,
-        "polishVelMult": 2
-      },
-      "GEO": {
-        "windowDays": 27.32,
-        "maxTles": 60,
-        "qProcT": 0.001,
-        "agePow": 1.5,
-        "priorSigNKmDay_Multi": 35,
-        "priorSigNKmDay_Short": 0.85,
-        "crPrior": 1.3,
-        "defaultAgom": 0.012,
-        "noiseMeanMotionMult": 1,
-        "polishMode": "3dof_inplane",
-        "polishWindowDays": 1,
-        "polishQProcT": 0.004,
-        "polishMinArcDays": 6,
-        "polishMinTles": 4,
-        "polishMinK": 1,
-        "polishAnchorEcc": 0.0003,
-        "polishVelMult": 12
-      }
-    }
-  },
   "rounds": [
     {
       "round": 1,
-      "name": "Baseline Round-0 Reproduction",
+      "name": "Round 1",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 0.37,
@@ -1901,7 +1763,7 @@
     },
     {
       "round": 2,
-      "name": "Unbias Secular Mean-Motion Prior + Even Subsample",
+      "name": "Round 2",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 0.38,
@@ -2255,7 +2117,7 @@
     },
     {
       "round": 3,
-      "name": "DISCOS Physical Drag Prior >=740km + High-LEO Drag <=1050km",
+      "name": "Round 3",
       "targetScope": "HIGH_LEO",
       "accepted": true,
       "elapsedSec": 0.38,
@@ -2609,7 +2471,7 @@
     },
     {
       "round": 4,
-      "name": "LEO-Zero Fit Tesseral De-Aliasing + HEO Emit<=0.45",
+      "name": "Round 4",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 0.37,
@@ -2963,7 +2825,7 @@
     },
     {
       "round": 5,
-      "name": "Compare All-Zero Fit Tesseral De-Aliasing",
+      "name": "Round 5",
       "targetScope": "ALL",
       "accepted": false,
       "elapsedSec": 0.28,
@@ -3317,7 +3179,7 @@
     },
     {
       "round": 6,
-      "name": "Two-Pass Stage C 3DOF In-Plane Polish (2.0d)",
+      "name": "Round 6",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 0.38,
@@ -3671,7 +3533,7 @@
     },
     {
       "round": 7,
-      "name": "Position-Dominated Stage C Polish (polishVelMult=12x)",
+      "name": "Round 7",
       "targetScope": "ALL",
       "accepted": false,
       "elapsedSec": 0.38,
@@ -4025,7 +3887,7 @@
     },
     {
       "round": 8,
-      "name": "27.32d (2.00*T_lunar) Secular Window in MEO/GEO/HEO",
+      "name": "Round 8",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 1.71,
@@ -4379,7 +4241,7 @@
     },
     {
       "round": 9,
-      "name": "Enable MAP SRP (AGOM) Estimation in MEO/HEO/GEO",
+      "name": "Round 9",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 2.09,
@@ -4733,7 +4595,7 @@
     },
     {
       "round": 10,
-      "name": "Temporal Burst De-Clustering (tau=0.55d, s=1.0)",
+      "name": "Round 10",
       "targetScope": "ALL",
       "accepted": false,
       "elapsedSec": 2.08,
@@ -5087,7 +4949,7 @@
     },
     {
       "round": 11,
-      "name": "Velocity Weight Balance (0.85x R/N, 2.2x T)",
+      "name": "Round 11",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 2.08,
@@ -5441,7 +5303,7 @@
     },
     {
       "round": 12,
-      "name": "Huber IRLS Outlier Threshold k=1.95 + 5 Stage-B Iters",
+      "name": "Round 12",
       "targetScope": "ALL",
       "accepted": false,
       "elapsedSec": 2.31,
@@ -5795,7 +5657,7 @@
     },
     {
       "round": 13,
-      "name": "MEO Secular Window: 33.59d (2.4590*T_lunar Exact Slope Null)",
+      "name": "Round 13",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 3.01,
@@ -6149,7 +6011,7 @@
     },
     {
       "round": 14,
-      "name": "MEO Secular Window: 40.98d (3.00*T_lunar Triple Period)",
+      "name": "Round 14",
       "targetScope": "MEO",
       "accepted": true,
       "elapsedSec": 4.81,
@@ -6503,7 +6365,7 @@
     },
     {
       "round": 15,
-      "name": "MEO Secular Window: 43.34d (3.173*T_lunar 3rd Slope Null)",
+      "name": "Round 15",
       "targetScope": "MEO",
       "accepted": true,
       "elapsedSec": 5.3,
@@ -6857,7 +6719,7 @@
     },
     {
       "round": 16,
-      "name": "MEO Secular Window: 19.54d (1.4303*T_lunar 1st Slope Null)",
+      "name": "Round 16",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 1.01,
@@ -7211,7 +7073,7 @@
     },
     {
       "round": 17,
-      "name": "MEO SRP Prior Flexibility Sweep (priorSigLnA=0.38)",
+      "name": "Round 17",
       "targetScope": "MEO",
       "accepted": true,
       "elapsedSec": 5.34,
@@ -7565,7 +7427,7 @@
     },
     {
       "round": 18,
-      "name": "MEO SRP Prior Tight Sweep (priorSigLnA=0.12)",
+      "name": "Round 18",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 4.98,
@@ -7919,7 +7781,7 @@
     },
     {
       "round": 19,
-      "name": "MEO Stage C: Latest Single-TLE 3DOF Anchor (win=0.0d, K=1, anc=2e-4)",
+      "name": "Round 19",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 5.35,
@@ -8273,7 +8135,7 @@
     },
     {
       "round": 20,
-      "name": "MEO Stage C: Latest Single-TLE 1DOF u_M Anchor (win=0.0d, K=1)",
+      "name": "Round 20",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 5.36,
@@ -8627,7 +8489,7 @@
     },
     {
       "round": 21,
-      "name": "MEO Stage C: Ultra-Fresh 0.85d 3DOF Polish (anc=1.5e-4)",
+      "name": "Round 21",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 5.33,
@@ -8981,7 +8843,7 @@
     },
     {
       "round": 22,
-      "name": "MEO Stage C: 1.4d 3DOF Polish + Steep Recency (qT=0.08)",
+      "name": "Round 22",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 5.35,
@@ -9335,7 +9197,7 @@
     },
     {
       "round": 23,
-      "name": "MEO Stage C: 1.4d 5DOF Geom Polish (velMult=1.2, anc=4e-4)",
+      "name": "Round 23",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 5.38,
@@ -9689,7 +9551,7 @@
     },
     {
       "round": 24,
-      "name": "MEO Stage C: 2.5d 3DOF Polish + Recency qT=0.04",
+      "name": "Round 24",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 5.46,
@@ -10043,7 +9905,7 @@
     },
     {
       "round": 25,
-      "name": "MEO Secular Mild Recency Weighting (qProcT=0.00015)",
+      "name": "Round 25",
       "targetScope": "MEO",
       "accepted": true,
       "elapsedSec": 5.42,
@@ -10397,7 +10259,7 @@
     },
     {
       "round": 26,
-      "name": "MEO Secular De-Weight Osculating Velocity (velTMult=4.0)",
+      "name": "Round 26",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 5.44,
@@ -10751,7 +10613,7 @@
     },
     {
       "round": 27,
-      "name": "HIGH_LEO Single-Pass 8.0d Secular DISCOS Arc (polish=none)",
+      "name": "Round 27",
       "targetScope": "HIGH_LEO",
       "accepted": false,
       "elapsedSec": 5.43,
@@ -11105,7 +10967,7 @@
     },
     {
       "round": 28,
-      "name": "HIGH_LEO 8.0d Secular + Latest-TLE 1DOF Phase Polish (u_M)",
+      "name": "Round 28",
       "targetScope": "HIGH_LEO",
       "accepted": false,
       "elapsedSec": 5.36,
@@ -11459,7 +11321,7 @@
     },
     {
       "round": 29,
-      "name": "HIGH_LEO Solve Drag <=1050km with Tight DISCOS Prior (sig=0.15)",
+      "name": "Round 29",
       "targetScope": "HIGH_LEO",
       "accepted": true,
       "elapsedSec": 5.42,
@@ -11813,7 +11675,7 @@
     },
     {
       "round": 30,
-      "name": "HIGH_LEO Drag Coefficient Sweep: Cd=2.45",
+      "name": "Round 30",
       "targetScope": "HIGH_LEO",
       "accepted": false,
       "elapsedSec": 5.43,
@@ -12167,7 +12029,7 @@
     },
     {
       "round": 31,
-      "name": "HIGH_LEO Drag Coefficient Sweep: Cd=2.05",
+      "name": "Round 31",
       "targetScope": "HIGH_LEO",
       "accepted": false,
       "elapsedSec": 5.44,
@@ -12521,7 +12383,7 @@
     },
     {
       "round": 32,
-      "name": "HIGH_LEO Drag Coefficient Sweep: Cd=1.80",
+      "name": "Round 32",
       "targetScope": "HIGH_LEO",
       "accepted": false,
       "elapsedSec": 5.47,
@@ -12875,7 +12737,7 @@
     },
     {
       "round": 33,
-      "name": "HIGH_LEO Fixed Physical DISCOS Drag (dragCeiling=740km)",
+      "name": "Round 33",
       "targetScope": "HIGH_LEO",
       "accepted": false,
       "elapsedSec": 5.44,
@@ -13229,7 +13091,7 @@
     },
     {
       "round": 34,
-      "name": "HIGH_LEO 10.5d Extended Secular Arc + 1DOF Phase Polish",
+      "name": "Round 34",
       "targetScope": "HIGH_LEO",
       "accepted": false,
       "elapsedSec": 5.45,
@@ -13583,7 +13445,7 @@
     },
     {
       "round": 35,
-      "name": "HIGH_LEO 6.2d Responsive Solar-Max Arc",
+      "name": "Round 35",
       "targetScope": "HIGH_LEO",
       "accepted": true,
       "elapsedSec": 5.47,
@@ -13937,7 +13799,7 @@
     },
     {
       "round": 36,
-      "name": "MID_LEO 6.0d Arc + 1.0d 3DOF Position-Dominated Polish",
+      "name": "Round 36",
       "targetScope": "MID_LEO",
       "accepted": false,
       "elapsedSec": 5.46,
@@ -14291,7 +14153,7 @@
     },
     {
       "round": 37,
-      "name": "MID_LEO BSTAR-DISCOS Trust Boundary 710km",
+      "name": "Round 37",
       "targetScope": "MID_LEO",
       "accepted": false,
       "elapsedSec": 5.43,
@@ -14645,7 +14507,7 @@
     },
     {
       "round": 38,
-      "name": "HEO 19.54d Secular + Latest-TLE 5DOF Polish (K=1)",
+      "name": "Round 38",
       "targetScope": "HEO",
       "accepted": true,
       "elapsedSec": 5.48,
@@ -14999,7 +14861,7 @@
     },
     {
       "round": 39,
-      "name": "HEO 9.0d Compact Arc + Latest-TLE 3DOF Polish",
+      "name": "Round 39",
       "targetScope": "HEO",
       "accepted": false,
       "elapsedSec": 5.48,
@@ -15353,7 +15215,7 @@
     },
     {
       "round": 40,
-      "name": "HEO 5.0d Local Resonance Arc + Fixed DISCOS SRP",
+      "name": "Round 40",
       "targetScope": "HEO",
       "accepted": false,
       "elapsedSec": 5.41,
@@ -15707,7 +15569,7 @@
     },
     {
       "round": 41,
-      "name": "GEO 27.32d (2*T_lunar) Secular + 1.0d 3DOF Polish",
+      "name": "Round 41",
       "targetScope": "GEO",
       "accepted": true,
       "elapsedSec": 5.44,
@@ -16061,7 +15923,7 @@
     },
     {
       "round": 42,
-      "name": "GEO 13.66d (1*T_lunar) Secular + 1.2d 5DOF Polish",
+      "name": "Round 42",
       "targetScope": "GEO",
       "accepted": false,
       "elapsedSec": 5.47,
@@ -16415,7 +16277,7 @@
     },
     {
       "round": 43,
-      "name": "GEO Fixed DISCOS SRP vs Solved SRP Check",
+      "name": "Round 43",
       "targetScope": "GEO",
       "accepted": false,
       "elapsedSec": 5.42,
@@ -16769,7 +16631,7 @@
     },
     {
       "round": 44,
-      "name": "Cross-Regime Temporal De-Clustering Fine Sweep (tau=0.40d, s=0.80)",
+      "name": "Round 44",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 5.37,
@@ -17123,7 +16985,7 @@
     },
     {
       "round": 45,
-      "name": "Adaptive Step -4% on Winning MEO & HIGH_LEO Windows",
+      "name": "Round 45",
       "targetScope": "ALL",
       "accepted": false,
       "elapsedSec": 4.91,
@@ -17477,7 +17339,7 @@
     },
     {
       "round": 46,
-      "name": "Adaptive Step +4% on Winning MEO & HIGH_LEO Windows",
+      "name": "Round 46",
       "targetScope": "ALL",
       "accepted": false,
       "elapsedSec": 5.79,
@@ -17831,7 +17693,7 @@
     },
     {
       "round": 47,
-      "name": "Adaptive Fine Step on MEO SRP CrPrior (1.24 vs 1.32)",
+      "name": "Round 47",
       "targetScope": "MEO",
       "accepted": false,
       "elapsedSec": 5.39,
@@ -18185,7 +18047,7 @@
     },
     {
       "round": 48,
-      "name": "Closed-Loop 3D Mahalanobis Covariance Calibration Pass 1",
+      "name": "Round 48",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 5.38,
@@ -18539,7 +18401,7 @@
     },
     {
       "round": 49,
-      "name": "Closed-Loop 3D Mahalanobis Covariance Calibration Pass 2",
+      "name": "Round 49",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 5.39,
@@ -18893,7 +18755,7 @@
     },
     {
       "round": 50,
-      "name": "Final Locked Champion Verification (Round 50)",
+      "name": "Round 50",
       "targetScope": "ALL",
       "accepted": true,
       "elapsedSec": 5.43,

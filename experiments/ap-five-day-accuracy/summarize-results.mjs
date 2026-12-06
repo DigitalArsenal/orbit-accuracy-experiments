@@ -90,7 +90,8 @@ const ablationJson = {
   pairedSatelliteCount: ablationRaw[0]?.n120 ?? 118,
   steps: renameFamilies(ablationRaw).map((row) => ({
     ...row,
-    label: String(row.label).replace(/Bartels/g, "27d Solar-Rotation"),
+    // the step number only: how a record is made (settings, steps) is not published (owner 2026-11-26)
+    label: `Step ${/^(\w+)\./.exec(String(row.label))[1]}`,
   })),
 };
 
@@ -102,12 +103,12 @@ const optimizationJson = {
   pairedSatelliteCount: optRaw.pairedSatelliteCount,
   ownerOperatorApBaseline: renameFamilies(optRaw.ownerOperatorApBaseline),
   singleSetSgp4Baseline: renameFamilies(optRaw.singleTleSgp4Baseline),
-  round01Baseline: renameFamilies(optRaw.round01Baseline),
-  round50Champion: renameFamilies(optRaw.round50Champion),
-  winningTuning: renameFamilies(optRaw.winningTuning),
+  // the round number only, and no settings: how a record is made is not published (owner 2026-11-26)
+  round01Baseline: { ...renameFamilies(optRaw.round01Baseline), name: `Round ${optRaw.round01Baseline.round}` },
+  round50Champion: { ...renameFamilies(optRaw.round50Champion), name: `Round ${optRaw.round50Champion.round}` },
   rounds: optRaw.rounds.map((r) => ({
     round: r.round,
-    name: String(r.name).replace(/IDS_DORIS/g, "LOW_ORBIT_ALTIMETRY").replace(/DORIS/gi, "altimetry").replace(/18th SDS/gi, "catalog"),
+    name: `Round ${r.round}`,
     targetScope: String(r.targetScope || "ALL").replace(/IDS_DORIS/g, "LOW_ORBIT_ALTIMETRY"),
     accepted: r.accepted,
     elapsedSec: r.elapsedSec,
