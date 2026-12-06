@@ -105,4 +105,4 @@ These objects were not the satellites used for tuning. Objects were sampled at a
 ## Files
 
 - `table.json`: the aggregates above, plus covariance-containment counts and a summary of the catalog built in the same run.
-- `ablation.json`, `optimization.json`: the study's development record. They belong to the withdrawn study, and this page draws no figures from them.
+- `ablation.json`, `optimization.json`: the study's development record. They belong to the withdrawn study, and this page draws no figures from them. Their record-making settings and step names were removed on 2026-12-06 (owner ruling 2026-11-26); every measured figure in them is unchanged.

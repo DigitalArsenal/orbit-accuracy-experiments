@@ -10,7 +10,7 @@
   "pairedSatelliteCount": 118,
   "steps": [
     {
-      "label": "0. Round-50 Tuning + 27d Solar-Rotation SPW (Aug5)",
+      "label": "Step 0",
       "n120": 118,
       "med0": 747.8,
       "med72": 1172.14,
@@ -50,7 +50,7 @@
       }
     },
     {
-      "label": "1. + Upgrade #1 ($DCL 750..980km + SPW)",
+      "label": "Step 1",
       "n120": 118,
       "med0": 747.8,
       "med72": 1172.14,
@@ -90,7 +90,7 @@
       }
     },
     {
-      "label": "2a. + Upgrade #2 (Rolling+ResFix, noShort)",
+      "label": "Step 2a",
       "n120": 118,
       "med0": 684.11,
       "med72": 1102.17,
@@ -130,7 +130,7 @@
       }
     },
     {
-      "label": "2b. + Upgrade #2 (+ shortArcPriorScale)",
+      "label": "Step 2b",
       "n120": 118,
       "med0": 684.11,
       "med72": 1102.17,
@@ -170,7 +170,7 @@
       }
     },
     {
-      "label": "3a. + Upgrade #3a (SGP4->AP Tesseral DeBias)",
+      "label": "Step 3a",
       "n120": 118,
       "med0": 684.31,
       "med72": 1101.05,
@@ -210,7 +210,7 @@
       }
     },
     {
-      "label": "3b. + Upgrade #3b AR(1) GLS [eta=0.38,tau=0.6d]",
+      "label": "Step 3b",
       "n120": 118,
       "med0": 684.23,
       "med72": 1101.15,
@@ -250,7 +250,7 @@
       }
     },
     {
-      "label": "3b. + Upgrade #3b AR(1) GLS [eta=0.50,tau=0.8d]",
+      "label": "Step 3b",
       "n120": 118,
       "med0": 687.2,
       "med72": 1099.9,
@@ -290,7 +290,7 @@
       }
     },
     {
-      "label": "4a. + Upgrade #4 (BoxWing+Tides, canon AP)",
+      "label": "Step 4a",
       "n120": 118,
       "med0": 684.32,
       "med72": 1101.06,
@@ -330,7 +330,7 @@
       }
     },
     {
-      "label": "4b. + Upgrade #4 (BoxWing + sdn-ap-tides)",
+      "label": "Step 4b",
       "n120": 118,
       "med0": 684.3,
       "med72": 1101.95,
@@ -370,7 +370,7 @@
       }
     },
     {
-      "label": "5. Cov Calibration [s=0.86,f=1.05]",
+      "label": "Step 5",
       "n120": 118,
       "med0": 684.32,
       "med72": 1101.06,
@@ -410,7 +410,7 @@
       }
     },
     {
-      "label": "5. Cov Calibration [s=0.8,f=1.1]",
+      "label": "Step 5",
       "n120": 118,
       "med0": 684.32,
       "med72": 1101.06,
