@@ -1,0 +1,23 @@
+Named 2026-12-06T18:58:05Z, before any SGP4-XP or SDN-AP vs Lavezzi VCM row exists (#1446 step 2, SGP4-XP and SDN-AP arms):
+
+Headline measure:
+For LEO debris (SATCAT OBJECT_TYPE == DEBRIS, VCM osculating apogee < 2000 km) on a preregistered stratified sample of 600 objects across 10 evenly spaced UTC days (2022-11-28, 2022-12-08, 2022-12-18, 2022-12-28, 2023-01-07, 2023-01-17, 2023-01-27, 2023-02-06, 2023-02-16, 2023-02-26; 10-day spacing >= 8-day fit span), compare on the EXACT SAME object-days against Lavezzi et al. (2024) VCM TEME-of-date positions (first VCM message of UTC day D):
+  1. SGP4 (newest public Space-Track GP set with CREATION_DATE < D 00:00 UTC, latest EPOCH <= D 00:00 UTC, flown by propagator/sdn-ap 0.7.11 SGP4).
+  2. SGP4-XP (propagator/sdn-ap 0.7.11 full, THEORY=SGP4XP, FORCES=JACCHIA70/THEORY_FLUX_MODEL/0/0, fitted to the causal D5 public-GP SGP4 pseudo-ephemeris with B3 fallback, flown to day D's first VCM epoch).
+  3. SDN-AP (propagator/sdn-ap 0.7.11 full, THEORY=AP, FORCES=NRLMSISE00/RECORDS/tesseral=(e<=0.048?31:0)/zonal=20, causal GFZ Kp_ap_Ap_SN_F107_since_1932.txt observed < D 00:00 UTC + persistence >= D 00:00 UTC, fitted to the exact same causal D5/B3 pseudo-ephemeris, flown with COVARIANCE=true to day D's first VCM epoch).
+
+Sample selection rule (deterministic, zero accuracy peeking):
+- Population: all 9,169 LEO debris objects in /opt/data/sdn-archive/lavezzi-2024-vcm/derived/gp-vs-vcm.npz (SATCAT OBJECT_TYPE == DEBRIS, VCM apogee < 2000 km).
+- Each object is assigned to its median perigee band across its rows in gp-vs-vcm.npz (<400, 400-500, 500-600, 600-800, 800-1000, 1000-2000 km).
+- Within each band, objects are sorted by hex(SHA-256("1446-step2:" + str(norad))) ascending (seed "1446-step2"), taking fixed quotas: <400: 40; 400-500: 50; 500-600: 70; 600-800: 200; 800-1000: 150; 1000-2000: 90 (total 600 objects).
+
+Causal D5 / B3 pseudo-ephemeris rule (no look-ahead):
+- Only GP sets with CREATION_DATE < D 00:00 UTC and EPOCH <= D 00:00 UTC (with 2022-11-20..2022-11-27+ history, up to 21 days prior to newest GP epoch t0; deduplicating revisions within 60 s by earliest CREATION_DATE then lowest GP_ID).
+- D5: if >= 3 sets exist in [t0 - 21d, t0] and piecewise SGP4 trajectories (each set flown from its epoch until the next set's epoch over [t0 - 5d, t0) on a 300 s grid) cover >= 80% of [t0 - 5d, t0), concatenate [t0 - 5d, t0) + current set [t0, t0 + 3d] (300 s grid, TEME $OEM).
+- B3 fallback: otherwise fit to current set [t0, t0 + 3d] (300 s grid, TEME $OEM).
+
+Reported figures:
+- Primary: median 3D error (km), p95 3D error (km), median |Along|/|Radial|/|Cross| (km), and paired median ratio (Arm / SGP4) on the common valid paired sample, plus post-stratified population-weighted LEO debris median (weighted by N_band / n_band across the 6 perigee bands), and full-sample SGP4-fallback summary (so refused fits are never silently dropped). Breakdowns by perigee band, GP age (0-1, 1-2, 2-3, 3-7, >7 d), and SATCAT RCS size (SMALL, MEDIUM, LARGE).
+- Covariance realism (SDN-AP 3x3 TEME position covariance P vs VCM position error e): mean d^2/3, 95% ellipsoid coverage P(d^2 <= 7.814728), median d^2, median 3D 1-sigma (km), and failure/non-PD counts.
+- Confidence intervals: 1,000 object-cluster bootstrap draws (objects resampled, seed 1446).
+- Hindcast: GP sets and GFZ weather were available before D 00:00 UTC; VCM reference states were not public at the time (published 2024-10-05 on Zenodo).
