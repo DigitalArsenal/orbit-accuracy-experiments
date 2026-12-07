@@ -1,0 +1,23 @@
+Named 2026-12-07T07:12:43Z, before any 2025 DTM2020 orbit row (dtm2020-T or dtm2020-T-daily) exists (#1428 Stage 1 / #1423):
+
+Prior existing state (already measured before this registration):
+- 2026 measured density benchmark (Swarm A/B/C Jan-Sep 2026, GRACE-FO 1 Jan-Apr 2026, 1.35M orbit-mean points): NRLMSISE-00, NRLMSIS 2.0, NRLMSIS 2.1, DTM2020 operational, DTM2020 research, JB2008.
+- 2026 strong-drag orbits (Group P, 510 first-pass window-arcs, 24h and 72h L70S fits): stored NRLMSISE-00 (510/510), msis-aphold-P (510/510), msis-aphold3-P (510/510), dtm2020-P-kp (510/510), dtm2020-P daily inputs (410/510; 100 remaining).
+- 2025 strong-drag orbits (Group T, 944 window-arcs, 24h L70S fits, cutoffs 2025-04-01..2025-12-21): stored NRLMSISE-00 (944/944), msis-aphold3-T (944/944), dtm2020-T (0/944 — not yet run).
+
+Headline measure for 2025 strong-drag orbit verification (Group T, 944 window-arcs):
+Compare on the exact same 944 window-arcs (Swarm A, B, C; GRACE-FO 1, 2; 24 h L70S fit arcs) against precise-orbit truth:
+  1. stored: public FFM 2.2.0 (NRLMSISE-00, wasm sha256 d635a3d57a2c9ca9...), observed NOAA daily Ap/F10.7 before cutoff and NOAA SWPC predicted daily Ap/F10.7 after cutoff (strictly causal).
+  2. dtm2020-T (3h Kp): server-side FFM 2.2.0 with CNES DTM2020 operational (wasm sha256 eef2c6d2817e68e8...), GFZ 3-hour Kp (final values) before cutoff and last 21-24 UTC Kp held constant after cutoff (HL_VARIANT_KP=1), stored F10.7. (Note: 21-24 UTC ends at cutoff 00:00 UTC so arrives as a nowcast shortly after cutoff; final GFZ values used for hindcast.)
+  3. dtm2020-T-daily (daily Ap->Kp): server-side FFM 2.2.0 with CNES DTM2020 operational (eef2c6d2817e68e8...) fed the exact stored daily NOAA rows (observed before cutoff, NOAA predicted daily Ap converted via kpFromAp and predicted F10.7 after cutoff; 100% strictly causal).
+  4. msis-aphold3-T: already-completed public FFM 2.2.0 holding strictly causal 18-21 UTC ap after cutoff (944/944).
+
+Primary endpoint and decision rule:
+- Headline measure: paired geometric mean 3D RMS position error ratio exp(mean(ln(e_candidate / e_stored))) at Day 1 and Day 5 (matching #527 strong-drag horizon); Days 2, 3, and 7 are also reported alongside medians and win rates.
+- Confidence intervals and effective sample size: 95% intervals from an 8-day calendar-block cluster bootstrap (2,000 draws, seed 1428; block length = 1 day fit span + 7 days max lead = 8 days, per 2026-11-30 claims rule for overlapping forecast windows), reporting the exact number of calendar blocks (effective sample size n_blocks). Cutoff-day (1-day) clustered intervals are also reported for direct comparison with prior 2026 tables on #1428.
+- Confirmation criterion: DTM2020 operational improves 2025 strong-drag orbits over stored NRLMSISE-00 only if the 95% 8-day-block CI of the geometric mean error ratio lies wholly below 1.00 at Day 1, shows no harm at Day 5 (95% CI upper bound <= 1.00), and improves over msis-aphold3-T at Day 1/Day 2 so the gain is attributable to the model rather than the held-Kp driver rule alone.
+
+Companion completions registered prior to execution:
+- Complete the remaining 100/510 first-pass daily-input dtm2020-P window-arcs (2026).
+- Run the 717 second-pass dtm2020-P-kp window-arcs (March-May 2026, --second, HL_VARIANT_KP=1) to match stored Group P (1,227/1,227 total).
+- Compute altitude, latitude, local solar time, and geomagnetic activity stratifications of the 2026 measured density ratios across all 6 models from the existing Swarm/GRACE-FO dataset.
