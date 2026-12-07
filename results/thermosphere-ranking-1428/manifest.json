@@ -1,0 +1,20 @@
+{
+  "issue": "DigitalArsenal/spacedatanetwork-stack#1428",
+  "parentIssue": "DigitalArsenal/spacedatanetwork-stack#1423",
+  "namedFirstUtc": "2026-12-07T07:12:41Z",
+  "scripts": {
+    "MEASURE-NAMED-FIRST.txt": "a297e4d99c063b301e31478b4d0e68e326bf662eba5101b70e8d91f798768d29",
+    "aggregate.py": "971204e31daa366bd1c1d9dfd4134400d482903c6c56b79155309ae466c4725b",
+    "check.mjs": "8cf8a1f86be0f259c80335881393ab4a744bfa0db3a37bf84d575cb7e521b565"
+  },
+  "outputs": {
+    "README.md": "f664fe28c3bf852662119e1743277d8f013842790a1867dbf4976ec23e3e154d",
+    "stage1-summary.json": "cc89bef4d6633371f6bb72983d5c35e4e2e6574a3b3ccad0e163f32838137580"
+  },
+  "runtime": {
+    "python": "3.14.7",
+    "ffmPublicWasmSha256Prefix": "d635a3d57a2c9ca9",
+    "ffmDtm2020VariantWasmSha256Prefix": "eef2c6d2817e68e8",
+    "modulesPinnedCommit": "9a05d899b95242b358939ab1d68a776170a6b167"
+  }
+}
