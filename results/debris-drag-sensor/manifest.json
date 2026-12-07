@@ -1,0 +1,38 @@
+{
+ "issue": "DigitalArsenal/spacedatanetwork-stack#1445",
+ "test": "fourth-preregistered-band-height-test",
+ "namedFirstUtc": "2026-12-07T07:29:22Z",
+ "period": [
+  "2026-06-01",
+  "2026-07-30"
+ ],
+ "gpHistoryRange": [
+  "2026-05-25",
+  "2026-08-05"
+ ],
+ "scripts": {
+  "MEASURE-NAMED-FIRST.txt": "16fccb87475af89c13e61e4f469aa930cb0b9abf5061c19854ebc2cd926c5fcb",
+  "aggregate-fourth-test.py": "bce253e9558d02e4590f2eb5ab2af05c5aaabd2e1bfaa63a7b113f7d7ef6f3d5"
+ },
+ "outputs": {
+  "fourth-test-summary.json": "a6df5d262da207a5f0a663d5ce204ddaad39e694a8a818f420a7f0bc8d3f49ed"
+ },
+ "privateDerivedHashes": {
+  "ourway-F4-causal.npz": {
+   "bytes": 1077431,
+   "sha256": "75c84805339656f547ef0401e737e910922afdee53d29a4aaed7c60b44780c9b"
+  },
+  "ourway-F4-lookahead.npz": {
+   "bytes": 1796138,
+   "sha256": "31f2a51d1dd42737a54eb38d4abc5ee621998f9c1c8783d604edb378ff4d443f"
+  },
+  "signed-F4.jsonl": {
+   "bytes": 1284757,
+   "sha256": "7208ce197379d7a1d74596d62227999bdbbb7ad1c1eec4ceac8e04dbaf8854d6"
+  },
+  "drivers-F4.json": {
+   "bytes": 78880,
+   "sha256": "3ac9460d1c4f59f22161d1285d134ee52cd7f0410c8539e3eb1382afd83026aa"
+  }
+ }
+}

@@ -1,0 +1,3349 @@
+{
+ "issue": "DigitalArsenal/spacedatanetwork-stack#1445",
+ "test": "fourth-preregistered-band-height-test",
+ "namedFirstUtc": "2026-12-07T07:29:22Z",
+ "period": {
+  "from": "2026-06-01",
+  "to": "2026-07-30",
+  "cutoffs": 60
+ },
+ "nature": "NOWCAST (uses debris GP sets published up to cutoff + d + 6 h; corrects drift since object's last observation, not forecast skill beyond latest observations)",
+ "ffmCounts": {
+  "totalRows": 300,
+  "okRows": 300,
+  "errorRows": 0
+ },
+ "verdict": "REFUTED",
+ "primaryCriterion": "350-450 km mean altitude, no learned scale, unlagged causal (OURWAY_CAUSAL=1), days 3 and 5: 95% 10-day block bootstrap upper bound < 1.0 for every target with >= 15 usable cutoffs",
+ "primarySummary": {
+  "d3": {
+   "Swarm A": {
+    "n": 22,
+    "usable": true,
+    "blocks": 6,
+    "rmsBeforeKm": 292.474,
+    "rmsAfterKm": 293.636,
+    "ratio": 1.004,
+    "ratio95": [
+     0.3248,
+     1.0042
+    ],
+    "corr": -0.4395,
+    "below1_95": false
+   },
+   "Swarm B": {
+    "n": 22,
+    "usable": true,
+    "blocks": 6,
+    "rmsBeforeKm": 1.545,
+    "rmsAfterKm": 0.61,
+    "ratio": 0.3945,
+    "ratio95": [
+     0.2922,
+     0.4512
+    ],
+    "corr": 0.9304,
+    "below1_95": true
+   },
+   "Swarm C": {
+    "n": 22,
+    "usable": true,
+    "blocks": 6,
+    "rmsBeforeKm": 149.921,
+    "rmsAfterKm": 151.124,
+    "ratio": 1.008,
+    "ratio95": [
+     0.326,
+     1.0082
+    ],
+    "corr": -0.4478,
+    "below1_95": false
+   },
+   "GRACE-FO 1": {
+    "n": 22,
+    "usable": true,
+    "blocks": 6,
+    "rmsBeforeKm": 1.45,
+    "rmsAfterKm": 0.492,
+    "ratio": 0.3395,
+    "ratio95": [
+     0.2529,
+     0.4142
+    ],
+    "corr": 0.9378,
+    "below1_95": true
+   },
+   "GRACE-FO 2": {
+    "n": 22,
+    "usable": true,
+    "blocks": 6,
+    "rmsBeforeKm": 1.461,
+    "rmsAfterKm": 0.485,
+    "ratio": 0.3319,
+    "ratio95": [
+     0.2421,
+     0.4069
+    ],
+    "corr": 0.9406,
+    "below1_95": true
+   }
+  },
+  "d5": {
+   "Swarm A": {
+    "n": 16,
+    "usable": true,
+    "blocks": 4,
+    "rmsBeforeKm": 161.564,
+    "rmsAfterKm": 163.113,
+    "ratio": 1.0096,
+    "ratio95": [
+     0.1483,
+     1.0133
+    ],
+    "corr": -0.2216,
+    "below1_95": false
+   },
+   "Swarm B": {
+    "n": 16,
+    "usable": true,
+    "blocks": 4,
+    "rmsBeforeKm": 5.211,
+    "rmsAfterKm": 2.073,
+    "ratio": 0.3978,
+    "ratio95": [
+     0.3579,
+     0.6241
+    ],
+    "corr": 0.9599,
+    "below1_95": true
+   },
+   "Swarm C": {
+    "n": 16,
+    "usable": true,
+    "blocks": 4,
+    "rmsBeforeKm": 71.272,
+    "rmsAfterKm": 72.255,
+    "ratio": 1.0138,
+    "ratio95": [
+     0.2053,
+     1.0302
+    ],
+    "corr": -0.1466,
+    "below1_95": false
+   },
+   "GRACE-FO 1": {
+    "n": 16,
+    "usable": true,
+    "blocks": 4,
+    "rmsBeforeKm": 5.065,
+    "rmsAfterKm": 1.589,
+    "ratio": 0.3138,
+    "ratio95": [
+     0.2646,
+     0.5616
+    ],
+    "corr": 0.9713,
+    "below1_95": true
+   },
+   "GRACE-FO 2": {
+    "n": 16,
+    "usable": true,
+    "blocks": 4,
+    "rmsBeforeKm": 5.118,
+    "rmsAfterKm": 1.581,
+    "ratio": 0.309,
+    "ratio95": [
+     0.2615,
+     0.5712
+    ],
+    "corr": 0.9736,
+    "below1_95": true
+   }
+  },
+  "allTargetsPass": false,
+  "checks": [
+   {
+    "target": "Swarm A",
+    "lead": "d3",
+    "ratio": 1.004,
+    "ratio95": [
+     0.3248,
+     1.0042
+    ],
+    "passes": false
+   },
+   {
+    "target": "Swarm B",
+    "lead": "d3",
+    "ratio": 0.3945,
+    "ratio95": [
+     0.2922,
+     0.4512
+    ],
+    "passes": true
+   },
+   {
+    "target": "Swarm C",
+    "lead": "d3",
+    "ratio": 1.008,
+    "ratio95": [
+     0.326,
+     1.0082
+    ],
+    "passes": false
+   },
+   {
+    "target": "GRACE-FO 1",
+    "lead": "d3",
+    "ratio": 0.3395,
+    "ratio95": [
+     0.2529,
+     0.4142
+    ],
+    "passes": true
+   },
+   {
+    "target": "GRACE-FO 2",
+    "lead": "d3",
+    "ratio": 0.3319,
+    "ratio95": [
+     0.2421,
+     0.4069
+    ],
+    "passes": true
+   },
+   {
+    "target": "Swarm A",
+    "lead": "d5",
+    "ratio": 1.0096,
+    "ratio95": [
+     0.1483,
+     1.0133
+    ],
+    "passes": false
+   },
+   {
+    "target": "Swarm B",
+    "lead": "d5",
+    "ratio": 0.3978,
+    "ratio95": [
+     0.3579,
+     0.6241
+    ],
+    "passes": true
+   },
+   {
+    "target": "Swarm C",
+    "lead": "d5",
+    "ratio": 1.0138,
+    "ratio95": [
+     0.2053,
+     1.0302
+    ],
+    "passes": false
+   },
+   {
+    "target": "GRACE-FO 1",
+    "lead": "d5",
+    "ratio": 0.3138,
+    "ratio95": [
+     0.2646,
+     0.5616
+    ],
+    "passes": true
+   },
+   {
+    "target": "GRACE-FO 2",
+    "lead": "d5",
+    "ratio": 0.309,
+    "ratio95": [
+     0.2615,
+     0.5712
+    ],
+    "passes": true
+   }
+  ]
+ },
+ "causal": {
+  "bandObjectCounts": {
+   "350-450 km": {
+    "d1": {
+     "usableCutoffs": 23,
+     "medianObjects": 23,
+     "minObjects": 15
+    },
+    "d2": {
+     "usableCutoffs": 23,
+     "medianObjects": 22,
+     "minObjects": 17
+    },
+    "d3": {
+     "usableCutoffs": 22,
+     "medianObjects": 20,
+     "minObjects": 15
+    },
+    "d5": {
+     "usableCutoffs": 16,
+     "medianObjects": 18,
+     "minObjects": 15
+    }
+   },
+   "450-550 km": {
+    "d1": {
+     "usableCutoffs": 38,
+     "medianObjects": 38,
+     "minObjects": 15
+    },
+    "d2": {
+     "usableCutoffs": 35,
+     "medianObjects": 43,
+     "minObjects": 17
+    },
+    "d3": {
+     "usableCutoffs": 35,
+     "medianObjects": 41,
+     "minObjects": 16
+    },
+    "d5": {
+     "usableCutoffs": 34,
+     "medianObjects": 35,
+     "minObjects": 15
+    }
+   }
+  },
+  "dragChecks": {
+   "Swarm A": {
+    "n": 36,
+    "nPositiveFfmDrag": 35,
+    "corr": 0.7826,
+    "medianRatioBOverFfm": 1.0044
+   },
+   "Swarm B": {
+    "n": 37,
+    "nPositiveFfmDrag": 37,
+    "corr": 0.8347,
+    "medianRatioBOverFfm": 0.9849
+   },
+   "Swarm C": {
+    "n": 37,
+    "nPositiveFfmDrag": 36,
+    "corr": 0.714,
+    "medianRatioBOverFfm": 1.0056
+   },
+   "GRACE-FO 1": {
+    "n": 39,
+    "nPositiveFfmDrag": 39,
+    "corr": 0.7689,
+    "medianRatioBOverFfm": 1.0017
+   },
+   "GRACE-FO 2": {
+    "n": 39,
+    "nPositiveFfmDrag": 39,
+    "corr": 0.7975,
+    "medianRatioBOverFfm": 1.0073
+   }
+  },
+  "rebuiltErrorChecks": {
+   "Swarm A": {
+    "sgp4": {
+     "d1": {
+      "n": 36,
+      "blocks": 7,
+      "corr": 0.2502,
+      "corr95": [
+       -0.0012,
+       0.6006
+      ],
+      "rmsRebuiltKm": 1.272,
+      "rmsFfmKm": 8.097
+     },
+     "d2": {
+      "n": 38,
+      "blocks": 7,
+      "corr": 0.994,
+      "corr95": [
+       0.418,
+       0.9942
+      ],
+      "rmsRebuiltKm": 109.572,
+      "rmsFfmKm": 114.224
+     },
+     "d3": {
+      "n": 34,
+      "blocks": 7,
+      "corr": 0.9995,
+      "corr95": [
+       0.2002,
+       0.9999
+      ],
+      "rmsRebuiltKm": 233.25,
+      "rmsFfmKm": 235.295
+     },
+     "d5": {
+      "n": 33,
+      "blocks": 6,
+      "corr": 0.9996,
+      "corr95": [
+       0.746,
+       0.9998
+      ],
+      "rmsRebuiltKm": 477.854,
+      "rmsFfmKm": 483.542
+     }
+    },
+    "pos": {
+     "d1": {
+      "n": 36,
+      "blocks": 7,
+      "corr": -0.9941,
+      "corr95": [
+       -0.9992,
+       0.7761
+      ],
+      "rmsRebuiltKm": 49.362,
+      "rmsFfmKm": 8.097
+     },
+     "d2": {
+      "n": 38,
+      "blocks": 7,
+      "corr": 0.1684,
+      "corr95": [
+       0.1612,
+       0.9648
+      ],
+      "rmsRebuiltKm": 216.41,
+      "rmsFfmKm": 114.224
+     },
+     "d3": {
+      "n": 34,
+      "blocks": 7,
+      "corr": 0.9998,
+      "corr95": [
+       0.7202,
+       1.0
+      ],
+      "rmsRebuiltKm": 235.118,
+      "rmsFfmKm": 235.295
+     },
+     "d5": {
+      "n": 33,
+      "blocks": 6,
+      "corr": 0.5962,
+      "corr95": [
+       0.591,
+       0.9946
+      ],
+      "rmsRebuiltKm": 820.577,
+      "rmsFfmKm": 483.542
+     }
+    },
+    "decay": {
+     "d1": {
+      "n": 36,
+      "blocks": 7,
+      "corr": -0.9945,
+      "corr95": [
+       -0.9995,
+       0.8697
+      ],
+      "rmsRebuiltKm": 49.583,
+      "rmsFfmKm": 8.097
+     },
+     "d2": {
+      "n": 38,
+      "blocks": 7,
+      "corr": 0.1122,
+      "corr95": [
+       0.1047,
+       0.9667
+      ],
+      "rmsRebuiltKm": 219.516,
+      "rmsFfmKm": 114.224
+     },
+     "d3": {
+      "n": 34,
+      "blocks": 7,
+      "corr": 0.9998,
+      "corr95": [
+       0.7829,
+       1.0
+      ],
+      "rmsRebuiltKm": 213.648,
+      "rmsFfmKm": 235.295
+     },
+     "d5": {
+      "n": 33,
+      "blocks": 6,
+      "corr": 0.5817,
+      "corr95": [
+       0.5758,
+       0.9949
+      ],
+      "rmsRebuiltKm": 808.371,
+      "rmsFfmKm": 483.542
+     }
+    }
+   },
+   "Swarm B": {
+    "sgp4": {
+     "d1": {
+      "n": 37,
+      "blocks": 7,
+      "corr": 0.0799,
+      "corr95": [
+       -0.0704,
+       0.4667
+      ],
+      "rmsRebuiltKm": 0.702,
+      "rmsFfmKm": 0.245
+     },
+     "d2": {
+      "n": 37,
+      "blocks": 7,
+      "corr": 0.0959,
+      "corr95": [
+       -0.2533,
+       0.4486
+      ],
+      "rmsRebuiltKm": 1.481,
+      "rmsFfmKm": 0.793
+     },
+     "d3": {
+      "n": 35,
+      "blocks": 7,
+      "corr": 0.2646,
+      "corr95": [
+       -0.1138,
+       0.6643
+      ],
+      "rmsRebuiltKm": 3.139,
+      "rmsFfmKm": 1.817
+     },
+     "d5": {
+      "n": 33,
+      "blocks": 6,
+      "corr": 0.4469,
+      "corr95": [
+       -0.2395,
+       0.7138
+      ],
+      "rmsRebuiltKm": 5.63,
+      "rmsFfmKm": 5.035
+     }
+    },
+    "pos": {
+     "d1": {
+      "n": 37,
+      "blocks": 7,
+      "corr": 0.2847,
+      "corr95": [
+       0.111,
+       0.6228
+      ],
+      "rmsRebuiltKm": 0.656,
+      "rmsFfmKm": 0.245
+     },
+     "d2": {
+      "n": 37,
+      "blocks": 7,
+      "corr": 0.3607,
+      "corr95": [
+       0.0915,
+       0.5812
+      ],
+      "rmsRebuiltKm": 1.28,
+      "rmsFfmKm": 0.793
+     },
+     "d3": {
+      "n": 35,
+      "blocks": 7,
+      "corr": 0.623,
+      "corr95": [
+       0.4173,
+       0.7458
+      ],
+      "rmsRebuiltKm": 2.515,
+      "rmsFfmKm": 1.817
+     },
+     "d5": {
+      "n": 33,
+      "blocks": 6,
+      "corr": 0.6593,
+      "corr95": [
+       0.5538,
+       0.767
+      ],
+      "rmsRebuiltKm": 6.025,
+      "rmsFfmKm": 5.035
+     }
+    },
+    "decay": {
+     "d1": {
+      "n": 37,
+      "blocks": 7,
+      "corr": 0.6079,
+      "corr95": [
+       0.4374,
+       0.814
+      ],
+      "rmsRebuiltKm": 0.246,
+      "rmsFfmKm": 0.245
+     },
+     "d2": {
+      "n": 37,
+      "blocks": 7,
+      "corr": 0.5528,
+      "corr95": [
+       0.3184,
+       0.7751
+      ],
+      "rmsRebuiltKm": 0.85,
+      "rmsFfmKm": 0.793
+     },
+     "d3": {
+      "n": 35,
+      "blocks": 7,
+      "corr": 0.6512,
+      "corr95": [
+       0.5547,
+       0.7806
+      ],
+      "rmsRebuiltKm": 1.969,
+      "rmsFfmKm": 1.817
+     },
+     "d5": {
+      "n": 33,
+      "blocks": 6,
+      "corr": 0.6756,
+      "corr95": [
+       0.6041,
+       0.7834
+      ],
+      "rmsRebuiltKm": 5.706,
+      "rmsFfmKm": 5.035
+     }
+    }
+   },
+   "Swarm C": {
+    "sgp4": {
+     "d1": {
+      "n": 37,
+      "blocks": 7,
+      "corr": 0.9911,
+      "corr95": [
+       -0.0102,
+       0.9913
+      ],
+      "rmsRebuiltKm": 66.591,
+      "rmsFfmKm": 67.271
+     },
+     "d2": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.9998,
+      "corr95": [
+       0.2886,
+       1.0
+      ],
+      "rmsRebuiltKm": 154.125,
+      "rmsFfmKm": 154.834
+     },
+     "d3": {
+      "n": 36,
+      "blocks": 7,
+      "corr": 0.9961,
+      "corr95": [
+       -0.0347,
+       0.9964
+      ],
+      "rmsRebuiltKm": 243.578,
+      "rmsFfmKm": 245.974
+     },
+     "d5": {
+      "n": 35,
+      "blocks": 6,
+      "corr": 0.9981,
+      "corr95": [
+       0.2878,
+       0.9983
+      ],
+      "rmsRebuiltKm": 506.243,
+      "rmsFfmKm": 511.056
+     }
+    },
+    "pos": {
+     "d1": {
+      "n": 37,
+      "blocks": 7,
+      "corr": 0.8278,
+      "corr95": [
+       0.3765,
+       0.8305
+      ],
+      "rmsRebuiltKm": 75.094,
+      "rmsFfmKm": 67.271
+     },
+     "d2": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.9999,
+      "corr95": [
+       0.4863,
+       1.0
+      ],
+      "rmsRebuiltKm": 154.728,
+      "rmsFfmKm": 154.834
+     },
+     "d3": {
+      "n": 36,
+      "blocks": 7,
+      "corr": 0.5637,
+      "corr95": [
+       0.3682,
+       0.6949
+      ],
+      "rmsRebuiltKm": 406.667,
+      "rmsFfmKm": 245.974
+     },
+     "d5": {
+      "n": 35,
+      "blocks": 6,
+      "corr": 0.461,
+      "corr95": [
+       0.4555,
+       0.9539
+      ],
+      "rmsRebuiltKm": 1088.47,
+      "rmsFfmKm": 511.056
+     }
+    },
+    "decay": {
+     "d1": {
+      "n": 37,
+      "blocks": 7,
+      "corr": 0.7798,
+      "corr95": [
+       0.3554,
+       0.7873
+      ],
+      "rmsRebuiltKm": 64.316,
+      "rmsFfmKm": 67.271
+     },
+     "d2": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.9995,
+      "corr95": [
+       0.4818,
+       0.9996
+      ],
+      "rmsRebuiltKm": 141.362,
+      "rmsFfmKm": 154.834
+     },
+     "d3": {
+      "n": 36,
+      "blocks": 7,
+      "corr": 0.5349,
+      "corr95": [
+       0.2682,
+       0.7813
+      ],
+      "rmsRebuiltKm": 395.13,
+      "rmsFfmKm": 245.974
+     },
+     "d5": {
+      "n": 35,
+      "blocks": 6,
+      "corr": 0.4478,
+      "corr95": [
+       0.4419,
+       0.9583
+      ],
+      "rmsRebuiltKm": 1077.788,
+      "rmsFfmKm": 511.056
+     }
+    }
+   },
+   "GRACE-FO 1": {
+    "sgp4": {
+     "d1": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.4662,
+      "corr95": [
+       0.1732,
+       0.6557
+      ],
+      "rmsRebuiltKm": 0.397,
+      "rmsFfmKm": 0.249
+     },
+     "d2": {
+      "n": 38,
+      "blocks": 7,
+      "corr": 0.3228,
+      "corr95": [
+       0.0238,
+       0.5117
+      ],
+      "rmsRebuiltKm": 0.864,
+      "rmsFfmKm": 0.837
+     },
+     "d3": {
+      "n": 36,
+      "blocks": 7,
+      "corr": 0.3007,
+      "corr95": [
+       -0.3411,
+       0.644
+      ],
+      "rmsRebuiltKm": 1.556,
+      "rmsFfmKm": 1.837
+     },
+     "d5": {
+      "n": 35,
+      "blocks": 6,
+      "corr": 0.4227,
+      "corr95": [
+       -0.2496,
+       0.6843
+      ],
+      "rmsRebuiltKm": 4.719,
+      "rmsFfmKm": 5.15
+     }
+    },
+    "pos": {
+     "d1": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.5796,
+      "corr95": [
+       0.3575,
+       0.7308
+      ],
+      "rmsRebuiltKm": 0.486,
+      "rmsFfmKm": 0.249
+     },
+     "d2": {
+      "n": 38,
+      "blocks": 7,
+      "corr": 0.47,
+      "corr95": [
+       0.0503,
+       0.7152
+      ],
+      "rmsRebuiltKm": 1.328,
+      "rmsFfmKm": 0.837
+     },
+     "d3": {
+      "n": 36,
+      "blocks": 7,
+      "corr": 0.5489,
+      "corr95": [
+       0.1807,
+       0.7461
+      ],
+      "rmsRebuiltKm": 2.073,
+      "rmsFfmKm": 1.837
+     },
+     "d5": {
+      "n": 35,
+      "blocks": 6,
+      "corr": 0.6137,
+      "corr95": [
+       0.3251,
+       0.7986
+      ],
+      "rmsRebuiltKm": 6.164,
+      "rmsFfmKm": 5.15
+     }
+    },
+    "decay": {
+     "d1": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.5928,
+      "corr95": [
+       0.3806,
+       0.7475
+      ],
+      "rmsRebuiltKm": 0.25,
+      "rmsFfmKm": 0.249
+     },
+     "d2": {
+      "n": 38,
+      "blocks": 7,
+      "corr": 0.6241,
+      "corr95": [
+       0.2665,
+       0.7899
+      ],
+      "rmsRebuiltKm": 0.943,
+      "rmsFfmKm": 0.837
+     },
+     "d3": {
+      "n": 36,
+      "blocks": 7,
+      "corr": 0.6593,
+      "corr95": [
+       0.3798,
+       0.8135
+      ],
+      "rmsRebuiltKm": 1.878,
+      "rmsFfmKm": 1.837
+     },
+     "d5": {
+      "n": 35,
+      "blocks": 6,
+      "corr": 0.6719,
+      "corr95": [
+       0.4446,
+       0.8211
+      ],
+      "rmsRebuiltKm": 5.894,
+      "rmsFfmKm": 5.15
+     }
+    }
+   },
+   "GRACE-FO 2": {
+    "sgp4": {
+     "d1": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.4331,
+      "corr95": [
+       0.1285,
+       0.6369
+      ],
+      "rmsRebuiltKm": 0.414,
+      "rmsFfmKm": 0.25
+     },
+     "d2": {
+      "n": 38,
+      "blocks": 7,
+      "corr": 0.3476,
+      "corr95": [
+       0.0956,
+       0.5306
+      ],
+      "rmsRebuiltKm": 0.878,
+      "rmsFfmKm": 0.845
+     },
+     "d3": {
+      "n": 36,
+      "blocks": 7,
+      "corr": 0.2948,
+      "corr95": [
+       -0.2813,
+       0.6511
+      ],
+      "rmsRebuiltKm": 1.635,
+      "rmsFfmKm": 1.853
+     },
+     "d5": {
+      "n": 35,
+      "blocks": 6,
+      "corr": 0.4411,
+      "corr95": [
+       -0.1971,
+       0.7213
+      ],
+      "rmsRebuiltKm": 4.751,
+      "rmsFfmKm": 5.199
+     }
+    },
+    "pos": {
+     "d1": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.572,
+      "corr95": [
+       0.3132,
+       0.72
+      ],
+      "rmsRebuiltKm": 0.483,
+      "rmsFfmKm": 0.25
+     },
+     "d2": {
+      "n": 38,
+      "blocks": 7,
+      "corr": 0.5308,
+      "corr95": [
+       0.1332,
+       0.7396
+      ],
+      "rmsRebuiltKm": 1.282,
+      "rmsFfmKm": 0.845
+     },
+     "d3": {
+      "n": 36,
+      "blocks": 7,
+      "corr": 0.577,
+      "corr95": [
+       0.2168,
+       0.7444
+      ],
+      "rmsRebuiltKm": 2.062,
+      "rmsFfmKm": 1.853
+     },
+     "d5": {
+      "n": 35,
+      "blocks": 6,
+      "corr": 0.6441,
+      "corr95": [
+       0.4385,
+       0.7921
+      ],
+      "rmsRebuiltKm": 6.159,
+      "rmsFfmKm": 5.199
+     }
+    },
+    "decay": {
+     "d1": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.5916,
+      "corr95": [
+       0.4497,
+       0.7631
+      ],
+      "rmsRebuiltKm": 0.245,
+      "rmsFfmKm": 0.25
+     },
+     "d2": {
+      "n": 38,
+      "blocks": 7,
+      "corr": 0.6543,
+      "corr95": [
+       0.4158,
+       0.7752
+      ],
+      "rmsRebuiltKm": 0.945,
+      "rmsFfmKm": 0.845
+     },
+     "d3": {
+      "n": 36,
+      "blocks": 7,
+      "corr": 0.6828,
+      "corr95": [
+       0.5039,
+       0.8024
+      ],
+      "rmsRebuiltKm": 1.874,
+      "rmsFfmKm": 1.853
+     },
+     "d5": {
+      "n": 35,
+      "blocks": 6,
+      "corr": 0.6885,
+      "corr95": [
+       0.5111,
+       0.8134
+      ],
+      "rmsRebuiltKm": 5.953,
+      "rmsFfmKm": 5.199
+     }
+    }
+   }
+  },
+  "noScale": {
+   "350-450 km": {
+    "d1": {
+     "Swarm A": {
+      "n": 23,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 10.099,
+      "rmsAfterKm": 14.764,
+      "ratio": 1.4619,
+      "ratio95": [
+       0.2305,
+       1.4635
+      ],
+      "corr": -0.9916,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 23,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 0.211,
+      "rmsAfterKm": 0.09,
+      "ratio": 0.4243,
+      "ratio95": [
+       0.3615,
+       0.5305
+      ],
+      "corr": 0.8869,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 23,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 59.505,
+      "rmsAfterKm": 59.427,
+      "ratio": 0.9987,
+      "ratio95": [
+       0.436,
+       1.0394
+      ],
+      "corr": 0.0678,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 23,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 0.188,
+      "rmsAfterKm": 0.075,
+      "ratio": 0.3972,
+      "ratio95": [
+       0.3103,
+       0.6285
+      ],
+      "corr": 0.8885,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 23,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 0.189,
+      "rmsAfterKm": 0.075,
+      "ratio": 0.3977,
+      "ratio95": [
+       0.3053,
+       0.6466
+      ],
+      "corr": 0.8897,
+      "below1_95": true
+     }
+    },
+    "d2": {
+     "Swarm A": {
+      "n": 23,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 134.978,
+      "rmsAfterKm": 135.336,
+      "ratio": 1.0026,
+      "ratio95": [
+       0.3248,
+       1.0027
+      ],
+      "corr": -0.4344,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 23,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 0.633,
+      "rmsAfterKm": 0.274,
+      "ratio": 0.433,
+      "ratio95": [
+       0.389,
+       0.5674
+      ],
+      "corr": 0.9167,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 23,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 59.123,
+      "rmsAfterKm": 59.504,
+      "ratio": 1.0064,
+      "ratio95": [
+       0.4426,
+       1.0067
+      ],
+      "corr": -0.4639,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 23,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 0.59,
+      "rmsAfterKm": 0.226,
+      "ratio": 0.3833,
+      "ratio95": [
+       0.3133,
+       0.5854
+      ],
+      "corr": 0.9121,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 23,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 0.593,
+      "rmsAfterKm": 0.228,
+      "ratio": 0.3852,
+      "ratio95": [
+       0.3106,
+       0.5887
+      ],
+      "corr": 0.9098,
+      "below1_95": true
+     }
+    },
+    "d3": {
+     "Swarm A": {
+      "n": 22,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 292.474,
+      "rmsAfterKm": 293.636,
+      "ratio": 1.004,
+      "ratio95": [
+       0.3248,
+       1.0042
+      ],
+      "corr": -0.4395,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 22,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 1.545,
+      "rmsAfterKm": 0.61,
+      "ratio": 0.3945,
+      "ratio95": [
+       0.2922,
+       0.4512
+      ],
+      "corr": 0.9304,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 22,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 149.921,
+      "rmsAfterKm": 151.124,
+      "ratio": 1.008,
+      "ratio95": [
+       0.326,
+       1.0082
+      ],
+      "corr": -0.4478,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 22,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 1.45,
+      "rmsAfterKm": 0.492,
+      "ratio": 0.3395,
+      "ratio95": [
+       0.2529,
+       0.4142
+      ],
+      "corr": 0.9378,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 22,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 1.461,
+      "rmsAfterKm": 0.485,
+      "ratio": 0.3319,
+      "ratio95": [
+       0.2421,
+       0.4069
+      ],
+      "corr": 0.9406,
+      "below1_95": true
+     }
+    },
+    "d5": {
+     "Swarm A": {
+      "n": 16,
+      "usable": true,
+      "blocks": 4,
+      "rmsBeforeKm": 161.564,
+      "rmsAfterKm": 163.113,
+      "ratio": 1.0096,
+      "ratio95": [
+       0.1483,
+       1.0133
+      ],
+      "corr": -0.2216,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 16,
+      "usable": true,
+      "blocks": 4,
+      "rmsBeforeKm": 5.211,
+      "rmsAfterKm": 2.073,
+      "ratio": 0.3978,
+      "ratio95": [
+       0.3579,
+       0.6241
+      ],
+      "corr": 0.9599,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 16,
+      "usable": true,
+      "blocks": 4,
+      "rmsBeforeKm": 71.272,
+      "rmsAfterKm": 72.255,
+      "ratio": 1.0138,
+      "ratio95": [
+       0.2053,
+       1.0302
+      ],
+      "corr": -0.1466,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 16,
+      "usable": true,
+      "blocks": 4,
+      "rmsBeforeKm": 5.065,
+      "rmsAfterKm": 1.589,
+      "ratio": 0.3138,
+      "ratio95": [
+       0.2646,
+       0.5616
+      ],
+      "corr": 0.9713,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 16,
+      "usable": true,
+      "blocks": 4,
+      "rmsBeforeKm": 5.118,
+      "rmsAfterKm": 1.581,
+      "ratio": 0.309,
+      "ratio95": [
+       0.2615,
+       0.5712
+      ],
+      "corr": 0.9736,
+      "below1_95": true
+     }
+    }
+   },
+   "450-550 km": {
+    "d1": {
+     "Swarm A": {
+      "n": 35,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 8.212,
+      "rmsAfterKm": 16.202,
+      "ratio": 1.9731,
+      "ratio95": [
+       0.4306,
+       1.9799
+      ],
+      "corr": -0.9882,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 35,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.248,
+      "rmsAfterKm": 0.137,
+      "ratio": 0.5513,
+      "ratio95": [
+       0.2974,
+       0.7499
+      ],
+      "corr": 0.7891,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 35,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 48.931,
+      "rmsAfterKm": 49.877,
+      "ratio": 1.0193,
+      "ratio95": [
+       0.5566,
+       1.0194
+      ],
+      "corr": -0.1212,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 36,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.251,
+      "rmsAfterKm": 0.139,
+      "ratio": 0.5544,
+      "ratio95": [
+       0.3317,
+       0.7457
+      ],
+      "corr": 0.8026,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 36,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.252,
+      "rmsAfterKm": 0.141,
+      "ratio": 0.5601,
+      "ratio95": [
+       0.3399,
+       0.7668
+      ],
+      "corr": 0.7994,
+      "below1_95": true
+     }
+    },
+    "d2": {
+     "Swarm A": {
+      "n": 35,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 118.98,
+      "rmsAfterKm": 132.153,
+      "ratio": 1.1107,
+      "ratio95": [
+       0.4202,
+       1.1108
+      ],
+      "corr": -0.2872,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 35,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.81,
+      "rmsAfterKm": 0.42,
+      "ratio": 0.5185,
+      "ratio95": [
+       0.3879,
+       0.7061
+      ],
+      "corr": 0.8549,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 35,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 163.414,
+      "rmsAfterKm": 163.469,
+      "ratio": 1.0003,
+      "ratio95": [
+       0.459,
+       1.0004
+      ],
+      "corr": -0.1007,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 35,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.809,
+      "rmsAfterKm": 0.432,
+      "ratio": 0.5335,
+      "ratio95": [
+       0.4047,
+       0.7829
+      ],
+      "corr": 0.8444,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 35,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.817,
+      "rmsAfterKm": 0.438,
+      "ratio": 0.5361,
+      "ratio95": [
+       0.4135,
+       0.7816
+      ],
+      "corr": 0.8428,
+      "below1_95": true
+     }
+    },
+    "d3": {
+     "Swarm A": {
+      "n": 33,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 238.832,
+      "rmsAfterKm": 239.372,
+      "ratio": 1.0023,
+      "ratio95": [
+       0.448,
+       1.0026
+      ],
+      "corr": -0.1691,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 34,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 1.827,
+      "rmsAfterKm": 1.006,
+      "ratio": 0.5504,
+      "ratio95": [
+       0.3761,
+       0.786
+      ],
+      "corr": 0.8354,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 33,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 123.612,
+      "rmsAfterKm": 141.326,
+      "ratio": 1.1433,
+      "ratio95": [
+       0.4992,
+       1.1439
+      ],
+      "corr": -0.1086,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 34,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 1.871,
+      "rmsAfterKm": 1.006,
+      "ratio": 0.5375,
+      "ratio95": [
+       0.3897,
+       0.7934
+      ],
+      "corr": 0.8495,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 34,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 1.888,
+      "rmsAfterKm": 1.042,
+      "ratio": 0.5521,
+      "ratio95": [
+       0.393,
+       0.7939
+      ],
+      "corr": 0.8432,
+      "below1_95": true
+     }
+    },
+    "d5": {
+     "Swarm A": {
+      "n": 31,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 498.522,
+      "rmsAfterKm": 518.574,
+      "ratio": 1.0402,
+      "ratio95": [
+       0.487,
+       1.0413
+      ],
+      "corr": -0.0747,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 32,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 5.055,
+      "rmsAfterKm": 3.139,
+      "ratio": 0.621,
+      "ratio95": [
+       0.5075,
+       0.7991
+      ],
+      "corr": 0.8132,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 31,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 492.001,
+      "rmsAfterKm": 541.21,
+      "ratio": 1.1,
+      "ratio95": [
+       0.4974,
+       1.1002
+      ],
+      "corr": -0.0061,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 34,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 5.169,
+      "rmsAfterKm": 3.093,
+      "ratio": 0.5984,
+      "ratio95": [
+       0.4956,
+       0.7886
+      ],
+      "corr": 0.8411,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 34,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 5.218,
+      "rmsAfterKm": 3.157,
+      "ratio": 0.605,
+      "ratio95": [
+       0.4935,
+       0.8072
+      ],
+      "corr": 0.8399,
+      "below1_95": true
+     }
+    }
+   }
+  },
+  "lagged_350_450": {
+   "d3_from_d2": {
+    "Swarm A": {
+     "n": 19,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 277.65,
+     "rmsAfterKm": 278.565,
+     "ratio": 1.0033,
+     "ratio95": [
+      0.3487,
+      1.0034
+     ],
+     "corr": -0.4789,
+     "below1_95": false
+    },
+    "Swarm B": {
+     "n": 19,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 1.392,
+     "rmsAfterKm": 0.639,
+     "ratio": 0.4591,
+     "ratio95": [
+      0.3659,
+      0.6132
+     ],
+     "corr": 0.8862,
+     "below1_95": true
+    },
+    "Swarm C": {
+     "n": 19,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 148.016,
+     "rmsAfterKm": 148.996,
+     "ratio": 1.0066,
+     "ratio95": [
+      0.3701,
+      1.0069
+     ],
+     "corr": -0.5165,
+     "below1_95": false
+    },
+    "GRACE-FO 1": {
+     "n": 20,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 1.296,
+     "rmsAfterKm": 0.559,
+     "ratio": 0.4309,
+     "ratio95": [
+      0.3272,
+      0.6364
+     ],
+     "corr": 0.8871,
+     "below1_95": true
+    },
+    "GRACE-FO 2": {
+     "n": 20,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 1.304,
+     "rmsAfterKm": 0.565,
+     "ratio": 0.4331,
+     "ratio95": [
+      0.3243,
+      0.6925
+     ],
+     "corr": 0.8846,
+     "below1_95": true
+    }
+   },
+   "d5_from_d3": {
+    "Swarm A": {
+     "n": 17,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 607.019,
+     "rmsAfterKm": 608.842,
+     "ratio": 1.003,
+     "ratio95": [
+      0.2662,
+      1.0038
+     ],
+     "corr": -0.3294,
+     "below1_95": false
+    },
+    "Swarm B": {
+     "n": 17,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 4.536,
+     "rmsAfterKm": 1.968,
+     "ratio": 0.4339,
+     "ratio95": [
+      0.3258,
+      0.4868
+     ],
+     "corr": 0.9007,
+     "below1_95": true
+    },
+    "Swarm C": {
+     "n": 18,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 562.273,
+     "rmsAfterKm": 566.496,
+     "ratio": 1.0075,
+     "ratio95": [
+      0.299,
+      1.0077
+     ],
+     "corr": -0.5215,
+     "below1_95": false
+    },
+    "GRACE-FO 1": {
+     "n": 17,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 4.324,
+     "rmsAfterKm": 1.712,
+     "ratio": 0.3959,
+     "ratio95": [
+      0.3687,
+      0.5098
+     ],
+     "corr": 0.9078,
+     "below1_95": true
+    },
+    "GRACE-FO 2": {
+     "n": 17,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 4.375,
+     "rmsAfterKm": 1.688,
+     "ratio": 0.3859,
+     "ratio95": [
+      0.3563,
+      0.4897
+     ],
+     "corr": 0.9131,
+     "below1_95": true
+    }
+   }
+  }
+ },
+ "lookaheadSensitivity": {
+  "bandObjectCounts": {
+   "350-450 km": {
+    "d1": {
+     "usableCutoffs": 34,
+     "medianObjects": 25,
+     "minObjects": 15
+    },
+    "d2": {
+     "usableCutoffs": 33,
+     "medianObjects": 25,
+     "minObjects": 16
+    },
+    "d3": {
+     "usableCutoffs": 29,
+     "medianObjects": 24,
+     "minObjects": 15
+    },
+    "d5": {
+     "usableCutoffs": 28,
+     "medianObjects": 22,
+     "minObjects": 15
+    }
+   },
+   "450-550 km": {
+    "d1": {
+     "usableCutoffs": 48,
+     "medianObjects": 54,
+     "minObjects": 17
+    },
+    "d2": {
+     "usableCutoffs": 45,
+     "medianObjects": 56,
+     "minObjects": 20
+    },
+    "d3": {
+     "usableCutoffs": 45,
+     "medianObjects": 52,
+     "minObjects": 15
+    },
+    "d5": {
+     "usableCutoffs": 44,
+     "medianObjects": 48,
+     "minObjects": 16
+    }
+   }
+  },
+  "dragChecks": {
+   "Swarm A": {
+    "n": 44,
+    "nPositiveFfmDrag": 43,
+    "corr": 0.7149,
+    "medianRatioBOverFfm": 1.0042
+   },
+   "Swarm B": {
+    "n": 42,
+    "nPositiveFfmDrag": 42,
+    "corr": 0.862,
+    "medianRatioBOverFfm": 0.9853
+   },
+   "Swarm C": {
+    "n": 45,
+    "nPositiveFfmDrag": 44,
+    "corr": 0.6598,
+    "medianRatioBOverFfm": 1.0056
+   },
+   "GRACE-FO 1": {
+    "n": 42,
+    "nPositiveFfmDrag": 42,
+    "corr": 0.7961,
+    "medianRatioBOverFfm": 1.0118
+   },
+   "GRACE-FO 2": {
+    "n": 42,
+    "nPositiveFfmDrag": 42,
+    "corr": 0.8221,
+    "medianRatioBOverFfm": 1.0114
+   }
+  },
+  "rebuiltErrorChecks": {
+   "Swarm A": {
+    "sgp4": {
+     "d1": {
+      "n": 44,
+      "blocks": 7,
+      "corr": 0.9866,
+      "corr95": [
+       0.401,
+       0.9869
+      ],
+      "rmsRebuiltKm": 43.055,
+      "rmsFfmKm": 43.772
+     },
+     "d2": {
+      "n": 43,
+      "blocks": 7,
+      "corr": 0.9944,
+      "corr95": [
+       0.212,
+       0.9948
+      ],
+      "rmsRebuiltKm": 111.759,
+      "rmsFfmKm": 115.836
+     },
+     "d3": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.9995,
+      "corr95": [
+       0.5288,
+       0.9999
+      ],
+      "rmsRebuiltKm": 217.044,
+      "rmsFfmKm": 218.928
+     },
+     "d5": {
+      "n": 40,
+      "blocks": 6,
+      "corr": 0.999,
+      "corr95": [
+       0.515,
+       0.9998
+      ],
+      "rmsRebuiltKm": 436.606,
+      "rmsFfmKm": 441.591
+     }
+    },
+    "pos": {
+     "d1": {
+      "n": 44,
+      "blocks": 7,
+      "corr": 0.5741,
+      "corr95": [
+       0.572,
+       0.8733
+      ],
+      "rmsRebuiltKm": 62.095,
+      "rmsFfmKm": 43.772
+     },
+     "d2": {
+      "n": 43,
+      "blocks": 7,
+      "corr": 0.229,
+      "corr95": [
+       0.2228,
+       0.9358
+      ],
+      "rmsRebuiltKm": 208.045,
+      "rmsFfmKm": 115.836
+     },
+     "d3": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.9998,
+      "corr95": [
+       0.8381,
+       1.0
+      ],
+      "rmsRebuiltKm": 218.798,
+      "rmsFfmKm": 218.928
+     },
+     "d5": {
+      "n": 40,
+      "blocks": 6,
+      "corr": 0.5943,
+      "corr95": [
+       0.5903,
+       0.9916
+      ],
+      "rmsRebuiltKm": 746.752,
+      "rmsFfmKm": 441.591
+     }
+    },
+    "decay": {
+     "d1": {
+      "n": 44,
+      "blocks": 7,
+      "corr": 0.4766,
+      "corr95": [
+       0.474,
+       0.8972
+      ],
+      "rmsRebuiltKm": 56.354,
+      "rmsFfmKm": 43.772
+     },
+     "d2": {
+      "n": 43,
+      "blocks": 7,
+      "corr": 0.1638,
+      "corr95": [
+       0.1569,
+       0.9465
+      ],
+      "rmsRebuiltKm": 209.187,
+      "rmsFfmKm": 115.836
+     },
+     "d3": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.9994,
+      "corr95": [
+       0.854,
+       0.9996
+      ],
+      "rmsRebuiltKm": 197.754,
+      "rmsFfmKm": 218.928
+     },
+     "d5": {
+      "n": 40,
+      "blocks": 6,
+      "corr": 0.5793,
+      "corr95": [
+       0.5749,
+       0.9931
+      ],
+      "rmsRebuiltKm": 735.132,
+      "rmsFfmKm": 441.591
+     }
+    }
+   },
+   "Swarm B": {
+    "sgp4": {
+     "d1": {
+      "n": 42,
+      "blocks": 7,
+      "corr": 0.0889,
+      "corr95": [
+       -0.0578,
+       0.4442
+      ],
+      "rmsRebuiltKm": 0.678,
+      "rmsFfmKm": 0.239
+     },
+     "d2": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.0666,
+      "corr95": [
+       -0.226,
+       0.3897
+      ],
+      "rmsRebuiltKm": 1.408,
+      "rmsFfmKm": 0.804
+     },
+     "d3": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.245,
+      "corr95": [
+       -0.0216,
+       0.5891
+      ],
+      "rmsRebuiltKm": 2.984,
+      "rmsFfmKm": 1.826
+     },
+     "d5": {
+      "n": 38,
+      "blocks": 6,
+      "corr": 0.2464,
+      "corr95": [
+       -0.1393,
+       0.5856
+      ],
+      "rmsRebuiltKm": 7.677,
+      "rmsFfmKm": 4.899
+     }
+    },
+    "pos": {
+     "d1": {
+      "n": 42,
+      "blocks": 7,
+      "corr": 0.2822,
+      "corr95": [
+       0.0983,
+       0.6156
+      ],
+      "rmsRebuiltKm": 0.637,
+      "rmsFfmKm": 0.239
+     },
+     "d2": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.3632,
+      "corr95": [
+       0.1811,
+       0.5697
+      ],
+      "rmsRebuiltKm": 1.219,
+      "rmsFfmKm": 0.804
+     },
+     "d3": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.6088,
+      "corr95": [
+       0.4711,
+       0.7406
+      ],
+      "rmsRebuiltKm": 2.446,
+      "rmsFfmKm": 1.826
+     },
+     "d5": {
+      "n": 38,
+      "blocks": 6,
+      "corr": 0.6451,
+      "corr95": [
+       0.5192,
+       0.758
+      ],
+      "rmsRebuiltKm": 6.106,
+      "rmsFfmKm": 4.899
+     }
+    },
+    "decay": {
+     "d1": {
+      "n": 42,
+      "blocks": 7,
+      "corr": 0.6,
+      "corr95": [
+       0.4476,
+       0.8093
+      ],
+      "rmsRebuiltKm": 0.226,
+      "rmsFfmKm": 0.239
+     },
+     "d2": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.5788,
+      "corr95": [
+       0.4097,
+       0.7737
+      ],
+      "rmsRebuiltKm": 0.824,
+      "rmsFfmKm": 0.804
+     },
+     "d3": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.6757,
+      "corr95": [
+       0.5943,
+       0.7891
+      ],
+      "rmsRebuiltKm": 1.919,
+      "rmsFfmKm": 1.826
+     },
+     "d5": {
+      "n": 38,
+      "blocks": 6,
+      "corr": 0.689,
+      "corr95": [
+       0.6375,
+       0.7827
+      ],
+      "rmsRebuiltKm": 5.534,
+      "rmsFfmKm": 4.899
+     }
+    }
+   },
+   "Swarm C": {
+    "sgp4": {
+     "d1": {
+      "n": 45,
+      "blocks": 7,
+      "corr": 0.9912,
+      "corr95": [
+       0.2969,
+       0.9913
+      ],
+      "rmsRebuiltKm": 60.387,
+      "rmsFfmKm": 61.003
+     },
+     "d2": {
+      "n": 44,
+      "blocks": 7,
+      "corr": 0.9997,
+      "corr95": [
+       0.1362,
+       0.9999
+      ],
+      "rmsRebuiltKm": 145.121,
+      "rmsFfmKm": 145.773
+     },
+     "d3": {
+      "n": 43,
+      "blocks": 7,
+      "corr": 0.9961,
+      "corr95": [
+       0.1682,
+       0.9965
+      ],
+      "rmsRebuiltKm": 222.935,
+      "rmsFfmKm": 225.154
+     },
+     "d5": {
+      "n": 42,
+      "blocks": 6,
+      "corr": 0.9976,
+      "corr95": [
+       -0.0563,
+       0.9981
+      ],
+      "rmsRebuiltKm": 462.296,
+      "rmsFfmKm": 466.557
+     }
+    },
+    "pos": {
+     "d1": {
+      "n": 45,
+      "blocks": 7,
+      "corr": 0.8277,
+      "corr95": [
+       0.4972,
+       0.8302
+      ],
+      "rmsRebuiltKm": 68.099,
+      "rmsFfmKm": 61.003
+     },
+     "d2": {
+      "n": 44,
+      "blocks": 7,
+      "corr": 0.9998,
+      "corr95": [
+       0.4281,
+       1.0
+      ],
+      "rmsRebuiltKm": 145.677,
+      "rmsFfmKm": 145.773
+     },
+     "d3": {
+      "n": 43,
+      "blocks": 7,
+      "corr": 0.5613,
+      "corr95": [
+       0.538,
+       0.9013
+      ],
+      "rmsRebuiltKm": 372.134,
+      "rmsFfmKm": 225.154
+     },
+     "d5": {
+      "n": 42,
+      "blocks": 6,
+      "corr": 0.4561,
+      "corr95": [
+       0.4521,
+       0.9448
+      ],
+      "rmsRebuiltKm": 993.644,
+      "rmsFfmKm": 466.557
+     }
+    },
+    "decay": {
+     "d1": {
+      "n": 45,
+      "blocks": 7,
+      "corr": 0.7795,
+      "corr95": [
+       0.3971,
+       0.8493
+      ],
+      "rmsRebuiltKm": 58.306,
+      "rmsFfmKm": 61.003
+     },
+     "d2": {
+      "n": 44,
+      "blocks": 7,
+      "corr": 0.9995,
+      "corr95": [
+       0.4688,
+       0.9996
+      ],
+      "rmsRebuiltKm": 133.082,
+      "rmsFfmKm": 145.773
+     },
+     "d3": {
+      "n": 43,
+      "blocks": 7,
+      "corr": 0.5323,
+      "corr95": [
+       0.4645,
+       0.9178
+      ],
+      "rmsRebuiltKm": 361.589,
+      "rmsFfmKm": 225.154
+     },
+     "d5": {
+      "n": 42,
+      "blocks": 6,
+      "corr": 0.4426,
+      "corr95": [
+       0.4384,
+       0.954
+      ],
+      "rmsRebuiltKm": 983.885,
+      "rmsFfmKm": 466.557
+     }
+    }
+   },
+   "GRACE-FO 1": {
+    "sgp4": {
+     "d1": {
+      "n": 42,
+      "blocks": 7,
+      "corr": 0.4322,
+      "corr95": [
+       0.1654,
+       0.6045
+      ],
+      "rmsRebuiltKm": 0.388,
+      "rmsFfmKm": 0.243
+     },
+     "d2": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.2182,
+      "corr95": [
+       -0.0935,
+       0.4636
+      ],
+      "rmsRebuiltKm": 0.896,
+      "rmsFfmKm": 0.843
+     },
+     "d3": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.3749,
+      "corr95": [
+       -0.2181,
+       0.6683
+      ],
+      "rmsRebuiltKm": 1.735,
+      "rmsFfmKm": 1.919
+     },
+     "d5": {
+      "n": 38,
+      "blocks": 6,
+      "corr": 0.3826,
+      "corr95": [
+       -0.1089,
+       0.6389
+      ],
+      "rmsRebuiltKm": 4.613,
+      "rmsFfmKm": 5.085
+     }
+    },
+    "pos": {
+     "d1": {
+      "n": 42,
+      "blocks": 7,
+      "corr": 0.5516,
+      "corr95": [
+       0.3523,
+       0.6904
+      ],
+      "rmsRebuiltKm": 0.473,
+      "rmsFfmKm": 0.243
+     },
+     "d2": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.4076,
+      "corr95": [
+       -0.0414,
+       0.7048
+      ],
+      "rmsRebuiltKm": 1.285,
+      "rmsFfmKm": 0.843
+     },
+     "d3": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.5929,
+      "corr95": [
+       0.2789,
+       0.7526
+      ],
+      "rmsRebuiltKm": 2.293,
+      "rmsFfmKm": 1.919
+     },
+     "d5": {
+      "n": 38,
+      "blocks": 6,
+      "corr": 0.6132,
+      "corr95": [
+       0.3123,
+       0.8102
+      ],
+      "rmsRebuiltKm": 6.002,
+      "rmsFfmKm": 5.085
+     }
+    },
+    "decay": {
+     "d1": {
+      "n": 42,
+      "blocks": 7,
+      "corr": 0.5648,
+      "corr95": [
+       0.3344,
+       0.73
+      ],
+      "rmsRebuiltKm": 0.238,
+      "rmsFfmKm": 0.243
+     },
+     "d2": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.596,
+      "corr95": [
+       0.232,
+       0.7869
+      ],
+      "rmsRebuiltKm": 0.912,
+      "rmsFfmKm": 0.843
+     },
+     "d3": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.6598,
+      "corr95": [
+       0.3985,
+       0.8172
+      ],
+      "rmsRebuiltKm": 2.029,
+      "rmsFfmKm": 1.919
+     },
+     "d5": {
+      "n": 38,
+      "blocks": 6,
+      "corr": 0.685,
+      "corr95": [
+       0.4618,
+       0.8257
+      ],
+      "rmsRebuiltKm": 5.71,
+      "rmsFfmKm": 5.085
+     }
+    }
+   },
+   "GRACE-FO 2": {
+    "sgp4": {
+     "d1": {
+      "n": 42,
+      "blocks": 7,
+      "corr": 0.3994,
+      "corr95": [
+       0.1235,
+       0.5899
+      ],
+      "rmsRebuiltKm": 0.403,
+      "rmsFfmKm": 0.244
+     },
+     "d2": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.2412,
+      "corr95": [
+       -0.0443,
+       0.4811
+      ],
+      "rmsRebuiltKm": 0.904,
+      "rmsFfmKm": 0.85
+     },
+     "d3": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.3694,
+      "corr95": [
+       -0.189,
+       0.6647
+      ],
+      "rmsRebuiltKm": 1.803,
+      "rmsFfmKm": 1.934
+     },
+     "d5": {
+      "n": 38,
+      "blocks": 6,
+      "corr": 0.4013,
+      "corr95": [
+       -0.0161,
+       0.6555
+      ],
+      "rmsRebuiltKm": 4.666,
+      "rmsFfmKm": 5.137
+     }
+    },
+    "pos": {
+     "d1": {
+      "n": 42,
+      "blocks": 7,
+      "corr": 0.5423,
+      "corr95": [
+       0.3093,
+       0.679
+      ],
+      "rmsRebuiltKm": 0.469,
+      "rmsFfmKm": 0.244
+     },
+     "d2": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.4624,
+      "corr95": [
+       0.0092,
+       0.7269
+      ],
+      "rmsRebuiltKm": 1.242,
+      "rmsFfmKm": 0.85
+     },
+     "d3": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.6149,
+      "corr95": [
+       0.3462,
+       0.7482
+      ],
+      "rmsRebuiltKm": 2.305,
+      "rmsFfmKm": 1.934
+     },
+     "d5": {
+      "n": 38,
+      "blocks": 6,
+      "corr": 0.6532,
+      "corr95": [
+       0.4211,
+       0.8016
+      ],
+      "rmsRebuiltKm": 5.972,
+      "rmsFfmKm": 5.137
+     }
+    },
+    "decay": {
+     "d1": {
+      "n": 42,
+      "blocks": 7,
+      "corr": 0.5658,
+      "corr95": [
+       0.3813,
+       0.7351
+      ],
+      "rmsRebuiltKm": 0.231,
+      "rmsFfmKm": 0.244
+     },
+     "d2": {
+      "n": 41,
+      "blocks": 7,
+      "corr": 0.6205,
+      "corr95": [
+       0.3515,
+       0.7772
+      ],
+      "rmsRebuiltKm": 0.916,
+      "rmsFfmKm": 0.85
+     },
+     "d3": {
+      "n": 39,
+      "blocks": 7,
+      "corr": 0.6764,
+      "corr95": [
+       0.4851,
+       0.8051
+      ],
+      "rmsRebuiltKm": 2.04,
+      "rmsFfmKm": 1.934
+     },
+     "d5": {
+      "n": 38,
+      "blocks": 6,
+      "corr": 0.7068,
+      "corr95": [
+       0.5518,
+       0.8176
+      ],
+      "rmsRebuiltKm": 5.785,
+      "rmsFfmKm": 5.137
+     }
+    }
+   }
+  },
+  "noScale": {
+   "350-450 km": {
+    "d1": {
+     "Swarm A": {
+      "n": 34,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 49.786,
+      "rmsAfterKm": 50.458,
+      "ratio": 1.0135,
+      "ratio95": [
+       0.3333,
+       1.0135
+      ],
+      "corr": -0.1679,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 33,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.213,
+      "rmsAfterKm": 0.104,
+      "ratio": 0.4874,
+      "ratio95": [
+       0.3687,
+       0.5964
+      ],
+      "corr": 0.8828,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 34,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 49.643,
+      "rmsAfterKm": 50.42,
+      "ratio": 1.0157,
+      "ratio95": [
+       0.4448,
+       1.0157
+      ],
+      "corr": -0.1303,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 33,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.193,
+      "rmsAfterKm": 0.088,
+      "ratio": 0.4557,
+      "ratio95": [
+       0.2908,
+       0.5704
+      ],
+      "corr": 0.8731,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 33,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.194,
+      "rmsAfterKm": 0.088,
+      "ratio": 0.455,
+      "ratio95": [
+       0.2936,
+       0.5707
+      ],
+      "corr": 0.8745,
+      "below1_95": true
+     }
+    },
+    "d2": {
+     "Swarm A": {
+      "n": 33,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 132.182,
+      "rmsAfterKm": 135.115,
+      "ratio": 1.0222,
+      "ratio95": [
+       0.3426,
+       1.0223
+      ],
+      "corr": -0.2456,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 32,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.711,
+      "rmsAfterKm": 0.33,
+      "ratio": 0.4647,
+      "ratio95": [
+       0.3533,
+       0.5478
+      ],
+      "corr": 0.9187,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 33,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 168.288,
+      "rmsAfterKm": 168.463,
+      "ratio": 1.001,
+      "ratio95": [
+       0.4002,
+       1.0011
+      ],
+      "corr": -0.1746,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 32,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.663,
+      "rmsAfterKm": 0.272,
+      "ratio": 0.4104,
+      "ratio95": [
+       0.2918,
+       0.487
+      ],
+      "corr": 0.9158,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 32,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.669,
+      "rmsAfterKm": 0.276,
+      "ratio": 0.412,
+      "ratio95": [
+       0.2951,
+       0.5048
+      ],
+      "corr": 0.9144,
+      "below1_95": true
+     }
+    },
+    "d3": {
+     "Swarm A": {
+      "n": 28,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 259.269,
+      "rmsAfterKm": 260.325,
+      "ratio": 1.0041,
+      "ratio95": [
+       0.2735,
+       1.0044
+      ],
+      "corr": -0.3238,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 28,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 1.78,
+      "rmsAfterKm": 0.727,
+      "ratio": 0.4087,
+      "ratio95": [
+       0.3006,
+       0.5355
+      ],
+      "corr": 0.9147,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 28,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 134.173,
+      "rmsAfterKm": 150.665,
+      "ratio": 1.1229,
+      "ratio95": [
+       0.2783,
+       1.1234
+      ],
+      "corr": -0.1136,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 28,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 1.733,
+      "rmsAfterKm": 0.591,
+      "ratio": 0.3408,
+      "ratio95": [
+       0.233,
+       0.4418
+      ],
+      "corr": 0.938,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 28,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 1.745,
+      "rmsAfterKm": 0.601,
+      "ratio": 0.3446,
+      "ratio95": [
+       0.2377,
+       0.4653
+      ],
+      "corr": 0.9365,
+      "below1_95": true
+     }
+    },
+    "d5": {
+     "Swarm A": {
+      "n": 27,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 534.025,
+      "rmsAfterKm": 541.789,
+      "ratio": 1.0145,
+      "ratio95": [
+       0.2078,
+       1.0152
+      ],
+      "corr": -0.1228,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 27,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 4.891,
+      "rmsAfterKm": 1.784,
+      "ratio": 0.3647,
+      "ratio95": [
+       0.2732,
+       0.4652
+      ],
+      "corr": 0.9469,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 27,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 526.727,
+      "rmsAfterKm": 530.797,
+      "ratio": 1.0077,
+      "ratio95": [
+       0.2089,
+       1.008
+      ],
+      "corr": -0.402,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 27,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 4.797,
+      "rmsAfterKm": 1.435,
+      "ratio": 0.2993,
+      "ratio95": [
+       0.1973,
+       0.4241
+      ],
+      "corr": 0.9581,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 27,
+      "usable": true,
+      "blocks": 5,
+      "rmsBeforeKm": 4.85,
+      "rmsAfterKm": 1.452,
+      "ratio": 0.2994,
+      "ratio95": [
+       0.1918,
+       0.4272
+      ],
+      "corr": 0.9586,
+      "below1_95": true
+     }
+    }
+   },
+   "450-550 km": {
+    "d1": {
+     "Swarm A": {
+      "n": 44,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 43.772,
+      "rmsAfterKm": 45.638,
+      "ratio": 1.0426,
+      "ratio95": [
+       0.3641,
+       1.0428
+      ],
+      "corr": -0.1583,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 42,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.239,
+      "rmsAfterKm": 0.137,
+      "ratio": 0.5734,
+      "ratio95": [
+       0.4088,
+       0.7013
+      ],
+      "corr": 0.7841,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 45,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 61.003,
+      "rmsAfterKm": 61.666,
+      "ratio": 1.0109,
+      "ratio95": [
+       0.4133,
+       1.011
+      ],
+      "corr": -0.0858,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 42,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.243,
+      "rmsAfterKm": 0.136,
+      "ratio": 0.5589,
+      "ratio95": [
+       0.4233,
+       0.749
+      ],
+      "corr": 0.8006,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 42,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.244,
+      "rmsAfterKm": 0.137,
+      "ratio": 0.5617,
+      "ratio95": [
+       0.4291,
+       0.7632
+      ],
+      "corr": 0.7988,
+      "below1_95": true
+     }
+    },
+    "d2": {
+     "Swarm A": {
+      "n": 43,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 115.836,
+      "rmsAfterKm": 126.841,
+      "ratio": 1.095,
+      "ratio95": [
+       0.2779,
+       1.0954
+      ],
+      "corr": -0.2825,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 41,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.804,
+      "rmsAfterKm": 0.465,
+      "ratio": 0.5786,
+      "ratio95": [
+       0.4749,
+       0.6963
+      ],
+      "corr": 0.8237,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 43,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 147.458,
+      "rmsAfterKm": 147.533,
+      "ratio": 1.0005,
+      "ratio95": [
+       0.3202,
+       1.0007
+      ],
+      "corr": -0.0812,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 41,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.843,
+      "rmsAfterKm": 0.463,
+      "ratio": 0.5492,
+      "ratio95": [
+       0.4607,
+       0.7311
+      ],
+      "corr": 0.8459,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 41,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 0.85,
+      "rmsAfterKm": 0.47,
+      "ratio": 0.5529,
+      "ratio95": [
+       0.4615,
+       0.7462
+      ],
+      "corr": 0.8439,
+      "below1_95": true
+     }
+    },
+    "d3": {
+     "Swarm A": {
+      "n": 41,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 218.928,
+      "rmsAfterKm": 219.747,
+      "ratio": 1.0037,
+      "ratio95": [
+       0.2973,
+       1.0045
+      ],
+      "corr": -0.1565,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 39,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 1.826,
+      "rmsAfterKm": 1.05,
+      "ratio": 0.5749,
+      "ratio95": [
+       0.5032,
+       0.6907
+      ],
+      "corr": 0.827,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 41,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 111.091,
+      "rmsAfterKm": 127.42,
+      "ratio": 1.147,
+      "ratio95": [
+       0.3037,
+       1.1494
+      ],
+      "corr": -0.1152,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 39,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 1.919,
+      "rmsAfterKm": 1.039,
+      "ratio": 0.5413,
+      "ratio95": [
+       0.4715,
+       0.6827
+      ],
+      "corr": 0.8576,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 39,
+      "usable": true,
+      "blocks": 7,
+      "rmsBeforeKm": 1.934,
+      "rmsAfterKm": 1.067,
+      "ratio": 0.5521,
+      "ratio95": [
+       0.4755,
+       0.7016
+      ],
+      "corr": 0.8533,
+      "below1_95": true
+     }
+    },
+    "d5": {
+     "Swarm A": {
+      "n": 40,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 441.591,
+      "rmsAfterKm": 459.402,
+      "ratio": 1.0403,
+      "ratio95": [
+       0.2733,
+       1.0421
+      ],
+      "corr": -0.0641,
+      "below1_95": false
+     },
+     "Swarm B": {
+      "n": 38,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 4.899,
+      "rmsAfterKm": 2.954,
+      "ratio": 0.6029,
+      "ratio95": [
+       0.509,
+       0.7501
+      ],
+      "corr": 0.8316,
+      "below1_95": true
+     },
+     "Swarm C": {
+      "n": 41,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 472.212,
+      "rmsAfterKm": 513.039,
+      "ratio": 1.0865,
+      "ratio95": [
+       0.2504,
+       1.0874
+      ],
+      "corr": -0.0181,
+      "below1_95": false
+     },
+     "GRACE-FO 1": {
+      "n": 38,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 5.085,
+      "rmsAfterKm": 2.884,
+      "ratio": 0.5671,
+      "ratio95": [
+       0.4606,
+       0.7325
+      ],
+      "corr": 0.8614,
+      "below1_95": true
+     },
+     "GRACE-FO 2": {
+      "n": 38,
+      "usable": true,
+      "blocks": 6,
+      "rmsBeforeKm": 5.137,
+      "rmsAfterKm": 2.945,
+      "ratio": 0.5732,
+      "ratio95": [
+       0.4515,
+       0.7482
+      ],
+      "corr": 0.8599,
+      "below1_95": true
+     }
+    }
+   }
+  },
+  "lagged_350_450": {
+   "d3_from_d2": {
+    "Swarm A": {
+     "n": 29,
+     "usable": true,
+     "blocks": 7,
+     "rmsBeforeKm": 260.183,
+     "rmsAfterKm": 261.358,
+     "ratio": 1.0045,
+     "ratio95": [
+      0.4137,
+      1.0048
+     ],
+     "corr": -0.3898,
+     "below1_95": false
+    },
+    "Swarm B": {
+     "n": 28,
+     "usable": true,
+     "blocks": 7,
+     "rmsBeforeKm": 1.682,
+     "rmsAfterKm": 0.788,
+     "ratio": 0.4687,
+     "ratio95": [
+      0.3615,
+      0.5157
+     ],
+     "corr": 0.9053,
+     "below1_95": true
+    },
+    "Swarm C": {
+     "n": 30,
+     "usable": true,
+     "blocks": 7,
+     "rmsBeforeKm": 268.859,
+     "rmsAfterKm": 269.182,
+     "ratio": 1.0012,
+     "ratio95": [
+      0.4272,
+      1.0013
+     ],
+     "corr": -0.1384,
+     "below1_95": false
+    },
+    "GRACE-FO 1": {
+     "n": 28,
+     "usable": true,
+     "blocks": 7,
+     "rmsBeforeKm": 1.637,
+     "rmsAfterKm": 0.726,
+     "ratio": 0.4431,
+     "ratio95": [
+      0.3811,
+      0.4866
+     ],
+     "corr": 0.9005,
+     "below1_95": true
+    },
+    "GRACE-FO 2": {
+     "n": 28,
+     "usable": true,
+     "blocks": 7,
+     "rmsBeforeKm": 1.65,
+     "rmsAfterKm": 0.725,
+     "ratio": 0.4392,
+     "ratio95": [
+      0.377,
+      0.4878
+     ],
+     "corr": 0.9025,
+     "below1_95": true
+    }
+   },
+   "d5_from_d3": {
+    "Swarm A": {
+     "n": 26,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 494.333,
+     "rmsAfterKm": 498.924,
+     "ratio": 1.0093,
+     "ratio95": [
+      0.299,
+      1.0101
+     ],
+     "corr": -0.0848,
+     "below1_95": false
+    },
+    "Swarm B": {
+     "n": 25,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 4.855,
+     "rmsAfterKm": 2.24,
+     "ratio": 0.4613,
+     "ratio95": [
+      0.3921,
+      0.5718
+     ],
+     "corr": 0.8813,
+     "below1_95": true
+    },
+    "Swarm C": {
+     "n": 27,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 568.589,
+     "rmsAfterKm": 597.423,
+     "ratio": 1.0507,
+     "ratio95": [
+      0.3015,
+      1.0509
+     ],
+     "corr": 0.0033,
+     "below1_95": false
+    },
+    "GRACE-FO 1": {
+     "n": 25,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 4.798,
+     "rmsAfterKm": 1.955,
+     "ratio": 0.4075,
+     "ratio95": [
+      0.3723,
+      0.5298
+     ],
+     "corr": 0.9074,
+     "below1_95": true
+    },
+    "GRACE-FO 2": {
+     "n": 25,
+     "usable": true,
+     "blocks": 5,
+     "rmsBeforeKm": 4.85,
+     "rmsAfterKm": 1.938,
+     "ratio": 0.3997,
+     "ratio95": [
+      0.358,
+      0.5314
+     ],
+     "corr": 0.9107,
+     "below1_95": true
+    }
+   }
+  }
+ },
+ "postHocManeuverDiagnostic": {
+  "Swarm A": {
+   "d3_pre_2026_07_16": {
+    "n": 16,
+    "rmsBeforeKm": 4.33,
+    "rmsAfterKm": 1.505,
+    "ratio": 0.3475,
+    "corr": 0.9488
+   },
+   "d3_from_2026_07_16": {
+    "n": 6,
+    "rmsBeforeKm": 560.0,
+    "rmsAfterKm": 562.265,
+    "ratio": 1.004,
+    "corr": -0.6527
+   },
+   "d5_pre_2026_07_16": {
+    "n": 14,
+    "rmsBeforeKm": 15.426,
+    "rmsAfterKm": 2.998,
+    "ratio": 0.1943,
+    "corr": 0.9891
+   },
+   "d5_from_2026_07_16": {
+    "n": 2,
+    "rmsBeforeKm": 455.145,
+    "rmsAfterKm": 461.285,
+    "ratio": 1.0135,
+    "corr": -1.0
+   }
+  },
+  "Swarm C": {
+   "d3_pre_2026_07_16": {
+    "n": 16,
+    "rmsBeforeKm": 6.458,
+    "rmsAfterKm": 5.77,
+    "ratio": 0.8934,
+    "corr": 0.4897
+   },
+   "d3_from_2026_07_16": {
+    "n": 6,
+    "rmsBeforeKm": 286.883,
+    "rmsAfterKm": 289.226,
+    "ratio": 1.0082,
+    "corr": -0.6469
+   },
+   "d5_pre_2026_07_16": {
+    "n": 14,
+    "rmsBeforeKm": 14.353,
+    "rmsAfterKm": 3.689,
+    "ratio": 0.257,
+    "corr": 0.974
+   },
+   "d5_from_2026_07_16": {
+    "n": 2,
+    "rmsBeforeKm": 197.979,
+    "rmsAfterKm": 204.134,
+    "ratio": 1.0311,
+    "corr": -1.0
+   }
+  }
+ }
+}
