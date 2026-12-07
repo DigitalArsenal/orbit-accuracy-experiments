@@ -1,0 +1,15 @@
+{
+  "schema": "long-span-accuracy-manifest/v1",
+  "scripts": {
+    "PLAN.md": "99ecb83f9c873bbdfeeddfde7a67f965666fec0e482c9d3277dc2be6e32f3173",
+    "config.json": "2371926d89f2480a3b8d196485bc6a312b526ebdad9aae45f0b3691a007c1bf3",
+    "run.mjs": "9a119206ee354979e05a3253385e9756069f75fbbedb5434156c64c2359c933d",
+    "aggregate.mjs": "b29aaa1652924e198e8ffd0806a3677e85a8a28573b48135b79473867950d982",
+    "lib/data.mjs": "63ba3d79f1218f01c94320b5e412a97e6c631ad67d192b3987bf9b3bf4d27bcf",
+    "lib/stats.mjs": "83cd931b2b6b1d4bafd4cce1aa193ba7966a2abed2b4cc87178b34d06cefc5c3"
+  },
+  "outputs": {
+    "summary.json": "45c567aefcef2ae62c5bb6a7bf05091676b13a1f74b7187aac3e214e31a817c6",
+    "README.md": "8d0a691a2f9c6ab3c514b920344dba7b34a749012f679125c501cb20aa93fe8f"
+  }
+}
