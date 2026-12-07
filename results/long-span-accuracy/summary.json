@@ -1,0 +1,5369 @@
+{
+  "schema": "long-span-accuracy-summary/v1",
+  "issue": "DigitalArsenal/spacedatanetwork-stack#813",
+  "classification": "hindcast",
+  "propagatorVersion": "0.7.14",
+  "modulesCommit": "f1060c7fdb4f61b62c7e9ab9084eb19020a37c45",
+  "span": {
+    "gpLookbackStart": "2026-04-01T00:00:00Z",
+    "evalStart": "2026-04-15T00:00:00Z",
+    "evalStop": "2026-08-13T00:00:00Z",
+    "evalDays": 120,
+    "stepSeconds": 600,
+    "frame": "GCRF"
+  },
+  "provenance": {
+    "wasmSha256": "9bb8d4016e89f9922d8769576d569d2c9237607fda13b458ab97b18cd41edc61",
+    "gfzSha256": "339ec9a905f08472e13c001baf972471e88a6d8907a881fa992f3a3879956574",
+    "gpFilesRead": 148,
+    "elapsedSeconds": 515.3
+  },
+  "partAChained": {
+    "gp_1d": {
+      "fitAttempts": 3480,
+      "fitSuccesses": 2645,
+      "overall": {
+        "samples": 492326,
+        "medianM": 526.05,
+        "p95M": 3712.49,
+        "rmsM": 9057.82,
+        "covSamples": 444804,
+        "cov68Pct": 93.32,
+        "cov95Pct": 96.91,
+        "cov997Pct": 98.24,
+        "meanD2Over3": 1.7,
+        "covNonPdOrMissing": 30247,
+        "bootstrap": {
+          "objects": 29,
+          "blocks": 13,
+          "cells": 377,
+          "samples": 492326,
+          "medianM": 791.15,
+          "medianCi95M": [
+            218.32,
+            1243.25
+          ],
+          "rmsM": 9057.82,
+          "rmsCi95M": [
+            1668.1,
+            16982.53
+          ],
+          "covSamples": 444804,
+          "cov68Pct": 93.32,
+          "cov95Pct": 96.91,
+          "cov95Ci95Pct": [
+            92.83,
+            99.42
+          ],
+          "cov997Pct": 98.24,
+          "meanD2Over3": 1.7
+        },
+        "handoverContinuity": {
+          "handovers": 2491,
+          "blended3600s": {
+            "posJumpMedianM": 0.91,
+            "posJumpP95M": 864.96,
+            "velJumpMedianMmS": 1018.7,
+            "velJumpP95MmS": 15035.32
+          },
+          "unblended0s": {
+            "posJumpMedianM": 29.31,
+            "posJumpP95M": 1065.65,
+            "velJumpMedianMmS": 1045.8,
+            "velJumpP95MmS": 15560.85
+          }
+        }
+      },
+      "byClass": {
+        "LOW_LEO": {
+          "label": "Low LEO (< 525 km: Swarm A/B/C, GRACE-FO 1/2)",
+          "fitAttempts": 600,
+          "fitSuccesses": 552,
+          "samples": 86405,
+          "medianM": 137.73,
+          "p95M": 2744.6,
+          "rmsM": 12213.3,
+          "covSamples": 86405,
+          "cov68Pct": 99.74,
+          "cov95Pct": 99.81,
+          "cov997Pct": 99.84,
+          "meanD2Over3": 0.349,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 5,
+            "blocks": 13,
+            "cells": 65,
+            "samples": 86405,
+            "medianM": 128.16,
+            "medianCi95M": [
+              105.32,
+              248.45
+            ],
+            "rmsM": 12213.3,
+            "rmsCi95M": [
+              249.05,
+              24599.64
+            ],
+            "covSamples": 86405,
+            "cov68Pct": 99.74,
+            "cov95Pct": 99.81,
+            "cov95Ci95Pct": [
+              99.08,
+              100
+            ],
+            "cov997Pct": 99.84,
+            "meanD2Over3": 0.349
+          },
+          "handoverContinuity": {
+            "handovers": 522,
+            "blended3600s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 391.8,
+              "velJumpMedianMmS": 6934.44,
+              "velJumpP95MmS": 14950.03
+            },
+            "unblended0s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 698.16,
+              "velJumpMedianMmS": 7065.11,
+              "velJumpP95MmS": 15106.54
+            }
+          }
+        },
+        "MID_HIGH_LEO": {
+          "label": "Mid/High LEO (690-1,500 km: Sentinel-1C/1D POD, NSGF LEO SLR spheres)",
+          "fitAttempts": 840,
+          "fitSuccesses": 780,
+          "samples": 114441,
+          "medianM": 105.56,
+          "p95M": 616.32,
+          "rmsM": 6745.58,
+          "covSamples": 114441,
+          "cov68Pct": 99.94,
+          "cov95Pct": 99.94,
+          "cov997Pct": 99.94,
+          "meanD2Over3": 0.073,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 7,
+            "blocks": 13,
+            "cells": 91,
+            "samples": 114441,
+            "medianM": 112.14,
+            "medianCi95M": [
+              81.71,
+              193.1
+            ],
+            "rmsM": 6745.58,
+            "rmsCi95M": [
+              115.5,
+              14552.9
+            ],
+            "covSamples": 114441,
+            "cov68Pct": 99.94,
+            "cov95Pct": 99.94,
+            "cov95Ci95Pct": [
+              99.86,
+              100
+            ],
+            "cov997Pct": 99.94,
+            "meanD2Over3": 0.073
+          },
+          "handoverContinuity": {
+            "handovers": 739,
+            "blended3600s": {
+              "posJumpMedianM": 340.55,
+              "posJumpP95M": 3267.95,
+              "velJumpMedianMmS": 6132.87,
+              "velJumpP95MmS": 88410.31
+            },
+            "unblended0s": {
+              "posJumpMedianM": 437.54,
+              "posJumpP95M": 4610.55,
+              "velJumpMedianMmS": 6326.73,
+              "velJumpP95MmS": 91508.27
+            }
+          }
+        },
+        "MEO_SLR": {
+          "label": "MEO SLR Spheres (LAGEOS-1/2, Etalon-1/2)",
+          "fitAttempts": 480,
+          "fitSuccesses": 319,
+          "samples": 67102,
+          "medianM": 667.58,
+          "p95M": 1931.68,
+          "rmsM": 1136.1,
+          "covSamples": 49827,
+          "cov68Pct": 85.9,
+          "cov95Pct": 97.17,
+          "cov997Pct": 100,
+          "meanD2Over3": 0.491,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 4,
+            "blocks": 13,
+            "cells": 52,
+            "samples": 67102,
+            "medianM": 869.17,
+            "medianCi95M": [
+              194.56,
+              1281.85
+            ],
+            "rmsM": 1136.1,
+            "rmsCi95M": [
+              649.43,
+              1468.59
+            ],
+            "covSamples": 49827,
+            "cov68Pct": 85.9,
+            "cov95Pct": 97.17,
+            "cov95Ci95Pct": [
+              92.03,
+              100
+            ],
+            "cov997Pct": 100,
+            "meanD2Over3": 0.491
+          },
+          "handoverContinuity": {
+            "handovers": 294,
+            "blended3600s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 85.04,
+              "velJumpMedianMmS": 145.63,
+              "velJumpP95MmS": 7651.93
+            },
+            "unblended0s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 270.86,
+              "velJumpMedianMmS": 159.57,
+              "velJumpP95MmS": 7661.17
+            }
+          }
+        },
+        "MEO_GNSS": {
+          "label": "MEO GNSS (ESA Final GPS/GLONASS/Galileo sample)",
+          "fitAttempts": 1560,
+          "fitSuccesses": 994,
+          "samples": 224378,
+          "medianM": 1505.24,
+          "p95M": 4099.41,
+          "rmsM": 9949.08,
+          "covSamples": 194131,
+          "cov68Pct": 88.47,
+          "cov95Pct": 93.77,
+          "cov997Pct": 96.07,
+          "meanD2Over3": 3.572,
+          "covNonPdOrMissing": 30247,
+          "bootstrap": {
+            "objects": 13,
+            "blocks": 13,
+            "cells": 169,
+            "samples": 224378,
+            "medianM": 1459.29,
+            "medianCi95M": [
+              1194.77,
+              2148.03
+            ],
+            "rmsM": 9949.08,
+            "rmsCi95M": [
+              1963.67,
+              23843.88
+            ],
+            "covSamples": 194131,
+            "cov68Pct": 88.47,
+            "cov95Pct": 93.77,
+            "cov95Ci95Pct": [
+              86.21,
+              99.06
+            ],
+            "cov997Pct": 96.07,
+            "meanD2Over3": 3.572
+          },
+          "handoverContinuity": {
+            "handovers": 936,
+            "blended3600s": {
+              "posJumpMedianM": 0.99,
+              "posJumpP95M": 9.37,
+              "velJumpMedianMmS": 276.57,
+              "velJumpP95MmS": 979.45
+            },
+            "unblended0s": {
+              "posJumpMedianM": 16.19,
+              "posJumpP95M": 663.26,
+              "velJumpMedianMmS": 286.05,
+              "velJumpP95MmS": 981.32
+            }
+          }
+        }
+      }
+    },
+    "gp_3d": {
+      "fitAttempts": 1160,
+      "fitSuccesses": 1076,
+      "overall": {
+        "samples": 492326,
+        "medianM": 514.8,
+        "p95M": 3761.23,
+        "rmsM": 10576.22,
+        "covSamples": 453446,
+        "cov68Pct": 92.96,
+        "cov95Pct": 96.75,
+        "cov997Pct": 98.07,
+        "meanD2Over3": 1.693,
+        "covNonPdOrMissing": 38880,
+        "bootstrap": {
+          "objects": 29,
+          "blocks": 13,
+          "cells": 377,
+          "samples": 492326,
+          "medianM": 755.22,
+          "medianCi95M": [
+            177.38,
+            1238.52
+          ],
+          "rmsM": 10576.22,
+          "rmsCi95M": [
+            1665.68,
+            19348.62
+          ],
+          "covSamples": 453446,
+          "cov68Pct": 92.96,
+          "cov95Pct": 96.75,
+          "cov95Ci95Pct": [
+            92.54,
+            99.41
+          ],
+          "cov997Pct": 98.07,
+          "meanD2Over3": 1.693
+        },
+        "handoverContinuity": {
+          "handovers": 1008,
+          "blended3600s": {
+            "posJumpMedianM": 0.96,
+            "posJumpP95M": 856.47,
+            "velJumpMedianMmS": 764.38,
+            "velJumpP95MmS": 14937.9
+          },
+          "unblended0s": {
+            "posJumpMedianM": 32.72,
+            "posJumpP95M": 1248.12,
+            "velJumpMedianMmS": 831.89,
+            "velJumpP95MmS": 15330.25
+          }
+        }
+      },
+      "byClass": {
+        "LOW_LEO": {
+          "label": "Low LEO (< 525 km: Swarm A/B/C, GRACE-FO 1/2)",
+          "fitAttempts": 200,
+          "fitSuccesses": 193,
+          "samples": 86405,
+          "medianM": 121.65,
+          "p95M": 3150.49,
+          "rmsM": 18064.35,
+          "covSamples": 86405,
+          "cov68Pct": 99.81,
+          "cov95Pct": 99.83,
+          "cov997Pct": 99.85,
+          "meanD2Over3": 0.341,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 5,
+            "blocks": 13,
+            "cells": 65,
+            "samples": 86405,
+            "medianM": 114.58,
+            "medianCi95M": [
+              98.18,
+              176.24
+            ],
+            "rmsM": 18064.35,
+            "rmsCi95M": [
+              213.43,
+              36896.02
+            ],
+            "covSamples": 86405,
+            "cov68Pct": 99.81,
+            "cov95Pct": 99.83,
+            "cov95Ci95Pct": [
+              99.12,
+              100
+            ],
+            "cov997Pct": 99.85,
+            "meanD2Over3": 0.341
+          },
+          "handoverContinuity": {
+            "handovers": 183,
+            "blended3600s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 380.87,
+              "velJumpMedianMmS": 7596.8,
+              "velJumpP95MmS": 14956.98
+            },
+            "unblended0s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 673.81,
+              "velJumpMedianMmS": 7605.18,
+              "velJumpP95MmS": 15496.61
+            }
+          }
+        },
+        "MID_HIGH_LEO": {
+          "label": "Mid/High LEO (690-1,500 km: Sentinel-1C/1D POD, NSGF LEO SLR spheres)",
+          "fitAttempts": 280,
+          "fitSuccesses": 273,
+          "samples": 114441,
+          "medianM": 93.95,
+          "p95M": 569.58,
+          "rmsM": 6314.07,
+          "covSamples": 114441,
+          "cov68Pct": 99.94,
+          "cov95Pct": 99.94,
+          "cov997Pct": 99.94,
+          "meanD2Over3": 0.073,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 7,
+            "blocks": 13,
+            "cells": 91,
+            "samples": 114441,
+            "medianM": 98.44,
+            "medianCi95M": [
+              74.51,
+              174.68
+            ],
+            "rmsM": 6314.07,
+            "rmsCi95M": [
+              102.81,
+              12882.56
+            ],
+            "covSamples": 114441,
+            "cov68Pct": 99.94,
+            "cov95Pct": 99.94,
+            "cov95Ci95Pct": [
+              99.86,
+              100
+            ],
+            "cov997Pct": 99.94,
+            "meanD2Over3": 0.073
+          },
+          "handoverContinuity": {
+            "handovers": 259,
+            "blended3600s": {
+              "posJumpMedianM": 375.46,
+              "posJumpP95M": 3128.66,
+              "velJumpMedianMmS": 6248.13,
+              "velJumpP95MmS": 87534.77
+            },
+            "unblended0s": {
+              "posJumpMedianM": 508.44,
+              "posJumpP95M": 4815.12,
+              "velJumpMedianMmS": 6574.24,
+              "velJumpP95MmS": 88409.77
+            }
+          }
+        },
+        "MEO_SLR": {
+          "label": "MEO SLR Spheres (LAGEOS-1/2, Etalon-1/2)",
+          "fitAttempts": 160,
+          "fitSuccesses": 131,
+          "samples": 67102,
+          "medianM": 640.87,
+          "p95M": 1865.73,
+          "rmsM": 1096.83,
+          "covSamples": 58469,
+          "cov68Pct": 89.25,
+          "cov95Pct": 98.81,
+          "cov997Pct": 100,
+          "meanD2Over3": 0.402,
+          "covNonPdOrMissing": 8633,
+          "bootstrap": {
+            "objects": 4,
+            "blocks": 13,
+            "cells": 52,
+            "samples": 67102,
+            "medianM": 869.17,
+            "medianCi95M": [
+              183.24,
+              1243.25
+            ],
+            "rmsM": 1096.83,
+            "rmsCi95M": [
+              627.54,
+              1429.93
+            ],
+            "covSamples": 58469,
+            "cov68Pct": 89.25,
+            "cov95Pct": 98.81,
+            "cov95Ci95Pct": [
+              96.4,
+              100
+            ],
+            "cov997Pct": 100,
+            "meanD2Over3": 0.402
+          },
+          "handoverContinuity": {
+            "handovers": 121,
+            "blended3600s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 84.99,
+              "velJumpMedianMmS": 156.06,
+              "velJumpP95MmS": 7568.82
+            },
+            "unblended0s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 350.56,
+              "velJumpMedianMmS": 179.4,
+              "velJumpP95MmS": 7586.48
+            }
+          }
+        },
+        "MEO_GNSS": {
+          "label": "MEO GNSS (ESA Final GPS/GLONASS/Galileo sample)",
+          "fitAttempts": 520,
+          "fitSuccesses": 479,
+          "samples": 224378,
+          "medianM": 1498.73,
+          "p95M": 4168.97,
+          "rmsM": 9953.78,
+          "covSamples": 194131,
+          "cov68Pct": 86.9,
+          "cov95Pct": 92.88,
+          "cov997Pct": 95.59,
+          "meanD2Over3": 3.639,
+          "covNonPdOrMissing": 30247,
+          "bootstrap": {
+            "objects": 13,
+            "blocks": 13,
+            "cells": 169,
+            "samples": 224378,
+            "medianM": 1429.82,
+            "medianCi95M": [
+              1129.71,
+              2138.84
+            ],
+            "rmsM": 9953.78,
+            "rmsCi95M": [
+              1979.67,
+              23841.84
+            ],
+            "covSamples": 194131,
+            "cov68Pct": 86.9,
+            "cov95Pct": 92.88,
+            "cov95Ci95Pct": [
+              84.49,
+              98.69
+            ],
+            "cov997Pct": 95.59,
+            "meanD2Over3": 3.639
+          },
+          "handoverContinuity": {
+            "handovers": 445,
+            "blended3600s": {
+              "posJumpMedianM": 1.05,
+              "posJumpP95M": 9.98,
+              "velJumpMedianMmS": 138.11,
+              "velJumpP95MmS": 971.32
+            },
+            "unblended0s": {
+              "posJumpMedianM": 0.81,
+              "posJumpP95M": 985.02,
+              "velJumpMedianMmS": 182.43,
+              "velJumpP95MmS": 980.05
+            }
+          }
+        }
+      }
+    },
+    "precise_3d": {
+      "fitAttempts": 1160,
+      "fitSuccesses": 1064,
+      "overall": {
+        "samples": 492326,
+        "medianM": 7.16,
+        "p95M": 297.22,
+        "rmsM": 12239.64,
+        "covSamples": 492326,
+        "cov68Pct": 67.05,
+        "cov95Pct": 86.45,
+        "cov997Pct": 93.96,
+        "meanD2Over3": 4617.544,
+        "covNonPdOrMissing": 0,
+        "bootstrap": {
+          "objects": 29,
+          "blocks": 13,
+          "cells": 377,
+          "samples": 492326,
+          "medianM": 16.35,
+          "medianCi95M": [
+            2.55,
+            19.41
+          ],
+          "rmsM": 12239.64,
+          "rmsCi95M": [
+            559.27,
+            22453.2
+          ],
+          "covSamples": 492326,
+          "cov68Pct": 67.05,
+          "cov95Pct": 86.45,
+          "cov95Ci95Pct": [
+            77.29,
+            92.03
+          ],
+          "cov997Pct": 93.96,
+          "meanD2Over3": 4617.544
+        },
+        "handoverContinuity": {
+          "handovers": 1035,
+          "blended3600s": {
+            "posJumpMedianM": 0.03,
+            "posJumpP95M": 832.13,
+            "velJumpMedianMmS": 677.27,
+            "velJumpP95MmS": 14827.75
+          },
+          "unblended0s": {
+            "posJumpMedianM": 0,
+            "posJumpP95M": 963.92,
+            "velJumpMedianMmS": 677.56,
+            "velJumpP95MmS": 16212.8
+          }
+        }
+      },
+      "byClass": {
+        "LOW_LEO": {
+          "label": "Low LEO (< 525 km: Swarm A/B/C, GRACE-FO 1/2)",
+          "fitAttempts": 200,
+          "fitSuccesses": 185,
+          "samples": 86405,
+          "medianM": 27.83,
+          "p95M": 13023.93,
+          "rmsM": 15638.53,
+          "covSamples": 86405,
+          "cov68Pct": 46.22,
+          "cov95Pct": 72.15,
+          "cov997Pct": 85.77,
+          "meanD2Over3": 16.017,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 5,
+            "blocks": 13,
+            "cells": 65,
+            "samples": 86405,
+            "medianM": 26.41,
+            "medianCi95M": [
+              18.69,
+              43.68
+            ],
+            "rmsM": 15638.53,
+            "rmsCi95M": [
+              214.2,
+              28432.17
+            ],
+            "covSamples": 86405,
+            "cov68Pct": 46.22,
+            "cov95Pct": 72.15,
+            "cov95Ci95Pct": [
+              60.27,
+              78.57
+            ],
+            "cov997Pct": 85.77,
+            "meanD2Over3": 16.017
+          },
+          "handoverContinuity": {
+            "handovers": 180,
+            "blended3600s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 1240.09,
+              "velJumpMedianMmS": 7878.96,
+              "velJumpP95MmS": 16180.46
+            },
+            "unblended0s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 1398.44,
+              "velJumpMedianMmS": 8181.38,
+              "velJumpP95MmS": 19578.18
+            }
+          }
+        },
+        "MID_HIGH_LEO": {
+          "label": "Mid/High LEO (690-1,500 km: Sentinel-1C/1D POD, NSGF LEO SLR spheres)",
+          "fitAttempts": 280,
+          "fitSuccesses": 254,
+          "samples": 114441,
+          "medianM": 19.49,
+          "p95M": 478.5,
+          "rmsM": 16834.59,
+          "covSamples": 114441,
+          "cov68Pct": 71.53,
+          "cov95Pct": 89.47,
+          "cov997Pct": 94.44,
+          "meanD2Over3": 17136.572,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 7,
+            "blocks": 13,
+            "cells": 91,
+            "samples": 114441,
+            "medianM": 18.94,
+            "medianCi95M": [
+              16.82,
+              25.33
+            ],
+            "rmsM": 16834.59,
+            "rmsCi95M": [
+              53.87,
+              41325.61
+            ],
+            "covSamples": 114441,
+            "cov68Pct": 71.53,
+            "cov95Pct": 89.47,
+            "cov95Ci95Pct": [
+              76.97,
+              97.34
+            ],
+            "cov997Pct": 94.44,
+            "meanD2Over3": 17136.572
+          },
+          "handoverContinuity": {
+            "handovers": 247,
+            "blended3600s": {
+              "posJumpMedianM": 131.34,
+              "posJumpP95M": 2884.89,
+              "velJumpMedianMmS": 6008.86,
+              "velJumpP95MmS": 79493.79
+            },
+            "unblended0s": {
+              "posJumpMedianM": 68.21,
+              "posJumpP95M": 3980.93,
+              "velJumpMedianMmS": 5967.92,
+              "velJumpP95MmS": 87892.9
+            }
+          }
+        },
+        "MEO_SLR": {
+          "label": "MEO SLR Spheres (LAGEOS-1/2, Etalon-1/2)",
+          "fitAttempts": 160,
+          "fitSuccesses": 144,
+          "samples": 67102,
+          "medianM": 3.93,
+          "p95M": 21.35,
+          "rmsM": 12.62,
+          "covSamples": 67102,
+          "cov68Pct": 84.84,
+          "cov95Pct": 97.91,
+          "cov997Pct": 99.92,
+          "meanD2Over3": 0.692,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 4,
+            "blocks": 13,
+            "cells": 52,
+            "samples": 67102,
+            "medianM": 8.86,
+            "medianCi95M": [
+              2.54,
+              19.36
+            ],
+            "rmsM": 12.62,
+            "rmsCi95M": [
+              3.62,
+              17.08
+            ],
+            "covSamples": 67102,
+            "cov68Pct": 84.84,
+            "cov95Pct": 97.91,
+            "cov95Ci95Pct": [
+              95.65,
+              100
+            ],
+            "cov997Pct": 99.92,
+            "meanD2Over3": 0.692
+          },
+          "handoverContinuity": {
+            "handovers": 140,
+            "blended3600s": {
+              "posJumpMedianM": 0.09,
+              "posJumpP95M": 286.43,
+              "velJumpMedianMmS": 150.18,
+              "velJumpP95MmS": 11826.88
+            },
+            "unblended0s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 287.21,
+              "velJumpMedianMmS": 149.29,
+              "velJumpP95MmS": 11826.66
+            }
+          }
+        },
+        "MEO_GNSS": {
+          "label": "MEO GNSS (ESA Final GPS/GLONASS/Galileo sample)",
+          "fitAttempts": 520,
+          "fitSuccesses": 481,
+          "samples": 224378,
+          "medianM": 2.15,
+          "p95M": 64.2,
+          "rmsM": 9485.94,
+          "covSamples": 224378,
+          "cov68Pct": 67.47,
+          "cov95Pct": 86.99,
+          "cov997Pct": 95.08,
+          "meanD2Over3": 1385.074,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 13,
+            "blocks": 13,
+            "cells": 169,
+            "samples": 224378,
+            "medianM": 2.03,
+            "medianCi95M": [
+              1.74,
+              3.03
+            ],
+            "rmsM": 9485.94,
+            "rmsCi95M": [
+              6.04,
+              23238.22
+            ],
+            "covSamples": 224378,
+            "cov68Pct": 67.47,
+            "cov95Pct": 86.99,
+            "cov95Ci95Pct": [
+              77.61,
+              93.67
+            ],
+            "cov997Pct": 95.08,
+            "meanD2Over3": 1385.074
+          },
+          "handoverContinuity": {
+            "handovers": 468,
+            "blended3600s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 5.17,
+              "velJumpMedianMmS": 66.07,
+              "velJumpP95MmS": 868.42
+            },
+            "unblended0s": {
+              "posJumpMedianM": 0,
+              "posJumpP95M": 16.63,
+              "velJumpMedianMmS": 66.54,
+              "velJumpP95MmS": 880.27
+            }
+          }
+        }
+      }
+    }
+  },
+  "partBSingleRecord": {
+    "gp_sgp4": {
+      "7": {
+        "overall": {
+          "samples": 8252,
+          "medianM": 1323.69,
+          "p95M": 10411.19,
+          "rmsM": 4967.7,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 58,
+            "samples": 8252,
+            "medianM": 1342.97,
+            "medianCi95M": [
+              791.71,
+              1709.13
+            ],
+            "rmsM": 4967.7,
+            "rmsCi95M": [
+              2887.72,
+              6924.98
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 3787.93,
+            "p95M": 23001.2,
+            "rmsM": 9507.74,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 4348,
+              "medianCi95M": [
+                1665.13,
+                6183.16
+              ],
+              "rmsM": 9507.74,
+              "rmsCi95M": [
+                3695.91,
+                13975.17
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1872,
+            "medianM": 836.58,
+            "p95M": 6700.86,
+            "rmsM": 3033.3,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 1872,
+              "medianM": 649.23,
+              "medianCi95M": [
+                539.1,
+                1709.13
+              ],
+              "rmsM": 3033.3,
+              "rmsCi95M": [
+                739.47,
+                4411.89
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1160,
+            "medianM": 490.06,
+            "p95M": 1291.65,
+            "rmsM": 684.18,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 8,
+              "samples": 1160,
+              "medianM": 529.39,
+              "medianCi95M": [
+                157.96,
+                619.29
+              ],
+              "rmsM": 684.18,
+              "rmsCi95M": [
+                378.26,
+                884.23
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 1616.37,
+            "p95M": 8778.51,
+            "rmsM": 3812.58,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 1466.64,
+              "medianCi95M": [
+                1149.1,
+                2644.34
+              ],
+              "rmsM": 3812.58,
+              "rmsCi95M": [
+                2132.63,
+                5223.17
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "14": {
+        "overall": {
+          "samples": 8214,
+          "medianM": 4647.17,
+          "p95M": 81368.96,
+          "rmsM": 37308.66,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 57,
+            "samples": 8214,
+            "medianM": 4654.97,
+            "medianCi95M": [
+              2038.59,
+              7943.81
+            ],
+            "rmsM": 37308.66,
+            "rmsCi95M": [
+              10979.05,
+              57644.25
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 36267.15,
+            "p95M": 186851.95,
+            "rmsM": 83101.1,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 38328.44,
+              "medianCi95M": [
+                5940.1,
+                58442.33
+              ],
+              "rmsM": 83101.1,
+              "rmsCi95M": [
+                24807.94,
+                119624.99
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1979,
+            "medianM": 1401.05,
+            "p95M": 15704.83,
+            "rmsM": 6671.96,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 1979,
+              "medianM": 1152.48,
+              "medianCi95M": [
+                990.65,
+                7309.13
+              ],
+              "rmsM": 6671.96,
+              "rmsCi95M": [
+                1233.53,
+                10061.4
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1015,
+            "medianM": 879.12,
+            "p95M": 2072.82,
+            "rmsM": 1192.93,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1015,
+              "medianM": 1039.61,
+              "medianCi95M": [
+                520.11,
+                1039.61
+              ],
+              "rmsM": 1192.93,
+              "rmsCi95M": [
+                844.68,
+                1394.36
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 6012.11,
+            "p95M": 18603.7,
+            "rmsM": 18785.57,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 5372.06,
+              "medianCi95M": [
+                4039.11,
+                9087.85
+              ],
+              "rmsM": 18785.57,
+              "rmsCi95M": [
+                6363.57,
+                30854.39
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "30": {
+        "overall": {
+          "samples": 7986,
+          "medianM": 12483.62,
+          "p95M": 906174.74,
+          "rmsM": 319699.68,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 56,
+            "samples": 7986,
+            "medianM": 9791.28,
+            "medianCi95M": [
+              5966.7,
+              39608.63
+            ],
+            "rmsM": 319699.68,
+            "rmsCi95M": [
+              97652.54,
+              493099.97
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 338454.05,
+            "p95M": 1353167.66,
+            "rmsM": 737326.84,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 337592.5,
+              "medianCi95M": [
+                275032.86,
+                925046.07
+              ],
+              "rmsM": 737326.84,
+              "rmsCi95M": [
+                289410.07,
+                1021930.77
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1751,
+            "medianM": 4163.2,
+            "p95M": 63586.47,
+            "rmsM": 28461.3,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 13,
+              "samples": 1751,
+              "medianM": 3947.51,
+              "medianCi95M": [
+                2402.05,
+                43334.42
+              ],
+              "rmsM": 28461.3,
+              "rmsCi95M": [
+                3732.8,
+                42685.76
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1015,
+            "medianM": 2272.27,
+            "p95M": 4328.57,
+            "rmsM": 2574.89,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1015,
+              "medianM": 2336.8,
+              "medianCi95M": [
+                356.95,
+                2336.8
+              ],
+              "rmsM": 2574.89,
+              "rmsCi95M": [
+                1614.44,
+                3122.66
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 15254.46,
+            "p95M": 49213.77,
+            "rmsM": 83861.27,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 12439.93,
+              "medianCi95M": [
+                8131.46,
+                37864.08
+              ],
+              "rmsM": 83861.27,
+              "rmsCi95M": [
+                21660.82,
+                140867.51
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "60": {
+        "overall": {
+          "samples": 8016,
+          "medianM": 32914.54,
+          "p95M": 3761763.25,
+          "rmsM": 1342004.69,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 57,
+            "samples": 8016,
+            "medianM": 29308.73,
+            "medianCi95M": [
+              14940.08,
+              152807.31
+            ],
+            "rmsM": 1342004.69,
+            "rmsCi95M": [
+              480596.49,
+              2016449.75
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 1335687.52,
+            "p95M": 5176533.61,
+            "rmsM": 2924605.81,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 1272223.67,
+              "medianCi95M": [
+                1259175.43,
+                3790583.81
+              ],
+              "rmsM": 2924605.81,
+              "rmsCi95M": [
+                1243488.68,
+                4018490.33
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1636,
+            "medianM": 12935.61,
+            "p95M": 3560540.65,
+            "rmsM": 1063599.73,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 13,
+              "samples": 1636,
+              "medianM": 14940.08,
+              "medianCi95M": [
+                9527.22,
+                152109.66
+              ],
+              "rmsM": 1063599.73,
+              "rmsCi95M": [
+                12701.91,
+                1997997.34
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1160,
+            "medianM": 4488.28,
+            "p95M": 7085.98,
+            "rmsM": 4520.48,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 8,
+              "samples": 1160,
+              "medianM": 4546.79,
+              "medianCi95M": [
+                2179.8,
+                5341.8
+              ],
+              "rmsM": 4520.48,
+              "rmsCi95M": [
+                3395.68,
+                5416.53
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 39225.79,
+            "p95M": 186726.39,
+            "rmsM": 220666.99,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 34268.6,
+              "medianCi95M": [
+                18655.18,
+                152807.31
+              ],
+              "rmsM": 220666.99,
+              "rmsCi95M": [
+                81287.33,
+                357184.99
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "90": {
+        "overall": {
+          "samples": 8410,
+          "medianM": 57401.86,
+          "p95M": 7426084.8,
+          "rmsM": 2610120.44,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 58,
+            "samples": 8410,
+            "medianM": 60279.33,
+            "medianCi95M": [
+              26157.2,
+              327943.82
+            ],
+            "rmsM": 2610120.44,
+            "rmsCi95M": [
+              949997.14,
+              3898203.72
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 3003964.92,
+            "p95M": 10459434.76,
+            "rmsM": 6017784.57,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 2911512.96,
+              "medianCi95M": [
+                2709447.05,
+                7636042.84
+              ],
+              "rmsM": 6017784.57,
+              "rmsCi95M": [
+                2803486.49,
+                8062374.06
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 2030,
+            "medianM": 33081.15,
+            "p95M": 4103665.29,
+            "rmsM": 1446393.51,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 2030,
+              "medianM": 32771.65,
+              "medianCi95M": [
+                22099.06,
+                323410.74
+              ],
+              "rmsM": 1446393.51,
+              "rmsCi95M": [
+                27309.94,
+                2494480.49
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1160,
+            "medianM": 6953.83,
+            "p95M": 20818.84,
+            "rmsM": 9845.41,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 8,
+              "samples": 1160,
+              "medianM": 6845.87,
+              "medianCi95M": [
+                2639.91,
+                10889.08
+              ],
+              "rmsM": 9845.41,
+              "rmsCi95M": [
+                5420.97,
+                14609.6
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 70475.72,
+            "p95M": 409284.58,
+            "rmsM": 377818.7,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 62161.76,
+              "medianCi95M": [
+                30989.88,
+                326961.28
+              ],
+              "rmsM": 377818.7,
+              "rmsCi95M": [
+                169233.28,
+                588180.45
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      }
+    },
+    "gp_sgp4xp": {
+      "7": {
+        "overall": {
+          "samples": 8252,
+          "medianM": 2849.34,
+          "p95M": 33668.01,
+          "rmsM": 11671.15,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 58,
+            "samples": 8252,
+            "medianM": 2757.91,
+            "medianCi95M": [
+              1345.17,
+              3687.6
+            ],
+            "rmsM": 11671.15,
+            "rmsCi95M": [
+              6248.87,
+              16175.41
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 9693.63,
+            "p95M": 35392.98,
+            "rmsM": 18474.52,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 9258.78,
+              "medianCi95M": [
+                6240.88,
+                19462.45
+              ],
+              "rmsM": 18474.52,
+              "rmsCi95M": [
+                7369.22,
+                25066.12
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1872,
+            "medianM": 1112.13,
+            "p95M": 6512.73,
+            "rmsM": 2750.9,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 1872,
+              "medianM": 866.17,
+              "medianCi95M": [
+                727.82,
+                2064.06
+              ],
+              "rmsM": 2750.9,
+              "rmsCi95M": [
+                915.58,
+                4301.59
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1160,
+            "medianM": 1226.44,
+            "p95M": 3602.8,
+            "rmsM": 1943.42,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 8,
+              "samples": 1160,
+              "medianM": 1027.34,
+              "medianCi95M": [
+                657.8,
+                2291.06
+              ],
+              "rmsM": 1943.42,
+              "rmsCi95M": [
+                773.9,
+                2637.2
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 3226.46,
+            "p95M": 46565.44,
+            "rmsM": 12726.55,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 3442.69,
+              "medianCi95M": [
+                2320.48,
+                3900.07
+              ],
+              "rmsM": 12726.55,
+              "rmsCi95M": [
+                3425.78,
+                19314.75
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "14": {
+        "overall": {
+          "samples": 8214,
+          "medianM": 3696.02,
+          "p95M": 82350.58,
+          "rmsM": 33388.68,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 57,
+            "samples": 8214,
+            "medianM": 4143.35,
+            "medianCi95M": [
+              1926.17,
+              5470.72
+            ],
+            "rmsM": 33388.68,
+            "rmsCi95M": [
+              16863.32,
+              47434
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 24480.19,
+            "p95M": 148246.53,
+            "rmsM": 67863.38,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 13247.51,
+              "medianCi95M": [
+                10931.2,
+                13247.51
+              ],
+              "rmsM": 67863.38,
+              "rmsCi95M": [
+                32210.89,
+                90674.88
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1979,
+            "medianM": 2044.48,
+            "p95M": 14022.39,
+            "rmsM": 5586.59,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 1979,
+              "medianM": 1778.75,
+              "medianCi95M": [
+                1514.19,
+                2883.8
+              ],
+              "rmsM": 5586.59,
+              "rmsCi95M": [
+                1764.37,
+                9175.43
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1015,
+            "medianM": 2045.43,
+            "p95M": 5674.51,
+            "rmsM": 2905.24,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1015,
+              "medianM": 2091.5,
+              "medianCi95M": [
+                1014.2,
+                2683.53
+              ],
+              "rmsM": 2905.24,
+              "rmsCi95M": [
+                1342.36,
+                3753.15
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 4483.62,
+            "p95M": 76561.75,
+            "rmsM": 25277.16,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 4581.75,
+              "medianCi95M": [
+                1838.48,
+                5783.24
+              ],
+              "rmsM": 25277.16,
+              "rmsCi95M": [
+                7332.25,
+                36408.75
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "30": {
+        "overall": {
+          "samples": 7986,
+          "medianM": 8070.18,
+          "p95M": 656046.27,
+          "rmsM": 328552.13,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 56,
+            "samples": 7986,
+            "medianM": 7558.41,
+            "medianCi95M": [
+              4851.48,
+              17000.3
+            ],
+            "rmsM": 328552.13,
+            "rmsCi95M": [
+              124882.74,
+              495755.15
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 493648.56,
+            "p95M": 1441295.23,
+            "rmsM": 757628.32,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 492083.21,
+              "medianCi95M": [
+                292859.84,
+                658097.46
+              ],
+              "rmsM": 757628.32,
+              "rmsCi95M": [
+                385534.64,
+                999670.45
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1751,
+            "medianM": 5978.17,
+            "p95M": 53584.68,
+            "rmsM": 22523,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 13,
+              "samples": 1751,
+              "medianM": 7104.11,
+              "medianCi95M": [
+                4751.73,
+                23688.07
+              ],
+              "rmsM": 22523,
+              "rmsCi95M": [
+                5460.3,
+                36176.47
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1015,
+            "medianM": 3795.71,
+            "p95M": 9550.28,
+            "rmsM": 4836.36,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1015,
+              "medianM": 3763.81,
+              "medianCi95M": [
+                1572.88,
+                3763.81
+              ],
+              "rmsM": 4836.36,
+              "rmsCi95M": [
+                2552.38,
+                6208.44
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 7427.72,
+            "p95M": 160743.37,
+            "rmsM": 87475.37,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 6394.93,
+              "medianCi95M": [
+                3698.88,
+                10365.99
+              ],
+              "rmsM": 87475.37,
+              "rmsCi95M": [
+                14671.16,
+                145019.56
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "60": {
+        "overall": {
+          "samples": 8016,
+          "medianM": 20158.99,
+          "p95M": 3643480.39,
+          "rmsM": 1591431.29,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 57,
+            "samples": 8016,
+            "medianM": 18416.72,
+            "medianCi95M": [
+              12656.24,
+              52786.76
+            ],
+            "rmsM": 1591431.29,
+            "rmsCi95M": [
+              641997.23,
+              2366770.4
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 2324333.71,
+            "p95M": 6428802.72,
+            "rmsM": 3542422.67,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 2303121.62,
+              "medianCi95M": [
+                1468074.89,
+                3420193.96
+              ],
+              "rmsM": 3542422.67,
+              "rmsCi95M": [
+                1871582.3,
+                4648044.89
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1636,
+            "medianM": 28615.79,
+            "p95M": 3647108.35,
+            "rmsM": 1088791.24,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 13,
+              "samples": 1636,
+              "medianM": 27816.95,
+              "medianCi95M": [
+                11794.25,
+                160915.97
+              ],
+              "rmsM": 1088791.24,
+              "rmsCi95M": [
+                34878.49,
+                2045682.09
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1160,
+            "medianM": 4950.03,
+            "p95M": 17169.52,
+            "rmsM": 8147.63,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 8,
+              "samples": 1160,
+              "medianM": 4404.73,
+              "medianCi95M": [
+                3016.24,
+                5717.95
+              ],
+              "rmsM": 8147.63,
+              "rmsCi95M": [
+                4497.17,
+                10721.14
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 16355.16,
+            "p95M": 302131.86,
+            "rmsM": 210185.77,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 15439.42,
+              "medianCi95M": [
+                12295.55,
+                22396.01
+              ],
+              "rmsM": 210185.77,
+              "rmsCi95M": [
+                31621.29,
+                354192.58
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "90": {
+        "overall": {
+          "samples": 8410,
+          "medianM": 42611.83,
+          "p95M": 5227863.46,
+          "rmsM": 2315564.41,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 58,
+            "samples": 8410,
+            "medianM": 38501.71,
+            "medianCi95M": [
+              25971.58,
+              190222.77
+            ],
+            "rmsM": 2315564.41,
+            "rmsCi95M": [
+              1288784.28,
+              3173119.23
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 4344826.62,
+            "p95M": 8992714.33,
+            "rmsM": 5301275.77,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 3932455.74,
+              "medianCi95M": [
+                3773261.71,
+                3932455.74
+              ],
+              "rmsM": 5301275.77,
+              "rmsCi95M": [
+                4483305.02,
+                6026566.04
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 2030,
+            "medianM": 81394.33,
+            "p95M": 3654384.22,
+            "rmsM": 1388836.13,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 2030,
+              "medianM": 64189.83,
+              "medianCi95M": [
+                22069.2,
+                326447.06
+              ],
+              "rmsM": 1388836.13,
+              "rmsCi95M": [
+                83821.64,
+                2395435.63
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1160,
+            "medianM": 7032.75,
+            "p95M": 25369.91,
+            "rmsM": 11763.45,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 8,
+              "samples": 1160,
+              "medianM": 6252.67,
+              "medianCi95M": [
+                4395.53,
+                7473.52
+              ],
+              "rmsM": 11763.45,
+              "rmsCi95M": [
+                6670.45,
+                15462.14
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 34910.56,
+            "p95M": 425763.24,
+            "rmsM": 336621.11,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 33938.8,
+              "medianCi95M": [
+                23567.38,
+                46556.46
+              ],
+              "rmsM": 336621.11,
+              "rmsCi95M": [
+                71691.86,
+                565899.52
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      }
+    },
+    "gp_ap": {
+      "7": {
+        "overall": {
+          "samples": 4996,
+          "medianM": 2681.39,
+          "p95M": 8864.83,
+          "rmsM": 9135.1,
+          "covSamples": 4851,
+          "cov68Pct": 99.32,
+          "cov95Pct": 99.98,
+          "cov997Pct": 99.98,
+          "meanD2Over3": 0.152,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 28,
+            "blocks": 28,
+            "cells": 35,
+            "samples": 4996,
+            "medianM": 2643.86,
+            "medianCi95M": [
+              1715.8,
+              3560.82
+            ],
+            "rmsM": 9135.1,
+            "rmsCi95M": [
+              3130.82,
+              15278.75
+            ],
+            "covSamples": 4851,
+            "cov68Pct": 99.32,
+            "cov95Pct": 99.98,
+            "cov95Ci95Pct": [
+              99.93,
+              100
+            ],
+            "cov997Pct": 99.98,
+            "meanD2Over3": 0.152
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 725,
+            "medianM": 7135.45,
+            "p95M": 9735.28,
+            "rmsM": 6709.11,
+            "covSamples": 725,
+            "cov68Pct": 100,
+            "cov95Pct": 100,
+            "cov997Pct": 100,
+            "meanD2Over3": 0.077,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 5,
+              "samples": 725,
+              "medianM": 8088.53,
+              "medianCi95M": [
+                2979.62,
+                8350.42
+              ],
+              "rmsM": 6709.11,
+              "rmsCi95M": [
+                4582.3,
+                8304.89
+              ],
+              "covSamples": 725,
+              "cov68Pct": 100,
+              "cov95Pct": 100,
+              "cov95Ci95Pct": [
+                100,
+                100
+              ],
+              "cov997Pct": 100,
+              "meanD2Over3": 0.077
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 791,
+            "medianM": 621.18,
+            "p95M": 6142.97,
+            "rmsM": 2730.12,
+            "covSamples": 791,
+            "cov68Pct": 99.87,
+            "cov95Pct": 99.87,
+            "cov997Pct": 99.87,
+            "meanD2Over3": 0.062,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 6,
+              "blocks": 6,
+              "cells": 6,
+              "samples": 791,
+              "medianM": 607.24,
+              "medianCi95M": [
+                280.55,
+                2104.7
+              ],
+              "rmsM": 2730.12,
+              "rmsCi95M": [
+                481.38,
+                4424.76
+              ],
+              "covSamples": 791,
+              "cov68Pct": 99.87,
+              "cov95Pct": 99.87,
+              "cov95Ci95Pct": [
+                99.63,
+                100
+              ],
+              "cov997Pct": 99.87,
+              "meanD2Over3": 0.062
+            }
+          },
+          "MEO_SLR": {
+            "samples": 870,
+            "medianM": 1216.03,
+            "p95M": 3745.68,
+            "rmsM": 1827.63,
+            "covSamples": 870,
+            "cov68Pct": 96.32,
+            "cov95Pct": 100,
+            "cov997Pct": 100,
+            "meanD2Over3": 0.358,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 6,
+              "samples": 870,
+              "medianM": 1083.84,
+              "medianCi95M": [
+                622.77,
+                2131.02
+              ],
+              "rmsM": 1827.63,
+              "rmsCi95M": [
+                821.1,
+                2539.74
+              ],
+              "covSamples": 870,
+              "cov68Pct": 96.32,
+              "cov95Pct": 100,
+              "cov95Ci95Pct": [
+                100,
+                100
+              ],
+              "cov997Pct": 100,
+              "meanD2Over3": 0.358
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 2610,
+            "medianM": 3134.5,
+            "p95M": 46968.13,
+            "rmsM": 11994.27,
+            "covSamples": 2465,
+            "cov68Pct": 100,
+            "cov95Pct": 100,
+            "cov997Pct": 100,
+            "meanD2Over3": 0.13,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 18,
+              "samples": 2610,
+              "medianM": 3226.21,
+              "medianCi95M": [
+                2241.66,
+                3723.21
+              ],
+              "rmsM": 11994.27,
+              "rmsCi95M": [
+                2975.72,
+                20190.65
+              ],
+              "covSamples": 2465,
+              "cov68Pct": 100,
+              "cov95Pct": 100,
+              "cov95Ci95Pct": [
+                100,
+                100
+              ],
+              "cov997Pct": 100,
+              "meanD2Over3": 0.13
+            }
+          }
+        }
+      },
+      "14": {
+        "overall": {
+          "samples": 5058,
+          "medianM": 3459.12,
+          "p95M": 84296.72,
+          "rmsM": 28973.52,
+          "covSamples": 4913,
+          "cov68Pct": 91.21,
+          "cov95Pct": 95.91,
+          "cov997Pct": 96.54,
+          "meanD2Over3": 1.713,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 28,
+            "blocks": 28,
+            "cells": 35,
+            "samples": 5058,
+            "medianM": 4231.66,
+            "medianCi95M": [
+              2017.76,
+              5710.2
+            ],
+            "rmsM": 28973.52,
+            "rmsCi95M": [
+              14758.53,
+              40920.07
+            ],
+            "covSamples": 4913,
+            "cov68Pct": 91.21,
+            "cov95Pct": 95.91,
+            "cov95Ci95Pct": [
+              89.74,
+              100
+            ],
+            "cov997Pct": 96.54,
+            "meanD2Over3": 1.713
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 725,
+            "medianM": 31023.63,
+            "p95M": 94622.17,
+            "rmsM": 58107.18,
+            "covSamples": 725,
+            "cov68Pct": 65.1,
+            "cov95Pct": 92.28,
+            "cov997Pct": 96.55,
+            "meanD2Over3": 0.874,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 5,
+              "samples": 725,
+              "medianM": 29482.84,
+              "medianCi95M": [
+                8566.59,
+                86368.53
+              ],
+              "rmsM": 58107.18,
+              "rmsCi95M": [
+                23296.22,
+                78804.67
+              ],
+              "covSamples": 725,
+              "cov68Pct": 65.1,
+              "cov95Pct": 92.28,
+              "cov95Ci95Pct": [
+                84.55,
+                100
+              ],
+              "cov997Pct": 96.55,
+              "meanD2Over3": 0.874
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 853,
+            "medianM": 1264.1,
+            "p95M": 16387.57,
+            "rmsM": 6672.88,
+            "covSamples": 853,
+            "cov68Pct": 100,
+            "cov95Pct": 100,
+            "cov997Pct": 100,
+            "meanD2Over3": 0.028,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 6,
+              "blocks": 6,
+              "cells": 6,
+              "samples": 853,
+              "medianM": 1221.6,
+              "medianCi95M": [
+                619.99,
+                1619.45
+              ],
+              "rmsM": 6672.88,
+              "rmsCi95M": [
+                883.94,
+                11438.36
+              ],
+              "covSamples": 853,
+              "cov68Pct": 100,
+              "cov95Pct": 100,
+              "cov95Ci95Pct": [
+                100,
+                100
+              ],
+              "cov997Pct": 100,
+              "meanD2Over3": 0.028
+            }
+          },
+          "MEO_SLR": {
+            "samples": 870,
+            "medianM": 2033.07,
+            "p95M": 5573.17,
+            "rmsM": 2567.28,
+            "covSamples": 870,
+            "cov68Pct": 96.09,
+            "cov95Pct": 100,
+            "cov997Pct": 100,
+            "meanD2Over3": 0.32,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 6,
+              "samples": 870,
+              "medianM": 2076.97,
+              "medianCi95M": [
+                885.44,
+                2487.79
+              ],
+              "rmsM": 2567.28,
+              "rmsCi95M": [
+                1321.06,
+                3543.4
+              ],
+              "covSamples": 870,
+              "cov68Pct": 96.09,
+              "cov95Pct": 100,
+              "cov95Ci95Pct": [
+                100,
+                100
+              ],
+              "cov997Pct": 100,
+              "meanD2Over3": 0.32
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 2610,
+            "medianM": 4305.7,
+            "p95M": 78130.79,
+            "rmsM": 25926.33,
+            "covSamples": 2465,
+            "cov68Pct": 94.12,
+            "cov95Pct": 94.12,
+            "cov997Pct": 94.12,
+            "meanD2Over3": 3.035,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 18,
+              "samples": 2610,
+              "medianM": 4237.48,
+              "medianCi95M": [
+                2017.76,
+                5710.2
+              ],
+              "rmsM": 25926.33,
+              "rmsCi95M": [
+                4495.65,
+                38286.97
+              ],
+              "covSamples": 2465,
+              "cov68Pct": 94.12,
+              "cov95Pct": 94.12,
+              "cov95Ci95Pct": [
+                82.35,
+                100
+              ],
+              "cov997Pct": 94.12,
+              "meanD2Over3": 3.035
+            }
+          }
+        }
+      },
+      "30": {
+        "overall": {
+          "samples": 4719,
+          "medianM": 6417.84,
+          "p95M": 832256.82,
+          "rmsM": 236628.23,
+          "covSamples": 4574,
+          "cov68Pct": 82.58,
+          "cov95Pct": 86.9,
+          "cov997Pct": 88.28,
+          "meanD2Over3": 232.576,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 26,
+            "blocks": 26,
+            "cells": 33,
+            "samples": 4719,
+            "medianM": 7120.67,
+            "medianCi95M": [
+              4216.7,
+              10154.2
+            ],
+            "rmsM": 236628.23,
+            "rmsCi95M": [
+              79785.44,
+              360751.93
+            ],
+            "covSamples": 4574,
+            "cov68Pct": 82.58,
+            "cov95Pct": 86.9,
+            "cov95Ci95Pct": [
+              74.87,
+              96.49
+            ],
+            "cov997Pct": 88.28,
+            "meanD2Over3": 232.576
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 725,
+            "medianM": 286728.7,
+            "p95M": 881168.5,
+            "rmsM": 572018.25,
+            "covSamples": 725,
+            "cov68Pct": 15.17,
+            "cov95Pct": 37.38,
+            "cov997Pct": 46.07,
+            "meanD2Over3": 1403.386,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 5,
+              "samples": 725,
+              "medianM": 281421.15,
+              "medianCi95M": [
+                120076.88,
+                854184.55
+              ],
+              "rmsM": 572018.25,
+              "rmsCi95M": [
+                230547.61,
+                775390.99
+              ],
+              "covSamples": 725,
+              "cov68Pct": 15.17,
+              "cov95Pct": 37.38,
+              "cov95Ci95Pct": [
+                9.79,
+                65.24
+              ],
+              "cov997Pct": 46.07,
+              "meanD2Over3": 1403.386
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 659,
+            "medianM": 4152.83,
+            "p95M": 71469.05,
+            "rmsM": 33278.66,
+            "covSamples": 659,
+            "cov68Pct": 100,
+            "cov95Pct": 100,
+            "cov997Pct": 100,
+            "meanD2Over3": 0.061,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 5,
+              "samples": 659,
+              "medianM": 4216.7,
+              "medianCi95M": [
+                2336.92,
+                70251.69
+              ],
+              "rmsM": 33278.66,
+              "rmsCi95M": [
+                3496.67,
+                57202.82
+              ],
+              "covSamples": 659,
+              "cov68Pct": 100,
+              "cov95Pct": 100,
+              "cov95Ci95Pct": [
+                100,
+                100
+              ],
+              "cov997Pct": 100,
+              "meanD2Over3": 0.061
+            }
+          },
+          "MEO_SLR": {
+            "samples": 725,
+            "medianM": 4003.12,
+            "p95M": 9826.4,
+            "rmsM": 4649.79,
+            "covSamples": 725,
+            "cov68Pct": 94.9,
+            "cov95Pct": 100,
+            "cov997Pct": 100,
+            "meanD2Over3": 0.345,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 3,
+              "blocks": 3,
+              "cells": 5,
+              "samples": 725,
+              "medianM": 3429.16,
+              "medianCi95M": [
+                1472.01,
+                3429.16
+              ],
+              "rmsM": 4649.79,
+              "rmsCi95M": [
+                3015.67,
+                5739.98
+              ],
+              "covSamples": 725,
+              "cov68Pct": 94.9,
+              "cov95Pct": 100,
+              "cov95Ci95Pct": [
+                100,
+                100
+              ],
+              "cov997Pct": 100,
+              "meanD2Over3": 0.345
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 2610,
+            "medianM": 6488.83,
+            "p95M": 399772.18,
+            "rmsM": 100309.01,
+            "covSamples": 2465,
+            "cov68Pct": 94.12,
+            "cov95Pct": 94.12,
+            "cov997Pct": 94.12,
+            "meanD2Over3": 18.684,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 18,
+              "samples": 2610,
+              "medianM": 5708.45,
+              "medianCi95M": [
+                3450.05,
+                9819.95
+              ],
+              "rmsM": 100309.01,
+              "rmsCi95M": [
+                7789.32,
+                167510.97
+              ],
+              "covSamples": 2465,
+              "cov68Pct": 94.12,
+              "cov95Pct": 94.12,
+              "cov95Ci95Pct": [
+                82.35,
+                100
+              ],
+              "cov997Pct": 94.12,
+              "meanD2Over3": 18.684
+            }
+          }
+        }
+      },
+      "60": {
+        "overall": {
+          "samples": 5075,
+          "medianM": 14912.9,
+          "p95M": 3769085.94,
+          "rmsM": 1162788.07,
+          "covSamples": 4930,
+          "cov68Pct": 77.65,
+          "cov95Pct": 78.97,
+          "cov997Pct": 79.09,
+          "meanD2Over3": 121789.516,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 28,
+            "blocks": 28,
+            "cells": 35,
+            "samples": 5075,
+            "medianM": 15275.88,
+            "medianCi95M": [
+              8557.51,
+              22987.25
+            ],
+            "rmsM": 1162788.07,
+            "rmsCi95M": [
+              384564.11,
+              1712467.91
+            ],
+            "covSamples": 4930,
+            "cov68Pct": 77.65,
+            "cov95Pct": 78.97,
+            "cov95Ci95Pct": [
+              64.29,
+              91.25
+            ],
+            "cov997Pct": 79.09,
+            "meanD2Over3": 121789.516
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 725,
+            "medianM": 1294786.49,
+            "p95M": 3871223.19,
+            "rmsM": 2563776.28,
+            "covSamples": 725,
+            "cov68Pct": 0,
+            "cov95Pct": 0,
+            "cov997Pct": 0,
+            "meanD2Over3": 807247.639,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 5,
+              "samples": 725,
+              "medianM": 1294786.49,
+              "medianCi95M": [
+                684523.83,
+                3840732.07
+              ],
+              "rmsM": 2563776.28,
+              "rmsCi95M": [
+                1064387.17,
+                3470823.49
+              ],
+              "covSamples": 725,
+              "cov68Pct": 0,
+              "cov95Pct": 0,
+              "cov95Ci95Pct": [
+                0,
+                0
+              ],
+              "cov997Pct": 0,
+              "meanD2Over3": 807247.639
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 870,
+            "medianM": 31162.69,
+            "p95M": 3650046.53,
+            "rmsM": 1493015.1,
+            "covSamples": 870,
+            "cov68Pct": 79.2,
+            "cov95Pct": 80.8,
+            "cov997Pct": 81.49,
+            "meanD2Over3": 17339.419,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 6,
+              "blocks": 6,
+              "cells": 6,
+              "samples": 870,
+              "medianM": 13734.24,
+              "medianCi95M": [
+                7919.49,
+                262286.02
+              ],
+              "rmsM": 1493015.1,
+              "rmsCi95M": [
+                22611.34,
+                2581352.46
+              ],
+              "covSamples": 870,
+              "cov68Pct": 79.2,
+              "cov95Pct": 80.8,
+              "cov95Ci95Pct": [
+                47.47,
+                100
+              ],
+              "cov997Pct": 81.49,
+              "meanD2Over3": 17339.419
+            }
+          },
+          "MEO_SLR": {
+            "samples": 870,
+            "medianM": 4676.95,
+            "p95M": 17287.43,
+            "rmsM": 7726.95,
+            "covSamples": 870,
+            "cov68Pct": 94.14,
+            "cov95Pct": 100,
+            "cov997Pct": 100,
+            "meanD2Over3": 0.307,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 6,
+              "samples": 870,
+              "medianM": 4382.16,
+              "medianCi95M": [
+                2689.28,
+                5162.36
+              ],
+              "rmsM": 7726.95,
+              "rmsCi95M": [
+                3800.03,
+                10308.57
+              ],
+              "covSamples": 870,
+              "cov68Pct": 94.14,
+              "cov95Pct": 100,
+              "cov95Ci95Pct": [
+                100,
+                100
+              ],
+              "cov997Pct": 100,
+              "meanD2Over3": 0.307
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 2610,
+            "medianM": 14923.17,
+            "p95M": 1010112.97,
+            "rmsM": 245288.54,
+            "covSamples": 2465,
+            "cov68Pct": 94.12,
+            "cov95Pct": 94.12,
+            "cov997Pct": 94.12,
+            "meanD2Over3": 33.352,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 18,
+              "samples": 2610,
+              "medianM": 15275.88,
+              "medianCi95M": [
+                8317.04,
+                21811.27
+              ],
+              "rmsM": 245288.54,
+              "rmsCi95M": [
+                18316.63,
+                416755.75
+              ],
+              "covSamples": 2465,
+              "cov68Pct": 94.12,
+              "cov95Pct": 94.12,
+              "cov95Ci95Pct": [
+                82.35,
+                100
+              ],
+              "cov997Pct": 94.12,
+              "meanD2Over3": 33.352
+            }
+          }
+        }
+      },
+      "90": {
+        "overall": {
+          "samples": 5075,
+          "medianM": 29257.74,
+          "p95M": 5839291.91,
+          "rmsM": 1756228.91,
+          "covSamples": 4930,
+          "cov68Pct": 72.23,
+          "cov95Pct": 73.53,
+          "cov997Pct": 73.53,
+          "meanD2Over3": 861866.131,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 28,
+            "blocks": 28,
+            "cells": 35,
+            "samples": 5075,
+            "medianM": 28026.13,
+            "medianCi95M": [
+              16228.5,
+              94767.3
+            ],
+            "rmsM": 1756228.91,
+            "rmsCi95M": [
+              794464.66,
+              2594023.51
+            ],
+            "covSamples": 4930,
+            "cov68Pct": 72.23,
+            "cov95Pct": 73.53,
+            "cov95Ci95Pct": [
+              56.67,
+              87.89
+            ],
+            "cov997Pct": 73.53,
+            "meanD2Over3": 861866.131
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 725,
+            "medianM": 2922669.72,
+            "p95M": 6218337.33,
+            "rmsM": 4277644.82,
+            "covSamples": 725,
+            "cov68Pct": 0,
+            "cov95Pct": 0,
+            "cov997Pct": 0,
+            "meanD2Over3": 5828597.756,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 5,
+              "samples": 725,
+              "medianM": 2922669.72,
+              "medianCi95M": [
+                1572411.17,
+                6065144
+              ],
+              "rmsM": 4277644.82,
+              "rmsCi95M": [
+                2405127.73,
+                5550842.37
+              ],
+              "covSamples": 725,
+              "cov68Pct": 0,
+              "cov95Pct": 0,
+              "cov95Ci95Pct": [
+                0,
+                0
+              ],
+              "cov997Pct": 0,
+              "meanD2Over3": 5828597.756
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 870,
+            "medianM": 68173.82,
+            "p95M": 3654435.01,
+            "rmsM": 1508467.12,
+            "covSamples": 870,
+            "cov68Pct": 66.32,
+            "cov95Pct": 66.67,
+            "cov997Pct": 66.67,
+            "meanD2Over3": 26607.449,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 6,
+              "blocks": 6,
+              "cells": 6,
+              "samples": 870,
+              "medianM": 29043.89,
+              "medianCi95M": [
+                16228.5,
+                554607.14
+              ],
+              "rmsM": 1508467.12,
+              "rmsCi95M": [
+                48999.01,
+                2592160.96
+              ],
+              "covSamples": 870,
+              "cov68Pct": 66.32,
+              "cov95Pct": 66.67,
+              "cov95Ci95Pct": [
+                33.33,
+                100
+              ],
+              "cov997Pct": 66.67,
+              "meanD2Over3": 26607.449
+            }
+          },
+          "MEO_SLR": {
+            "samples": 870,
+            "medianM": 6764.25,
+            "p95M": 25956.68,
+            "rmsM": 11241.96,
+            "covSamples": 870,
+            "cov68Pct": 92.99,
+            "cov95Pct": 100,
+            "cov997Pct": 100,
+            "meanD2Over3": 0.327,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 6,
+              "samples": 870,
+              "medianM": 6066.52,
+              "medianCi95M": [
+                3938.07,
+                6862.5
+              ],
+              "rmsM": 11241.96,
+              "rmsCi95M": [
+                5294.11,
+                14906.24
+              ],
+              "covSamples": 870,
+              "cov68Pct": 92.99,
+              "cov95Pct": 100,
+              "cov95Ci95Pct": [
+                100,
+                100
+              ],
+              "cov997Pct": 100,
+              "meanD2Over3": 0.327
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 2610,
+            "medianM": 31256.83,
+            "p95M": 1614296.09,
+            "rmsM": 394903.44,
+            "covSamples": 2465,
+            "cov68Pct": 88.24,
+            "cov95Pct": 88.24,
+            "cov997Pct": 88.24,
+            "meanD2Over3": 47.825,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 18,
+              "samples": 2610,
+              "medianM": 26943.81,
+              "medianCi95M": [
+                14782.48,
+                46182.89
+              ],
+              "rmsM": 394903.44,
+              "rmsCi95M": [
+                43803.67,
+                668249.7
+              ],
+              "covSamples": 2465,
+              "cov68Pct": 88.24,
+              "cov95Pct": 88.24,
+              "cov95Ci95Pct": [
+                70.59,
+                100
+              ],
+              "cov997Pct": 88.24,
+              "meanD2Over3": 47.825
+            }
+          }
+        }
+      }
+    },
+    "precise_sgp4xp": {
+      "7": {
+        "overall": {
+          "samples": 8265,
+          "medianM": 417.01,
+          "p95M": 33083.6,
+          "rmsM": 10545.7,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 57,
+            "samples": 8265,
+            "medianM": 438.28,
+            "medianCi95M": [
+              197.39,
+              2648.11
+            ],
+            "rmsM": 10545.7,
+            "rmsCi95M": [
+              3885.79,
+              15865.35
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 11497.29,
+            "p95M": 40683.11,
+            "rmsM": 23651.08,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 8935.05,
+              "medianCi95M": [
+                8018.61,
+                33889.77
+              ],
+              "rmsM": 23651.08,
+              "rmsCi95M": [
+                9224.56,
+                32375.5
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 2030,
+            "medianM": 3103.49,
+            "p95M": 13274.37,
+            "rmsM": 7283.23,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 2030,
+              "medianM": 2914.63,
+              "medianCi95M": [
+                1068.35,
+                11112.34
+              ],
+              "rmsM": 7283.23,
+              "rmsCi95M": [
+                3147.04,
+                10114.45
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1015,
+            "medianM": 140.89,
+            "p95M": 401.52,
+            "rmsM": 203.43,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1015,
+              "medianM": 148.21,
+              "medianCi95M": [
+                108.11,
+                156.04
+              ],
+              "rmsM": 203.43,
+              "rmsCi95M": [
+                118.64,
+                273.5
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 195.38,
+            "p95M": 559.9,
+            "rmsM": 304.77,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 176.08,
+              "medianCi95M": [
+                124.24,
+                360.38
+              ],
+              "rmsM": 304.77,
+              "rmsCi95M": [
+                206.66,
+                390.89
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "14": {
+        "overall": {
+          "samples": 8139,
+          "medianM": 1267.11,
+          "p95M": 207077,
+          "rmsM": 64049.68,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 57,
+            "samples": 8139,
+            "medianM": 1269.7,
+            "medianCi95M": [
+              434.01,
+              7015.11
+            ],
+            "rmsM": 64049.68,
+            "rmsCi95M": [
+              22669.15,
+              97426.04
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 81799.25,
+            "p95M": 247090.47,
+            "rmsM": 146410.56,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 72246.61,
+              "medianCi95M": [
+                31623.09,
+                206462.47
+              ],
+              "rmsM": 146410.56,
+              "rmsCi95M": [
+                59552.39,
+                199440.23
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1907,
+            "medianM": 8146.92,
+            "p95M": 41432.33,
+            "rmsM": 21593.65,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 1907,
+              "medianM": 7015.11,
+              "medianCi95M": [
+                2585.45,
+                31577.82
+              ],
+              "rmsM": 21593.65,
+              "rmsCi95M": [
+                9666.76,
+                29556.24
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1012,
+            "medianM": 250.44,
+            "p95M": 905.81,
+            "rmsM": 397.68,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1012,
+              "medianM": 256.19,
+              "medianCi95M": [
+                175.87,
+                268.8
+              ],
+              "rmsM": 397.68,
+              "rmsCi95M": [
+                216.36,
+                553.7
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 477.95,
+            "p95M": 2510.53,
+            "rmsM": 19390.42,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 434.01,
+              "medianCi95M": [
+                302.89,
+                1240.55
+              ],
+              "rmsM": 19390.42,
+              "rmsCi95M": [
+                710.15,
+                33559.54
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "30": {
+        "overall": {
+          "samples": 7776,
+          "medianM": 5193.68,
+          "p95M": 1592087.54,
+          "rmsM": 471571.02,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 28,
+            "blocks": 28,
+            "cells": 55,
+            "samples": 7776,
+            "medianM": 5313.82,
+            "medianCi95M": [
+              1531.94,
+              19309.13
+            ],
+            "rmsM": 471571.02,
+            "rmsCi95M": [
+              138197.47,
+              720934.46
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 549263.98,
+            "p95M": 1662457.83,
+            "rmsM": 1080244.23,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 523237.67,
+              "medianCi95M": [
+                410261.59,
+                1608501.71
+              ],
+              "rmsM": 1080244.23,
+              "rmsCi95M": [
+                453534.86,
+                1465276.71
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1686,
+            "medianM": 19410.66,
+            "p95M": 172692.26,
+            "rmsM": 80083.07,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 13,
+              "samples": 1686,
+              "medianM": 19309.13,
+              "medianCi95M": [
+                3615.93,
+                112364.53
+              ],
+              "rmsM": 80083.07,
+              "rmsCi95M": [
+                34880.03,
+                115008.41
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 870,
+            "medianM": 522.32,
+            "p95M": 2311.34,
+            "rmsM": 964.25,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 3,
+              "blocks": 3,
+              "cells": 6,
+              "samples": 870,
+              "medianM": 538.05,
+              "medianCi95M": [
+                339.58,
+                548.09
+              ],
+              "rmsM": 964.25,
+              "rmsCi95M": [
+                474.19,
+                1491.32
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 1502.63,
+            "p95M": 9260.67,
+            "rmsM": 83621.96,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 1366.34,
+              "medianCi95M": [
+                865.97,
+                5313.82
+              ],
+              "rmsM": 83621.96,
+              "rmsCi95M": [
+                2911.97,
+                144739.35
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "60": {
+        "overall": {
+          "samples": 7921,
+          "medianM": 18513.71,
+          "p95M": 6592706.92,
+          "rmsM": 2035378.51,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 56,
+            "samples": 7921,
+            "medianM": 17374.5,
+            "medianCi95M": [
+              5339.02,
+              40544.29
+            ],
+            "rmsM": 2035378.51,
+            "rmsCi95M": [
+              722544.16,
+              3056720.03
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 2357776.25,
+            "p95M": 6988893.1,
+            "rmsM": 4550172.8,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 2263772.08,
+              "medianCi95M": [
+                1937602.98,
+                6619559.96
+              ],
+              "rmsM": 4550172.8,
+              "rmsCi95M": [
+                2034477.77,
+                6132345.68
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1686,
+            "medianM": 208702.56,
+            "p95M": 4167345.74,
+            "rmsM": 1250448.7,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 13,
+              "samples": 1686,
+              "medianM": 53214.97,
+              "medianCi95M": [
+                15306.02,
+                367493.09
+              ],
+              "rmsM": 1250448.7,
+              "rmsCi95M": [
+                152001.12,
+                2309792.44
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1015,
+            "medianM": 1054.25,
+            "p95M": 5573.16,
+            "rmsM": 2254.75,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1015,
+              "medianM": 1030.48,
+              "medianCi95M": [
+                678.61,
+                1648.02
+              ],
+              "rmsM": 2254.75,
+              "rmsCi95M": [
+                848.58,
+                3398.89
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 7260.67,
+            "p95M": 32803.7,
+            "rmsM": 204505.01,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 5846.26,
+              "medianCi95M": [
+                3564.25,
+                21473.16
+              ],
+              "rmsM": 204505.01,
+              "rmsCi95M": [
+                11474.14,
+                353620.77
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      },
+      "90": {
+        "overall": {
+          "samples": 8265,
+          "medianM": 47565.73,
+          "p95M": 5866790.13,
+          "rmsM": 3025983.89,
+          "covSamples": 0,
+          "cov68Pct": null,
+          "cov95Pct": null,
+          "cov997Pct": null,
+          "meanD2Over3": null,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 57,
+            "samples": 8265,
+            "medianM": 47743.62,
+            "medianCi95M": [
+              10584.43,
+              303896.12
+            ],
+            "rmsM": 3025983.89,
+            "rmsCi95M": [
+              1553333.83,
+              4293942.37
+            ],
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov95Ci95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 4925741.83,
+            "p95M": 12897508.71,
+            "rmsM": 6875483.37,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 4389556.58,
+              "medianCi95M": [
+                2793486.63,
+                4389556.58
+              ],
+              "rmsM": 6875483.37,
+              "rmsCi95M": [
+                4825466.07,
+                8455844.48
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 2030,
+            "medianM": 274666.26,
+            "p95M": 4735425.27,
+            "rmsM": 1819600.66,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 2030,
+              "medianM": 92897.51,
+              "medianCi95M": [
+                10415.29,
+                909147.98
+              ],
+              "rmsM": 1819600.66,
+              "rmsCi95M": [
+                304585.27,
+                3066675.91
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1015,
+            "medianM": 1624.67,
+            "p95M": 9134.38,
+            "rmsM": 3917.95,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1015,
+              "medianM": 1469.6,
+              "medianCi95M": [
+                1081.46,
+                4377.88
+              ],
+              "rmsM": 3917.95,
+              "rmsCi95M": [
+                1259.87,
+                6033.8
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 17473.12,
+            "p95M": 305557.09,
+            "rmsM": 331018.23,
+            "covSamples": 0,
+            "cov68Pct": null,
+            "cov95Pct": null,
+            "cov997Pct": null,
+            "meanD2Over3": null,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 12258.26,
+              "medianCi95M": [
+                7652.2,
+                46186.04
+              ],
+              "rmsM": 331018.23,
+              "rmsCi95M": [
+                29355.51,
+                568459.4
+              ],
+              "covSamples": 0,
+              "cov68Pct": null,
+              "cov95Pct": null,
+              "cov95Ci95Pct": null,
+              "cov997Pct": null,
+              "meanD2Over3": null
+            }
+          }
+        }
+      }
+    },
+    "precise_ap": {
+      "7": {
+        "overall": {
+          "samples": 8265,
+          "medianM": 148.51,
+          "p95M": 9501.06,
+          "rmsM": 3925.63,
+          "covSamples": 8265,
+          "cov68Pct": 42.09,
+          "cov95Pct": 60.24,
+          "cov997Pct": 71.98,
+          "meanD2Over3": 43.869,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 57,
+            "samples": 8265,
+            "medianM": 144.33,
+            "medianCi95M": [
+              76.42,
+              386.24
+            ],
+            "rmsM": 3925.63,
+            "rmsCi95M": [
+              1949.81,
+              5581.66
+            ],
+            "covSamples": 8265,
+            "cov68Pct": 42.09,
+            "cov95Pct": 60.24,
+            "cov95Ci95Pct": [
+              45.52,
+              74.46
+            ],
+            "cov997Pct": 71.98,
+            "meanD2Over3": 43.869
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 4447.41,
+            "p95M": 17664.76,
+            "rmsM": 8115.18,
+            "covSamples": 1450,
+            "cov68Pct": 1.45,
+            "cov95Pct": 4.9,
+            "cov997Pct": 12.14,
+            "meanD2Over3": 24.381,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 3520.53,
+              "medianCi95M": [
+                954.83,
+                3520.53
+              ],
+              "rmsM": 8115.18,
+              "rmsCi95M": [
+                4239.26,
+                10862.27
+              ],
+              "covSamples": 1450,
+              "cov68Pct": 1.45,
+              "cov95Pct": 4.9,
+              "cov95Ci95Pct": [
+                3.17,
+                7.1
+              ],
+              "cov997Pct": 12.14,
+              "meanD2Over3": 24.381
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 2030,
+            "medianM": 171.42,
+            "p95M": 9805.01,
+            "rmsM": 3946.47,
+            "covSamples": 2030,
+            "cov68Pct": 42.66,
+            "cov95Pct": 59.26,
+            "cov997Pct": 68.67,
+            "meanD2Over3": 157.177,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 2030,
+              "medianM": 141.74,
+              "medianCi95M": [
+                76.42,
+                3452.63
+              ],
+              "rmsM": 3946.47,
+              "rmsCi95M": [
+                879.85,
+                5891
+              ],
+              "covSamples": 2030,
+              "cov68Pct": 42.66,
+              "cov95Pct": 59.26,
+              "cov95Ci95Pct": [
+                29.55,
+                88.72
+              ],
+              "cov997Pct": 68.67,
+              "meanD2Over3": 157.177
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1015,
+            "medianM": 17.14,
+            "p95M": 30.72,
+            "rmsM": 19.03,
+            "covSamples": 1015,
+            "cov68Pct": 83.15,
+            "cov95Pct": 92.41,
+            "cov997Pct": 99.11,
+            "meanD2Over3": 0.831,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1015,
+              "medianM": 19.51,
+              "medianCi95M": [
+                7.41,
+                21.65
+              ],
+              "rmsM": 19.03,
+              "rmsCi95M": [
+                8.44,
+                24.09
+              ],
+              "covSamples": 1015,
+              "cov68Pct": 83.15,
+              "cov95Pct": 92.41,
+              "cov95Ci95Pct": [
+                80.09,
+                100
+              ],
+              "cov997Pct": 99.11,
+              "meanD2Over3": 0.831
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 113.7,
+            "p95M": 535.85,
+            "rmsM": 262.69,
+            "covSamples": 3770,
+            "cov68Pct": 46.37,
+            "cov95Pct": 73.4,
+            "cov997Pct": 89.47,
+            "meanD2Over3": 1.94,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 99.01,
+              "medianCi95M": [
+                57.08,
+                314.55
+              ],
+              "rmsM": 262.69,
+              "rmsCi95M": [
+                142.21,
+                350.86
+              ],
+              "covSamples": 3770,
+              "cov68Pct": 46.37,
+              "cov95Pct": 73.4,
+              "cov95Ci95Pct": [
+                57.13,
+                88.2
+              ],
+              "cov997Pct": 89.47,
+              "meanD2Over3": 1.94
+            }
+          }
+        }
+      },
+      "14": {
+        "overall": {
+          "samples": 8139,
+          "medianM": 547.78,
+          "p95M": 91109.65,
+          "rmsM": 29239.37,
+          "covSamples": 8139,
+          "cov68Pct": 33.36,
+          "cov95Pct": 49.1,
+          "cov997Pct": 61.21,
+          "meanD2Over3": 722.387,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 57,
+            "samples": 8139,
+            "medianM": 570.02,
+            "medianCi95M": [
+              286.14,
+              1771.22
+            ],
+            "rmsM": 29239.37,
+            "rmsCi95M": [
+              11896.6,
+              42601.73
+            ],
+            "covSamples": 8139,
+            "cov68Pct": 33.36,
+            "cov95Pct": 49.1,
+            "cov95Ci95Pct": [
+              34.37,
+              63.64
+            ],
+            "cov997Pct": 61.21,
+            "meanD2Over3": 722.387
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 39888.52,
+            "p95M": 122733.52,
+            "rmsM": 60456.99,
+            "covSamples": 1450,
+            "cov68Pct": 0.14,
+            "cov95Pct": 0.62,
+            "cov997Pct": 1.17,
+            "meanD2Over3": 282.952,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 40875.44,
+              "medianCi95M": [
+                15354.75,
+                48273.28
+              ],
+              "rmsM": 60456.99,
+              "rmsCi95M": [
+                29017.72,
+                81134.46
+              ],
+              "covSamples": 1450,
+              "cov68Pct": 0.14,
+              "cov95Pct": 0.62,
+              "cov95Ci95Pct": [
+                0,
+                1.86
+              ],
+              "cov997Pct": 1.17,
+              "meanD2Over3": 282.952
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1907,
+            "medianM": 616.41,
+            "p95M": 26147.47,
+            "rmsM": 11157.52,
+            "covSamples": 1907,
+            "cov68Pct": 33.93,
+            "cov95Pct": 46.83,
+            "cov997Pct": 57.58,
+            "meanD2Over3": 68.541,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 1907,
+              "medianM": 570.02,
+              "medianCi95M": [
+                158.99,
+                12724.83
+              ],
+              "rmsM": 11157.52,
+              "rmsCi95M": [
+                3070.47,
+                16302.15
+              ],
+              "covSamples": 1907,
+              "cov68Pct": 33.93,
+              "cov95Pct": 46.83,
+              "cov95Ci95Pct": [
+                14.94,
+                83.44
+              ],
+              "cov997Pct": 57.58,
+              "meanD2Over3": 68.541
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1012,
+            "medianM": 27.87,
+            "p95M": 51.73,
+            "rmsM": 31.74,
+            "covSamples": 1012,
+            "cov68Pct": 72.53,
+            "cov95Pct": 89.53,
+            "cov997Pct": 96.44,
+            "meanD2Over3": 1.027,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1012,
+              "medianM": 26.2,
+              "medianCi95M": [
+                17.49,
+                32.54
+              ],
+              "rmsM": 31.74,
+              "rmsCi95M": [
+                21.72,
+                39.3
+              ],
+              "covSamples": 1012,
+              "cov68Pct": 72.53,
+              "cov95Pct": 89.53,
+              "cov95Ci95Pct": [
+                75.63,
+                100
+              ],
+              "cov997Pct": 96.44,
+              "meanD2Over3": 1.027
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 424.35,
+            "p95M": 1966.41,
+            "rmsM": 19415.46,
+            "covSamples": 3770,
+            "cov68Pct": 35.33,
+            "cov95Pct": 58.04,
+            "cov997Pct": 76.68,
+            "meanD2Over3": 1415.778,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 409.55,
+              "medianCi95M": [
+                197.79,
+                1195.84
+              ],
+              "rmsM": 19415.46,
+              "rmsCi95M": [
+                679.94,
+                33604.88
+              ],
+              "covSamples": 3770,
+              "cov68Pct": 35.33,
+              "cov95Pct": 58.04,
+              "cov95Ci95Pct": [
+                41.38,
+                75.79
+              ],
+              "cov997Pct": 76.68,
+              "meanD2Over3": 1415.778
+            }
+          }
+        }
+      },
+      "30": {
+        "overall": {
+          "samples": 7776,
+          "medianM": 2936.38,
+          "p95M": 424074.46,
+          "rmsM": 223892.27,
+          "covSamples": 7776,
+          "cov68Pct": 21.93,
+          "cov95Pct": 34.35,
+          "cov997Pct": 46.71,
+          "meanD2Over3": 80842.066,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 28,
+            "blocks": 28,
+            "cells": 55,
+            "samples": 7776,
+            "medianM": 3025.13,
+            "medianCi95M": [
+              956.13,
+              7431.83
+            ],
+            "rmsM": 223892.27,
+            "rmsCi95M": [
+              83035.25,
+              333587.65
+            ],
+            "covSamples": 7776,
+            "cov68Pct": 21.93,
+            "cov95Pct": 34.35,
+            "cov95Ci95Pct": [
+              20.9,
+              49.06
+            ],
+            "cov997Pct": 46.71,
+            "meanD2Over3": 80842.066
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 324493.07,
+            "p95M": 973949.32,
+            "rmsM": 497319.92,
+            "covSamples": 1450,
+            "cov68Pct": 0,
+            "cov95Pct": 0,
+            "cov997Pct": 0,
+            "meanD2Over3": 414721.741,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 322438.63,
+              "medianCi95M": [
+                131759.45,
+                395486.28
+              ],
+              "rmsM": 497319.92,
+              "rmsCi95M": [
+                237373.42,
+                664116.86
+              ],
+              "covSamples": 1450,
+              "cov68Pct": 0,
+              "cov95Pct": 0,
+              "cov95Ci95Pct": [
+                0,
+                0
+              ],
+              "cov997Pct": 0,
+              "meanD2Over3": 414721.741
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1686,
+            "medianM": 2936.38,
+            "p95M": 118036.84,
+            "rmsM": 53078.56,
+            "covSamples": 1686,
+            "cov68Pct": 25.33,
+            "cov95Pct": 36.24,
+            "cov997Pct": 46.98,
+            "meanD2Over3": 65.002,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 13,
+              "samples": 1686,
+              "medianM": 3025.13,
+              "medianCi95M": [
+                214.14,
+                74188.08
+              ],
+              "rmsM": 53078.56,
+              "rmsCi95M": [
+                13892.29,
+                78070.39
+              ],
+              "covSamples": 1686,
+              "cov68Pct": 25.33,
+              "cov95Pct": 36.24,
+              "cov95Ci95Pct": [
+                9.8,
+                65.7
+              ],
+              "cov997Pct": 46.98,
+              "meanD2Over3": 65.002
+            }
+          },
+          "MEO_SLR": {
+            "samples": 870,
+            "medianM": 72.46,
+            "p95M": 111.41,
+            "rmsM": 78.16,
+            "covSamples": 870,
+            "cov68Pct": 55.75,
+            "cov95Pct": 75.63,
+            "cov997Pct": 80.23,
+            "meanD2Over3": 3.038,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 3,
+              "blocks": 3,
+              "cells": 6,
+              "samples": 870,
+              "medianM": 65.83,
+              "medianCi95M": [
+                42.61,
+                80.85
+              ],
+              "rmsM": 78.16,
+              "rmsCi95M": [
+                55.73,
+                91.84
+              ],
+              "covSamples": 870,
+              "cov68Pct": 55.75,
+              "cov95Pct": 75.63,
+              "cov95Ci95Pct": [
+                26.9,
+                100
+              ],
+              "cov997Pct": 80.23,
+              "meanD2Over3": 3.038
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 1437.82,
+            "p95M": 8169.77,
+            "rmsM": 83712.04,
+            "covSamples": 3770,
+            "cov68Pct": 21.03,
+            "cov95Pct": 37.19,
+            "cov997Pct": 56.82,
+            "meanD2Over3": 7206.67,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 1396.94,
+              "medianCi95M": [
+                850.72,
+                5169.76
+              ],
+              "rmsM": 83712.04,
+              "rmsCi95M": [
+                2902.18,
+                144894.86
+              ],
+              "covSamples": 3770,
+              "cov68Pct": 21.03,
+              "cov95Pct": 37.19,
+              "cov95Ci95Pct": [
+                21.32,
+                56.21
+              ],
+              "cov997Pct": 56.82,
+              "meanD2Over3": 7206.67
+            }
+          }
+        }
+      },
+      "60": {
+        "overall": {
+          "samples": 7921,
+          "medianM": 10719.95,
+          "p95M": 3925013.79,
+          "rmsM": 1066214.21,
+          "covSamples": 7921,
+          "cov68Pct": 7.97,
+          "cov95Pct": 16.79,
+          "cov997Pct": 25.83,
+          "meanD2Over3": 50443589.849,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 56,
+            "samples": 7921,
+            "medianM": 10593.38,
+            "medianCi95M": [
+              4866.31,
+              29099.04
+            ],
+            "rmsM": 1066214.21,
+            "rmsCi95M": [
+              409498.89,
+              1568542.32
+            ],
+            "covSamples": 7921,
+            "cov68Pct": 7.97,
+            "cov95Pct": 16.79,
+            "cov95Ci95Pct": [
+              9.73,
+              24.25
+            ],
+            "cov997Pct": 25.83,
+            "meanD2Over3": 50443589.849
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 1392351.45,
+            "p95M": 4102870.91,
+            "rmsM": 2127965.57,
+            "covSamples": 1450,
+            "cov68Pct": 0,
+            "cov95Pct": 0,
+            "cov997Pct": 0,
+            "meanD2Over3": 100371967.426,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 1371252.79,
+              "medianCi95M": [
+                560444.09,
+                1687554.22
+              ],
+              "rmsM": 2127965.57,
+              "rmsCi95M": [
+                1033904.28,
+                2828397.87
+              ],
+              "covSamples": 1450,
+              "cov68Pct": 0,
+              "cov95Pct": 0,
+              "cov95Ci95Pct": [
+                0,
+                0
+              ],
+              "cov997Pct": 0,
+              "meanD2Over3": 100371967.426
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 1686,
+            "medianM": 12043.77,
+            "p95M": 3926780.19,
+            "rmsM": 1163066.1,
+            "covSamples": 1686,
+            "cov68Pct": 10.32,
+            "cov95Pct": 23.49,
+            "cov997Pct": 31.97,
+            "meanD2Over3": 150452801.6,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 13,
+              "samples": 1686,
+              "medianM": 12096.66,
+              "medianCi95M": [
+                844.86,
+                287963.35
+              ],
+              "rmsM": 1163066.1,
+              "rmsCi95M": [
+                48771.53,
+                2171840.18
+              ],
+              "covSamples": 1686,
+              "cov68Pct": 10.32,
+              "cov95Pct": 23.49,
+              "cov95Ci95Pct": [
+                4.65,
+                44.03
+              ],
+              "cov997Pct": 31.97,
+              "meanD2Over3": 150452801.6
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1015,
+            "medianM": 190.96,
+            "p95M": 389.5,
+            "rmsM": 231.89,
+            "covSamples": 1015,
+            "cov68Pct": 14.88,
+            "cov95Pct": 27.19,
+            "cov997Pct": 43.05,
+            "meanD2Over3": 17.434,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1015,
+              "medianM": 190.96,
+              "medianCi95M": [
+                113.57,
+                310.94
+              ],
+              "rmsM": 231.89,
+              "rmsCi95M": [
+                134.01,
+                316.58
+              ],
+              "covSamples": 1015,
+              "cov68Pct": 14.88,
+              "cov95Pct": 27.19,
+              "cov95Ci95Pct": [
+                9.66,
+                46.21
+              ],
+              "cov997Pct": 43.05,
+              "meanD2Over3": 17.434
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 7683.07,
+            "p95M": 30129.41,
+            "rmsM": 204756.97,
+            "covSamples": 3770,
+            "cov68Pct": 8.12,
+            "cov95Pct": 17.45,
+            "cov997Pct": 28.38,
+            "meanD2Over3": 95724.464,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 5772.28,
+              "medianCi95M": [
+                3352.14,
+                21295.75
+              ],
+              "rmsM": 204756.97,
+              "rmsCi95M": [
+                11471.55,
+                354049.49
+              ],
+              "covSamples": 3770,
+              "cov68Pct": 8.12,
+              "cov95Pct": 17.45,
+              "cov95Ci95Pct": [
+                9.84,
+                26.02
+              ],
+              "cov997Pct": 28.38,
+              "meanD2Over3": 95724.464
+            }
+          }
+        }
+      },
+      "90": {
+        "overall": {
+          "samples": 8265,
+          "medianM": 29583.98,
+          "p95M": 4477052.98,
+          "rmsM": 1825608.06,
+          "covSamples": 8265,
+          "cov68Pct": 2.86,
+          "cov95Pct": 8.17,
+          "cov997Pct": 14.28,
+          "meanD2Over3": 202059820.596,
+          "covNonPdOrMissing": 0,
+          "bootstrap": {
+            "objects": 29,
+            "blocks": 29,
+            "cells": 57,
+            "samples": 8265,
+            "medianM": 29583.98,
+            "medianCi95M": [
+              8590.36,
+              64740.68
+            ],
+            "rmsM": 1825608.06,
+            "rmsCi95M": [
+              889684.3,
+              2589174.59
+            ],
+            "covSamples": 8265,
+            "cov68Pct": 2.86,
+            "cov95Pct": 8.17,
+            "cov95Ci95Pct": [
+              4.06,
+              13.19
+            ],
+            "cov997Pct": 14.28,
+            "meanD2Over3": 202059820.596
+          }
+        },
+        "byClass": {
+          "LOW_LEO": {
+            "samples": 1450,
+            "medianM": 3102243.84,
+            "p95M": 6185302.15,
+            "rmsM": 3841464.77,
+            "covSamples": 1450,
+            "cov68Pct": 0,
+            "cov95Pct": 0,
+            "cov997Pct": 0,
+            "meanD2Over3": 763516793.094,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 5,
+              "blocks": 5,
+              "cells": 10,
+              "samples": 1450,
+              "medianM": 3048078.55,
+              "medianCi95M": [
+                1479759.77,
+                4477852.28
+              ],
+              "rmsM": 3841464.77,
+              "rmsCi95M": [
+                2367721.5,
+                4895051.84
+              ],
+              "covSamples": 1450,
+              "cov68Pct": 0,
+              "cov95Pct": 0,
+              "cov95Ci95Pct": [
+                0,
+                0
+              ],
+              "cov997Pct": 0,
+              "meanD2Over3": 763516793.094
+            }
+          },
+          "MID_HIGH_LEO": {
+            "samples": 2030,
+            "medianM": 35137.99,
+            "p95M": 4455364.57,
+            "rmsM": 1680773.95,
+            "covSamples": 2030,
+            "cov68Pct": 2.17,
+            "cov95Pct": 11.03,
+            "cov997Pct": 17.29,
+            "meanD2Over3": 276514850.641,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 7,
+              "blocks": 7,
+              "cells": 14,
+              "samples": 2030,
+              "medianM": 27941.72,
+              "medianCi95M": [
+                2537.6,
+                615370.2
+              ],
+              "rmsM": 1680773.95,
+              "rmsCi95M": [
+                120899.36,
+                2874473.04
+              ],
+              "covSamples": 2030,
+              "cov68Pct": 2.17,
+              "cov95Pct": 11.03,
+              "cov95Ci95Pct": [
+                0.15,
+                29.16
+              ],
+              "cov997Pct": 17.29,
+              "meanD2Over3": 276514850.641
+            }
+          },
+          "MEO_SLR": {
+            "samples": 1015,
+            "medianM": 274.55,
+            "p95M": 867.04,
+            "rmsM": 509.66,
+            "covSamples": 1015,
+            "cov68Pct": 7,
+            "cov95Pct": 13.2,
+            "cov997Pct": 19.51,
+            "meanD2Over3": 48.431,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 4,
+              "blocks": 4,
+              "cells": 7,
+              "samples": 1015,
+              "medianM": 244.51,
+              "medianCi95M": [
+                173.43,
+                831.86
+              ],
+              "rmsM": 509.66,
+              "rmsCi95M": [
+                198.38,
+                744.06
+              ],
+              "covSamples": 1015,
+              "cov68Pct": 7,
+              "cov95Pct": 13.2,
+              "cov95Ci95Pct": [
+                6.44,
+                20.34
+              ],
+              "cov997Pct": 19.51,
+              "meanD2Over3": 48.431
+            }
+          },
+          "MEO_GNSS": {
+            "samples": 3770,
+            "medianM": 18882.44,
+            "p95M": 300581.97,
+            "rmsM": 331292.4,
+            "covSamples": 3770,
+            "cov68Pct": 3.21,
+            "cov95Pct": 8.41,
+            "cov997Pct": 16.74,
+            "meanD2Over3": 424369.04,
+            "covNonPdOrMissing": 0,
+            "bootstrap": {
+              "objects": 13,
+              "blocks": 13,
+              "cells": 26,
+              "samples": 3770,
+              "medianM": 15804.2,
+              "medianCi95M": [
+                7323.16,
+                47097.37
+              ],
+              "rmsM": 331292.4,
+              "rmsCi95M": [
+                30048.77,
+                568970.25
+              ],
+              "covSamples": 3770,
+              "cov68Pct": 3.21,
+              "cov95Pct": 8.41,
+              "cov95Ci95Pct": [
+                4.59,
+                12.33
+              ],
+              "cov997Pct": 16.74,
+              "meanD2Over3": 424369.04
+            }
+          }
+        }
+      }
+    }
+  }
+}
