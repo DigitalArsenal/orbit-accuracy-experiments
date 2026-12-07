@@ -57,6 +57,10 @@
   "step2-xp-ap-rows.jsonl": {
    "bytes": 3300700,
    "sha256": "5f76fabe3107d334f8246ced71ccf8e15f86dda579922ffc2040b2e7b0afec16"
+  },
+  "step3-causal-features.npz": {
+   "bytes": 42357581,
+   "sha256": "4d113a2266d19fabeee7a2bd2e0bfca8715ad823bc46ca253e7544a15f0389a7"
   }
  },
  "scripts": {
@@ -69,12 +73,16 @@
   "MEASURE-NAMED-FIRST-STEP2.txt": "7447807ba8d878511f65dbe8c283c80520a8fdfdca18fb149cbde45f829584bf",
   "aggregate-step2.py": "6ad35d573af4daa119e3525bbb9a0698cbe3cfc7d41dc59a320b5789922a3d8f",
   "select-sample.py": "37eb3eb79675be6580b710dae39c42996ccf25523f79d041c773bde08da33f3a",
-  "xp-ap-vs-vcm.mjs": "adc12026f0b78605fb23d9eebc5c77296711c519470c4dfabd68fd79f276b35a"
+  "xp-ap-vs-vcm.mjs": "adc12026f0b78605fb23d9eebc5c77296711c519470c4dfabd68fd79f276b35a",
+  "MEASURE-NAMED-FIRST-STEP3.txt": "a89de2fcbd04b1459c546346976fd3aeaaf7a793394c0875d7e8ee13dbc15681",
+  "step3-build-features.py": "1e594618eed9cd3402bfdfdc2fc1aefa3e24ac0f6c70c47836c71826887312ea",
+  "step3-learned-correction.py": "4c76f95bf60aec1836a849e7cfbec0301422bb348f316431335ddf768aa61f89"
  },
  "outputs": {
   "gp-vs-vcm-summary.json": "f84fb6bca418188a459e2198dc88a6cc9c543bb245947b518b92f6888e8340b5",
   "census-uncertainty-summary.json": "3d1443f3e5b426ed1fc98e6a26abc884ea946e6517503c0738886cb3feb69d2f",
-  "xp-ap-vs-vcm-summary.json": "c731e387cd77127cffa02f449af0e93916a521fd20c129c4b395ec0ed593fd9b"
+  "xp-ap-vs-vcm-summary.json": "c731e387cd77127cffa02f449af0e93916a521fd20c129c4b395ec0ed593fd9b",
+  "step3-learned-correction-summary.json": "851947129795678403d3041c4ae1dd95254a36bd06c299fd60330829e066cc75"
  },
  "runtime": {
   "python": "3.14.7",
@@ -84,5 +92,6 @@
   "sdnApVersion": "0.7.11"
  },
  "namedFirstUtc": "2026-12-06T15:12:40Z",
- "namedFirstStep2Utc": "2026-12-06T18:58:05Z"
+ "namedFirstStep2Utc": "2026-12-06T18:58:05Z",
+ "namedFirstStep3Utc": "2026-12-07T07:08:33Z"
 }

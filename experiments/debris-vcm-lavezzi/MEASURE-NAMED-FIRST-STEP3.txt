@@ -1,0 +1,36 @@
+Named 2026-12-07T07:08:33Z, before any Step 3 learned-correction feature matrix, fit, or held-out evaluation exists (#1446 Step 3, Moody, Axelrad & Russell 2026 arXiv:2602.16764 evaluation):
+
+Headline measures and protocol:
+Evaluate whether regularized machine-learning RIC error/correction and uncertainty/quantile calibration models trained strictly on causal pre-cutoff inputs improve out-of-sample LEO debris orbit accuracy and < 600 km covariance/quantile realism against Lavezzi et al. (2024) VCM states (first VCM message of UTC day D, TEME of date), and compare directly against raw SGP4, SGP4-XP, and SDN-AP.
+
+Population and splits (strictly zero test-set peeking):
+- Population: LEO debris objects (SATCAT OBJECT_TYPE == DEBRIS, VCM osculating apogee < 2000 km) in /opt/data/sdn-archive/lavezzi-2024-vcm/derived/gp-vs-vcm.npz (637,023 pairs, 9,169 objects across 2022-11-27..2023-02-28) and Step 2's preregistered 600-object stratified slice (step2-xp-ap-rows.jsonl across 10 days 2022-11-28..2023-02-26).
+- Primary temporal split (full LEO debris):
+  - Train ONLY on early half: UTC days 2022-11-27 through 2023-01-15 (for internal hyperparameter/conformal calibration, split chronologically within early half into 2022-11-27..2023-01-04 fit and 2023-01-05..2023-01-15 calibration).
+  - Evaluate strictly out-of-sample on late half: UTC days 2023-01-16 through 2023-02-28.
+- Unseen-object generalization split (doubly out-of-sample in object and time):
+  - Deterministic 80/20 object holdout by int(sha256("1446-step3-obj:" + str(norad)).hexdigest()[:8], 16) % 5 == 0 -> held-out 20% objects.
+  - Train ONLY on the 80% train objects in 2022-11-27..2023-01-15; evaluate on the 20% unseen objects in 2023-01-16..2023-02-28 (and report the 80% seen-object late-half slice alongside).
+- Step 2 late-half head-to-head comparison (exact same common valid paired rows on 2023-01-17, 2023-01-27, 2023-02-06, 2023-02-16, 2023-02-26):
+  - Compare raw SGP4, SGP4-XP, SDN-AP, SGP4 + Learned RIC (Ridge/GBM/MLP trained on full early half 2022-11-27..2023-01-15), and SDN-AP + Learned RIC residual (trained only on Step 2 early 5 days 2022-11-28..2023-01-07).
+
+Strictly causal inputs (available before D 00:00 UTC):
+1. Propagation age/lead: GP age (t_VCM - t_GP) in days (matching Moody et al. 2026 time-conditioned error growth).
+2. Orbital elements from newest GP set with CREATION_DATE < D 00:00 UTC and EPOCH <= D 00:00 UTC: semi-major axis a (km), eccentricity e, inclination i (deg), perigee altitude hp (km), apogee altitude ha (km), BSTAR, MEAN_MOTION_DOT, MEAN_MOTION (rev/d), and SATCAT RCS_SIZE (SMALL/MEDIUM/LARGE/NONE).
+3. Causal GFZ Potsdam space weather (Kp_ap_Ap_SN_F107_since_1932.txt, CC BY 4.0 columns only: Kp/ap/Ap and F10.7_obs; never SN): values observed strictly < D 00:00 UTC (F10.7(D-1), 3-day/27-day/81-day causal means, Ap(D-1), 3-day Ap mean, max Kp, and D-1 persistence averages over [t_GP, D 00:00 UTC)).
+4. Multi-GP recent drift history from pre-cutoff GP sets (CREATION_DATE < D 00:00 UTC, up to 21 days look-back):
+   - Set count in [t_GP - 14d, t_GP], spacing dt_prev = (t_GP - t_prev) in days.
+   - SGP4 set-to-set discrepancy at t_GP: SGP4(prev, t_GP) - SGP4(cur, t_GP) in RIC (prev_R, prev_T, prev_N km) and normalized drift rate prev_T / dt_prev (km/d).
+   - Recent semi-major axis drift da/dt = (a_cur - a_prev) / dt_prev and BSTAR change dB* = BSTAR_cur - BSTAR_prev.
+
+Models compared:
+- Regularized learned RIC error/correction models (Ridge regression with nonlinear drag/age interactions, Gradient Boosted Trees / GBM, and L2-regularized 2-layer MLP) predicting RIC error vector hat_rtn = (hat_R, hat_T, hat_N) so corrected error is rtn_corr = rtn - hat_rtn.
+- Uncertainty / quantile calibration on LEO debris < 600 km (and all LEO debris):
+  - SGP4 causal heteroscedastic / quantile axis scale model (GBM/MLP log-abs error + early-half split-conformal calibration) producing calibrated 1-sigma (sigR, sigT, sigN) and 95% 3D ball radius R_95.
+  - SDN-AP < 600 km causal covariance inflation/calibration (trained/calibrated strictly on Step 2 early 5 days 2022-11-28..2023-01-07, applied to Step 2 late 5 days 2023-01-17..2023-02-26) testing whether P_cal = alpha^2 * P improves 95% coverage P(d^2 <= 7.814728) and mean d^2/3 on < 600 km LEO debris.
+
+Reported metrics & decision criteria:
+- Primary point accuracy: median 3D error (km), p95 3D error (km), median |Radial|/|Along|/|Cross| (km), paired ratio (Model / SGP4) and fraction closer, overall and by perigee band (<400, 400-500, 500-600, 600-800, 800-1000, 1000-2000 km), GP age, and RCS.
+- Primary uncertainty calibration: 95% ellipsoid coverage P(d^2 <= 7.814728), mean d^2/3, median d^2, median 3D 1-sigma (km), and 95% 3D radius coverage on < 600 km LEO debris.
+- Confidence intervals: 1,000 object-cluster bootstrap draws (resampling independent NORAD objects, seed 1446).
+- Hindcast & availability disclosure: Hindcast. GP sets and GFZ weather were available strictly before D 00:00 UTC; VCM truth states were published 2024-10-05 on Zenodo.
