@@ -1,0 +1,33 @@
+{
+  "issue": "DigitalArsenal/spacedatanetwork-stack#1444",
+  "parentIssue": "DigitalArsenal/spacedatanetwork-stack#1423",
+  "test": "conditional-shared-drag-covariance-realism",
+  "namedFirstUtc": "2026-12-07T16:47:51Z",
+  "preregistrationCommit": "6a4b9532d933def535dfd54c5ce9c0353b91cd23",
+  "periods": {
+    "2025": [
+      "2025-04-01",
+      "2025-12-21"
+    ],
+    "2026": [
+      "2026-01-02",
+      "2026-02-21"
+    ]
+  },
+  "scripts": {
+    "MEASURE-NAMED-FIRST-CONDITIONAL.txt": "4905a37e8e84a393077726f2f80f9763bd1b59a9d776941515b7c6c0e1f67262",
+    "evaluate.py": "71d16618a3937ad89f981d14cf855809e41dbf9554a0f4baa93d97aabf4a51ec"
+  },
+  "outputs": {
+    "summary.json": "6fddcc535ca7af008bdb82534298fa0581fbc6933a556c77b5590214ecb35593"
+  },
+  "inputProvenance": {
+    "signed-P.jsonl": "09302760044dc4d4ffffffccb332a526de80488dc01cad39879579e449279a67",
+    "signed-T.jsonl": "6b63c5f915060ca5c679d7eafa0b422c8490d617cb5c27022004a826cec8d189",
+    "drivers-P.json": "5197cfeee5d3a46a36a2b8b23bbde09c60507d5a534ed2b464b52837aaca69e5",
+    "drivers-T.json": "77bfcd97e4324cc1ac01507d48787de1a263fbba35875936778225cc29ba8dce",
+    "ourway-P-causal.npz": "6c67cf43fcdf0250b4077aa90dd1cd3cd83a83a976f0b0d95eb0bd017b53a073",
+    "ourway-T-causal.npz": "8dc5a468bf92d0b72366c8dee361644636b429d4dad75989c8fc55a96abe0159",
+    "Kp_ap_Ap_SN_F107_since_1932.txt.gz": "cd6d2ecc658249d7672d5f7130f655caaf7a097742483464430def4c65ed10e7"
+  }
+}

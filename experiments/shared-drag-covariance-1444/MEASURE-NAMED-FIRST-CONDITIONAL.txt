@@ -1,0 +1,57 @@
+Preregistered 2026-12-07T16:47:51Z at commit 808117b2ed7a6045ee4481ad78edb1da54158c63 (#1444 / #1423), BEFORE evaluating any condition-dependent covariance variant on the 2025 or 2026 FFM test sets.
+
+Prior existing state (already measured before this registration):
+- Fixed-size shared-drag covariance (`correlation/realism.py`, SHA-256 `3569c03c84dcaa7c`):
+  - 2025 24 h rolling (863 single-object errors, 1,258 pairs, 25 x 10-day blocks, leads 1, 2, 3, 5, 7 d):
+    - One object: 50% = 0.621..0.699 (FAIL), 90% = 0.874..0.896 (PASS), 99.7% = 0.961..0.973 (FAIL).
+    - Pairs, independent: 50% = 0.800..0.834 (FAIL), 90% = 0.938..0.971 (FAIL), 99.7% = 0.980..0.998 (PASS).
+    - Pairs, shared: 50% = 0.652..0.738 (FAIL), 90% = 0.869..0.890 (PASS), 99.7% = 0.953..0.974 (FAIL).
+  - Reason for failure (#1444#issuecomment-7298890007): a single fixed covariance is too wide on quiet days and too narrow on storm days.
+
+Data and strict cutoff causality (<= t_cutoff = 00:00 UTC on cutoff day c):
+1. FFM precise-orbit flights:
+   - 2025 (`signed-T.jsonl`): 24 h fits, 262 cutoffs (2025-04-01..2025-12-21), Swarm A/B/C and GRACE-FO 1/2.
+   - 2026 (`signed-P.jsonl`): 24 h and 72 h fits, 51 cutoffs (2026-01-02..2026-02-21), Swarm A/B/C and GRACE-FO 1/2.
+2. Causal geomagnetic inputs known strictly at cutoff c (00:00 UTC):
+   - Trailing observed daily Ap from GFZ `Kp_ap_Ap_SN_F107_since_1932.txt.gz` strictly on days < c:
+     `Ap_trail2(c) = max(Ap_obs(c - 1 d), Ap_obs(c - 2 d))`.
+   - Issued NOAA predicted daily Ap from `drivers-T.json` / `drivers-P.json` as issued at c over the forecast horizon [c, c + L - 1]:
+     `Ap_fcst_max(c, L) = max_{d in [c, c + L - 1]} Ap_fcst(d | c)`.
+   - Combined causal geomagnetic index:
+     `Ap_eff(c, L) = 0.5 * Ap_trail2(c) + 0.5 * Ap_fcst_max(c, L)`.
+     `x_geo(c, L) = ln(1.0 + Ap_eff(c, L))`.
+3. Causal trailing debris drag residual known strictly before cutoff c:
+   - From `ourway-T-causal.npz` / `ourway-P-causal.npz` (OURWAY_CAUSAL=1):
+     Only prior cutoffs x with `day(x) <= day(c) - 2` at lead `L_deb = 1` (sets created by `x + 1 d + 6 h <= c - 0.75 d < c`), filtered to debris and rocket bodies (`cls in {1, 2}`), `mresL < 0.15`, `B > 0`, and `n_obj >= 15` at cutoff x:
+     `d_deb(x) = median(decay / dpred)`.
+     Trailing debris drag-error magnitude over `x in [c - 4 d, c - 2 d]`:
+     `u_deb(c) = sqrt(mean(d_deb(x)^2))` (NaN if no usable prior cutoff in `[c - 4 d, c - 2 d]`).
+     `x_deb(c) = ln(0.05 + u_deb(c))`.
+
+Rolling causal training rule (identical to #1444 registration):
+- Per period, fit span (`24 h`, `72 h`), and lead `L in {1, 2, 3, 5, 7}` days:
+- Test cutoff c uses ONLY training cutoffs x with `day(c) - day(x) >= 8` (`GAP_DAYS = 8`) and at least `MIN_TRAIN = 20` usable training cutoffs for `s(x)` (>= 3 satellites) and `>= 20` leave-one-out residuals `r = e - B * s_others` (>= 2 other satellites).
+- Shared mode per cutoff: `s(c) = (median(e_R / B), median(e_T / B), 0)`.
+- Individual covariance: `C_i(c) = B_i^2 * Cov(s | c) + Cov(r | c)`.
+- Pair independent covariance: `C_rel_ind(c) = C_i(c) + C_j(c)`.
+- Pair shared covariance: `C_rel_sh(c) = C_i(c) + C_j(c) - 2 * B_i * B_j * Cov(s | c)`.
+
+Named variants evaluated (zero post-hoc parameter tuning):
+1. `V0_fixed`: Exact baseline from `correlation/realism.py` (unweighted sample covariances `Cov_all(s)`, `Cov_all(r)`).
+2. `V1_geomag_regime`: 2-bin causal stratification on `Ap_trail2(c) < 15` (Quiet) vs `>= 15` (Active), matching `#1428` Stage 1 Ap split. Estimates `Cov_reg(s)` and `Cov_reg(r)` on training cutoffs in the matching bin with shrinkage `w = n_reg / (n_reg + 10)` toward `Cov_all`: `Cov = w * Cov_reg + (1 - w) * Cov_all` (falls back to `Cov_all` if `n_reg < 3` or non-PD).
+3. `V2_geomag_kernel`: Continuous causal Nadaraya-Watson kernel covariance in `x_geo(c, L)` with Gaussian kernel `w(x; c) = exp(-0.5 * ((x_geo(x, L) - x_geo(c, L)) / 0.6)^2)`. Computes reliability-weighted centered sample covariances `Cov_w(s)` and `Cov_w(r)` (`denom = sum(w) - sum(w^2)/sum(w)`), blended with `0.05 * Cov_all` (`0.95 * Cov_w + 0.05 * Cov_all`) and falling back to `Cov_all` if effective sample size `n_eff = (sum w)^2 / sum(w^2) < 10`.
+4. `V3_debris_kernel`: Continuous causal Nadaraya-Watson kernel covariance in `x_deb(c)` with Gaussian kernel `w(x; c) = exp(-0.5 * ((x_deb(x) - x_deb(c)) / 0.5)^2)` over training cutoffs with finite `u_deb(x)`, reliability-weighted centered sample covariances blended as `0.95 * Cov_w + 0.05 * Cov_all`, falling back to `Cov_all` when `u_deb(c)` is missing or `n_eff < 10`.
+5. `V4_geomag_debris_varscale`: Parametric causal log-linear heteroscedastic scale model on standardized training features `[1, z(x_geo), z(x_deb)]` (missing `u_deb` imputed to training mean `0` after standardization). Using baseline unweighted `Cov_0(s)` (2x2 in R, T) and `Cov_0(r)` (3x3), computes per-cutoff normalized squared errors `q_s(x) = 0.5 * (s_x[:2] - mu_s)' inv(Cov_0(s)[:2,:2]) (s_x[:2] - mu_s)` and `q_r(x) = mean_sat (1/3 * (r_i(x) - mu_r)' inv(Cov_0(r)) (r_i(x) - mu_r))`, fits ridge regression (`lambda = 1.0`) to `ln(q + 0.05)`, applies causal moment-matching factor `mean_train(q / exp(eta))`, clamps scale to `[0.1, 25.0]`, and sets `Cov(s | c) = scale_s(c) * Cov_0(s)`, `Cov(r | c) = scale_r(c) * Cov_0(r)`.
+
+Headline measure, realism gate, and decision rule:
+- Measure: Fraction of squared Mahalanobis distances `m^2` falling below NASA Appendix I `chi^2(3)` quantiles:
+  - 50%: `2.365974` (nominal `0.500`)
+  - 90%: `6.251389` (nominal `0.900`)
+  - 99.7%: `14.156413` (nominal `0.997`)
+- Confidence intervals and effective sample size: 95% CI from 10-day calendar-block cluster bootstrap (`BLOCK_DAYS = 10`, `2000` draws, seed `1444`), reporting `n` and `effectiveBlocks`.
+- Pass criterion in 2025 rolling test (24 h fits):
+  - A variant PASSES the realism gate iff:
+    (a) `one_object` passes all 3 levels (95% CI contains `0.500`, `0.900`, `0.997`) at every lead `L in {1, 2, 3, 5, 7}`, AND
+    (b) `pairs_shared` passes all 3 levels at every lead `L in {1, 2, 3, 5, 7}` (while `pairs_independent` fails at `50%` with fraction > 0.50 at days 2, 3, 5, 7).
+  - Any level or lead failing its 95% CI is reported honestly as FAIL with exact fractions and direction.
+- Regime transfer (`2026 -> 2025` and `2025 -> 2026`, 24 h fits) and 2026 rolling (24 h and 72 h, ~3 blocks, non-gating) are also reported for every variant.
