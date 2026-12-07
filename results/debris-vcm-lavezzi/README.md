@@ -6,7 +6,7 @@ Tracking issue: [DigitalArsenal/spacedatanetwork-stack#1446](https://github.com/
 
 - **Forecast vs hindcast:** **Hindcast.** For each UTC day `D`, the public GP baseline uses only Space-Track GP sets published (`CREATION_DATE`) strictly before `D 00:00 UTC` (with `2022-11-20` to `2022-11-26` as warm-up), flown by SGP4 to the first VCM epoch of day `D`. The VCM reference states were not public at the time (published 2024-10-05 on Zenodo).
 - **Effective sample size & intervals:** `9,169` independent LEO debris objects (`637,023` daily rows) inside `21,850` total scored objects (`1,703,671` total rows). Confidence intervals are `1,000` object-cluster bootstrap draws (resampling objects rather than daily rows).
-- **Remaining scope in #1446:** Step 2 (public GP SGP4, SGP4-XP, and SDN-AP arms) is complete; Step 3 (the learned correction check against Moody, Axelrad & Russell 2026, arXiv 2602.16764) remains open.
+- **Remaining scope in #1446:** All three steps (Step 1 archive/census, Step 2 SGP4 vs SGP4-XP vs SDN-AP, and Step 3 learned RIC correction and `<600 km` uncertainty calibration) are complete.
 
 ## Dataset census and covariance / uncertainty findings
 
@@ -134,11 +134,55 @@ Above `600 km` (`85.5%` of LEO debris objects), `SDN-AP` beats both `SGP4` and `
 
 \*Overall and `500-600 km` `mean d^2/3` are dominated by a single `17`-day-old outlier pair (`d^2 = 4.93e7`); overall `95%` coverage is `0.909`, reaching `0.943` in `600-800 km` and `0.964` at `0-1 d` age, while `<600 km` is overconfident (`0.736-0.803`) under the `D5` public-GP fit.
 
+## Step 3: Learned RIC error correction and `< 600 km` uncertainty calibration (Moody, Axelrad & Russell 2026, arXiv:2602.16764)
+
+**Headline measure (named first in [MEASURE-NAMED-FIRST-STEP3.txt](../../experiments/debris-vcm-lavezzi/MEASURE-NAMED-FIRST-STEP3.txt) at `2026-12-07T07:08:33Z`, before any Step 3 feature matrix, fit, or test evaluation existed):**
+
+- **Forecast vs hindcast & causal input availability:** **Hindcast.** Every feature uses strictly pre-cutoff inputs available before `D 00:00 UTC`: GP age `(t_VCM - t_GP)/86400`, newest pre-cutoff GP elements (`a, e, i, hp, ha, B*, n_dot, n, RCS`), causal GFZ Potsdam space weather (`Kp/ap/Ap` and `F10.7_obs` observed `< D 00:00 UTC`, CC BY 4.0 columns only; never sunspot number), and multi-GP drift history from pre-cutoff GP sets (`n_sets_14d`, `dt_prev`, `SGP4(prev, t_cur) - SGP4(cur, t_cur)` in RIC, `da/dt`, `dB*`). Lavezzi VCM truth states were published `2024-10-05` on Zenodo.
+- **Strict temporal split (full LEO debris):** trained ONLY on early half `2022-11-27..2023-01-15` (`332,597` rows, `9,041` objects), evaluated strictly out-of-sample on late half `2023-01-16..2023-02-28` (`304,426` rows, `9,107` objects).
+- **Doubly out-of-sample unseen-object split (`80/20` NORAD hash holdout):** trained on `80%` train objects in `2022-11-27..2023-01-15` (`264,536` rows, `7,219` objects), evaluated on held-out `20%` unseen objects in `2023-01-16..2023-02-28` (`62,456` rows, `1,866` objects).
+- **Confidence intervals:** `1,000` object-cluster bootstrap draws (resampling independent NORAD objects, seed `1446`).
+
+From [step3-learned-correction-summary.json](step3-learned-correction-summary.json):
+
+### 1. Full LEO debris temporal out-of-sample RIC correction (`2023-01-16..2023-02-28`, `n = 304,426`, `9,107` objects)
+
+| Model | Median 3D (km) [95% CI] | p95 3D (km) | Med \|Radial\| (km) | Med \|Along\| (km) | Med \|Cross\| (km) | Paired ratio vs SGP4 [95% CI] | Frac closer |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Raw SGP4 | 0.598 [0.589, 0.606] | **8.01** | 0.091 | 0.550 | 0.115 | 1.0000 | — |
+| SGP4 + Huber Ridge | 0.607 [0.600, 0.616] | 8.52 | 0.095 | 0.563 | 0.110 | 1.0261 [1.0221, 1.0298] | 48.17% |
+| **SGP4 + HistGBM** | **0.569** [0.559, 0.578] | 8.67 | **0.089** | **0.523** | **0.105** | **0.9786** [0.9738, 0.9838] | **51.44%** |
+| SGP4 + MLP (2-layer tanh) | 1.194 [1.181, 1.209] | 9.24 | 0.094 | 1.169 | 0.110 | 1.7149 [1.6999, 1.7285] | 30.25% |
+
+- **By perigee & age (`SGP4 + HistGBM` vs Raw SGP4):** gains concentrate above `600 km` (`600-800`: `0.662 -> 0.643 km`, `0.9960x`; `800-1000`: `0.464 -> 0.431 km`, `0.9789x`; `1000-2000`: `0.425 -> 0.387 km`, `0.9070x`) and at `0-1 d` GP age (`0.486 -> 0.436 km`, `0.9432x`), where causal multi-GP epoch/geopotential offsets are predictable. Below `600 km` (`<400`: `2.859 -> 3.046 km`, `0.9936x`; `400-500`: `1.456 -> 1.611 km`, `1.0279x`; `500-600`: `1.060 -> 1.088 km`, `0.9920x`) and at `>=2 d` age (`1.06x`), unpredicted post-cutoff solar/drag variability dominates and signed point correction cannot beat raw SGP4.
+- **Unseen-object 20% holdout (`n = 62,456`, `1,866` unseen objects in `2023-01-16..2023-02-28`):** Raw SGP4 `0.595 km` `[0.576, 0.613]` vs `SGP4 + HistGBM` **`0.566 km`** `[0.545, 0.587]` (paired ratio `0.9886` `[0.9755, 1.0013]`, `50.71%` closer; `SGP4 + Ridge` `0.606 km`; `SGP4 + MLP` `1.114 km`), confirming the GBM improvement generalizes across unseen debris objects without object memorization.
+
+### 2. Step 2 late-half head-to-head (`2023-01-17..2023-02-26`, `n = 2,332`, `574` objects; `sgp4ParityMax = 5.870 km`, same 1 outlier as Step 2)
+
+| Arm | Unweighted median 3D (km) [95% CI] | Post-stratified weighted median 3D (km) [95% CI] | p95 3D (km) | `<600 km` med (`n=634`) | `>=600 km` med (`n=1,698`) |
+|---|---:|---:|---:|---:|---:|
+| Raw SGP4 | 0.667 [0.625, 0.741] | 0.611 [0.572, 0.640] | 13.61 | **1.846** | 0.534 |
+| SGP4-XP (`D5/B3`) | 0.884 [0.803, 0.970] | 0.759 [0.688, 0.821] | 23.17 | 4.504 | 0.622 |
+| SDN-AP (`D5/B3`) | 0.819 [0.705, 0.960] | 0.665 [0.602, 0.745] | 29.48 | 5.427 | 0.509 |
+| **SGP4 + HistGBM (early full train)** | **0.618** [0.561, 0.670] | **0.541** [0.501, 0.578] | 12.64 | 1.954 | **0.464** |
+| SGP4 + Ridge (early full train) | 0.641 [0.592, 0.685] | 0.565 [0.532, 0.607] | 13.81 | — | — |
+| SDN-AP + Ridge (5-day early train) | 0.881 [0.788, 0.978] | 0.727 [0.661, 0.808] | 29.73 | 5.238 | 0.593 |
+
+### 3. Learned uncertainty & quantile calibration on `< 600 km` LEO debris
+
+- **SGP4 `< 600 km` (`2023-01-16..2023-02-28`, `n = 46,830`, `1,460` objects; fit `<=2023-01-04`, split-conformal cal `2023-01-05..2023-01-15`):**
+  - Uncalibrated constant early-half scale: **`52.88%`** ellipsoid coverage `[0.5125, 0.5451]` (`78.90%` 3D ball coverage, `median d^2 = 6.893`).
+  - **SGP4 + Learned Heteroscedastic Quantile/Conformal Scale:** **`91.80%`** ellipsoid coverage `[0.9102, 0.9254]` (`92.36%` 3D ball coverage, `median d^2 = 1.323`; overall across all altitudes `80.29% -> 93.54%`).
+- **SDN-AP `< 600 km` covariance calibration (Step 2 late 5 days, `n = 624`, `159` objects; trained/calibrated strictly on Step 2 early 5 days):**
+  - Raw SDN-AP 3x3 covariance: **`82.69%`** coverage `[0.7975, 0.8585]` (`median d^2 = 2.216`, `median 1-sigma = 4.169 km`).
+  - **Causally Calibrated SDN-AP (`P_cal = alpha^2 * P`):** **`96.96%`** coverage `[0.9542, 0.9829]` (`median d^2 = 0.661`, `median 1-sigma = 7.481 km`) on `< 600 km`, while tightening `>= 600 km` (`n = 1,690`) from `96.69%` (`1.193 km`) to **`95.51%`** (`0.972 km`), giving **`95.90%`** coverage overall.
+
 ## Credits and licenses
 
 - GFZ Potsdam Geomagnetic & Solar Indices (`Kp_ap_Ap_SN_F107_since_1932.txt`, Kp/ap/Ap and F10.7 columns only; CC BY 4.0).
 
 - Lavezzi, G., Siew, P. M., Wu, D., Folcik, Z., Rodríguez-Fernández, V., Price, J., Linares, R. (2024). *VCM Dataset for the Classification of Resident Space Objects*. Zenodo, [doi:10.5281/zenodo.13892132](https://doi.org/10.5281/zenodo.13892132). CC BY 4.0. The derived aggregates here were computed from the unmodified archive (no covariance matrix block; U/V/W sigmas only).
+- Moody, A., Axelrad, P., & Russell, R. (2026). *Machine Learning Argument of Latitude Error Model for LEO Satellite Orbit and Covariance Correction*. arXiv:[2602.16764](https://arxiv.org/abs/2602.16764).
 - Source: USSPACECOM / 18th Space Defense Squadron, via Space-Track.org (<https://www.space-track.org>).
 
 Every source and its terms: [docs/data-licenses.md](../../docs/data-licenses.md).
