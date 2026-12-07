@@ -1,0 +1,70 @@
+Preregistered 2026-12-07T22:15:08Z at commit e0c989c713d8cde8f889af68ccb7dac3d4f5f789 (#1444 / #1423), BEFORE writing or running any heavy-tailed / Gaussian-mixture or Student-t covariance evaluation on the 2025 or 2026 FFM test sets.
+
+Prior existing state (already measured before this registration):
+- Fixed-size (`V0_fixed`) and condition-dependent single-Gaussian (`V1`–`V4`) shared-drag covariances (`results/shared-drag-covariance-1444/summary.json`, PR #116):
+  - 2025 24 h rolling (`n=863` single-object errors, `n=1,258` pairs, `b=25` x 10-day blocks, leads 1, 2, 3, 5, 7 d):
+    - ALL 5 single-Gaussian variants (`V0`–`V4`) FAIL the simultaneous NASA Appendix I `chi^2(3)` 50% + 99.7% realism gate:
+      - `V4_geomag_debris_varscale`:
+        - One object: 50% = 0.630..0.705 (FAIL), 90% = 0.878..0.903 (PASS), 99.7% = 0.958..0.982 (FAIL).
+        - Pairs, independent: 50% = 0.791..0.835 (FAIL), 90% = 0.940..0.967 (FAIL), 99.7% = 0.982..1.000.
+        - Pairs, shared: 50% = 0.657..0.733 (FAIL), 90% = 0.868..0.900 (PASS), 99.7% = 0.955..0.975 (FAIL).
+  - Post-hoc tail diagnostics on 2025 24 h errors (`summary.json`):
+    - Quiet-cutoff `s_T` (`Ap_trail2 < 15`): `SD/MAD = 1.207..1.597`, excess kurtosis `+0.921..+7.268` (un-forecasted storms after cutoff).
+    - Leave-one-out residual `r_T`: `SD/MAD = 1.469..1.648`, excess kurtosis `+9.382..+14.029`.
+  - Per `docs/plans/all-source-catalog-pc.md` (#1423): "split into a Gaussian mixture when it stops being an ellipsoid (Horwood, Aristoff and Poore; Poore et al. 2016). Judged by NASA's covariance-realism test."
+
+Data and strict cutoff causality (<= t_cutoff = 00:00 UTC on cutoff day c):
+- Identical FFM datasets, causal geomagnetic/debris features, and rolling causal training split as `MEASURE-NAMED-FIRST-CONDITIONAL.txt`:
+  1. FFM precise-orbit flights:
+     - 2025 (`signed-T.jsonl`): 24 h fits, 262 cutoffs (2025-04-01..2025-12-21), Swarm A/B/C and GRACE-FO 1/2.
+     - 2026 (`signed-P.jsonl`): 24 h and 72 h fits, 51 cutoffs (2026-01-02..2026-02-21), Swarm A/B/C and GRACE-FO 1/2.
+  2. Causal cutoff features known strictly <= t_cutoff = 00:00 UTC on cutoff day c:
+     - `x_geo(c, L) = ln(1.0 + Ap_eff(c, L))`, where `Ap_eff(c, L) = 0.5 * Ap_trail2(c) + 0.5 * Ap_fcst_max(c, L)`.
+     - `x_deb(c) = ln(0.05 + u_deb(c))`, trailing debris drag-error RMS over `x in [c - 4 d, c - 2 d]` at `L_deb = 1` (`OURWAY_CAUSAL=1`).
+     - Standardized causal design vector `x_feat(c) = [1, z(x_geo(c, L)), z(x_deb(c))]` (missing `u_deb` imputed to training mean `0` after training-only z-scoring).
+  3. Rolling causal training rule:
+     - Per period, fit span (`24 h`, `72 h`), and lead `L in {1, 2, 3, 5, 7}` days:
+     - Test cutoff `c` uses ONLY training cutoffs `x` with `day(c) - day(x) >= 8` (`GAP_DAYS = 8`) and `MIN_TRAIN = 20` usable training cutoffs for `s(x)` (>= 3 satellites) and `>= 20` leave-one-out residuals `r = e - B * s_others` (>= 2 other satellites).
+     - Shared-drag covariance propagation for quiet/scale matrices `(C_s, C_r)`:
+       - One object: `C_i = B_i^2 * C_s + C_r`.
+       - Pair independent: `C_rel_ind = C_i + C_j = (B_i^2 + B_j^2) * C_s + 2 * C_r`.
+       - Pair shared: `C_rel_sh = C_i + C_j - 2 * B_i * B_j * C_s = (B_i - B_j)^2 * C_s + 2 * C_r`.
+
+Named causal variants evaluated (zero post-hoc parameter tuning):
+1. `M0_single_gaussian_v4`:
+   - Reference single Gaussian (`V4_geomag_debris_varscale` from #116), `e ~ N(0, C_V4)`.
+   - Evaluated via exact `chi^2(3)` CDF `F_chi2_3(m^2) < p` (equivalently `m^2 < Q3[p]` for `p in {0.50, 0.90, 0.997}`).
+2. `M1_two_comp_gmm_shared`:
+   - 2-component scale-mixture Gaussian preserving shared drag sensitivity:
+     `p(y | x_c) = (1 - w_storm(x_c)) * N(0, C_quiet) + w_storm(x_c) * N(0, k_storm * C_quiet)`.
+   - Strictly causal training on cutoffs `x` with `day(c) - day(x) >= 8`:
+     - Joint cutoff-level 2-component scale-mixture EM (25 iterations, initialized at `C_s_q = 0.5 * C_s_all`, `C_r_q = 0.5 * C_r_all`, `k = 6.0`, `pi = 0.20`) on training `(s_x - mu_s, {r_{x,i} - mu_r})` with effective dimension `d_eff = 2 + 3 = 5` (using `q_cut(x) = q_s(x) + mean_i q_r(x, i)`), clamping `k_storm in [2.0, 50.0]`, `pi in [0.02, 0.50]`, and blending `0.02 * C_all` if near-singular to guarantee positive definiteness.
+     - Causal L2-regularized logistic regression (`lambda = 2.0` on `[z(x_geo), z(x_deb)]`, unpenalized intercept) fitted to training posterior storm responsibilities `gamma_x in (0, 1)`, predicting `w_storm(x_c) = clip(sigmoid(beta' x_feat(c)), 0.02, 0.80)`.
+   - Evaluation: Exact 3D highest-density / radial-shell PIT:
+     `u = (1 - w_storm(x_c)) * F_chi2_3(q) + w_storm(x_c) * F_chi2_3(q / k_storm)`, where `q = y' C_quiet^{-1} y`; inside `p`-HDR iff `u < p`.
+3. `M2_student_t_shared`:
+   - Multivariate Student-t `t_nu(0, Sigma)` with shared cutoff-level inverse-gamma scale `tau_x ~ Inv-Gamma(nu/2, nu/2)`, preserving `Sigma_i = B_i^2 * Sigma_s + Sigma_r`, `Sigma_ind`, and `Sigma_sh`.
+   - Strictly causal training on cutoffs `x` with `day(c) - day(x) >= 8`:
+     - Joint cutoff-level Student-t ECM (25 iterations, initialized at `Sigma_s = C_s_all`, `Sigma_r = C_r_all`, `nu = 5.0`, `d_eff = 5`):
+       E-step `u_x = (nu + 5) / (nu + q_s(x) + mean_i q_r(x, i))`, M-step precision-weighted `Sigma_s, Sigma_r`, CM-step maximizing the exact observed-data 5-DOF Student-t log-likelihood over `nu in [2.2, 50.0]` via 1D grid + golden-section search.
+   - Evaluation: Exact Mahalanobis `F(3, nu)` CDF / exact 3D Student-t HDR:
+     `u = I_{q / (q + nu)}(3/2, nu/2)` where `q = y' Sigma^{-1} y`; inside `p`-HDR iff `u < p` (equivalently `q / 3 < F_{3, nu}^{-1}(p)`).
+   - Equivalent 3-component GMM approximation for collision probability `Pc`:
+     3-point generalized Gauss-Laguerre quadrature (`alpha = nu/2 - 1`) via Golub-Welsch `3x3` Jacobi eigendecomposition giving weights `w_m` and scale multipliers `k_m = nu / (2 * s_m)`, `sum_{m=1}^3 w_m N(0, k_m * Sigma)`.
+4. `M3_gmm_cond_varscale`:
+   - Condition-dependent `V4` variance scale combined with 2-component quiet/storm GMM:
+     - Compute causal `V4` variance scales `sc_s(x), sc_r(x) in [0.1, 25.0]` from training ridge regression on `x_feat`.
+     - De-scale centered training vectors: `s_tilde(x) = (s_x - mu_s) / sqrt(sc_s(x))`, `r_tilde(x, i) = (r_{x,i} - mu_r) / sqrt(sc_r(x))`.
+     - Fit the exact same 2-component scale-mixture EM + causal logistic regression `w_storm(x_c)` on `(s_tilde, r_tilde)` to obtain `(C_s_tilde_q, C_r_tilde_q, k_unfcst, w_storm(x_c))`.
+     - At test cutoff `c`, set `C_s_q(c) = sc_s(c) * C_s_tilde_q`, `C_r_q(c) = sc_r(c) * C_r_tilde_q`, and evaluate exact radial-shell PIT `u = (1 - w_storm(x_c)) * F_chi2_3(q) + w_storm(x_c) * F_chi2_3(q / k_unfcst) < p`.
+
+Headline measure, realism gate, and decision rule:
+- Measure: Fraction of test errors falling inside the exact predictive `50%`, `90%`, and `99.7%` highest-density credible regions (PIT `u < p` for `p in {0.500, 0.900, 0.997}`), which coincides with `chi^2(3)` for `M0`, exact `F(3, nu)` HDR for `M2`, and exact proportional-scale 2-component mixture HDR for `M1` and `M3`.
+- Confidence intervals and effective sample size: 95% CI from 10-day calendar-block cluster bootstrap (`BLOCK_DAYS = 10`, `2000` draws, seed `1444`), reporting `n` and `effectiveBlocks`.
+- Pass criterion in 2025 rolling test (24 h fits, `n=863` single-object, `n=1,258` pairs, `b=25` blocks):
+  - A variant PASSES the realism gate iff:
+    (a) `oneObject` passes all 3 levels (95% CI contains `0.500`, `0.900`, `0.997`) at every lead `L in {1, 2, 3, 5, 7}`, AND
+    (b) `pairsShared` passes all 3 levels at every lead `L in {1, 2, 3, 5, 7}` (while `pairsIndependent` fails at `50%` with fraction > 0.50 at days 2, 3, 5, 7).
+  - Any level or lead failing its 95% CI is reported honestly as FAIL with exact fractions and direction.
+- Regime transfer (`2026 -> 2025` and `2025 -> 2026`, 24 h fits) and `2026` rolling (`24 h` and `72 h`, ~3 blocks, non-gating) are reported for every variant.
+- Worked-example 2D encounter-plane collision probability (`Pc`, 10 m hard-body radius, day 3 `24 h` fits, `GRACE-FO 1 ~ Swarm B` similar-drag vs `GRACE-FO 1 ~ Swarm A` ~2.5x-drag at crossing angles `30, 90, 150` deg and miss distances `0.1, 0.5, 2.0` km, evaluated at median causal `2025` / `2026` cutoff conditions using `2025`-trained models) compares independent vs shared `M0` (`V4`), `M1` (2-comp GMM), `M2` (exact bivariate Student-t integral AND 3-component Gauss-Laguerre GMM approximation), and `M3` (cond-varscale GMM).

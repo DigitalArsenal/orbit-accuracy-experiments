@@ -1,0 +1,34 @@
+{
+  "issue": "DigitalArsenal/spacedatanetwork-stack#1444",
+  "parentIssue": "DigitalArsenal/spacedatanetwork-stack#1423",
+  "test": "heavy-tailed-gmm-student-t-shared-drag-realism",
+  "namedFirstUtc": "2026-12-07T22:15:08Z",
+  "preregistrationCommit": "4305351f6072bf5286e22d57c0f1b5b43726c859",
+  "periods": {
+    "2025": [
+      "2025-04-01",
+      "2025-12-21"
+    ],
+    "2026": [
+      "2026-01-02",
+      "2026-02-21"
+    ]
+  },
+  "scripts": {
+    "MEASURE-NAMED-FIRST-MIXTURE.txt": "935062540fa9951be413d91584c4d92eed914d2fcd1f38b1498af22b32325f7f",
+    "evaluate_mixture.py": "ed24b75891046cbcb8a0906a92501604dd4afc1779a8c4f6fcf29b6774e721c7"
+  },
+  "outputs": {
+    "mixture-summary.json": "1bd76cf3466964a1887e551660613ad003e8dcce04e23265613228b5f1b3fb70",
+    "MIXTURE-README.md": "041229623f084d6193d1ba561451edd9e3e65f7808d635f564c980b35dc0f714"
+  },
+  "inputProvenance": {
+    "signed-P.jsonl": "09302760044dc4d4ffffffccb332a526de80488dc01cad39879579e449279a67",
+    "signed-T.jsonl": "6b63c5f915060ca5c679d7eafa0b422c8490d617cb5c27022004a826cec8d189",
+    "drivers-P.json": "5197cfeee5d3a46a36a2b8b23bbde09c60507d5a534ed2b464b52837aaca69e5",
+    "drivers-T.json": "77bfcd97e4324cc1ac01507d48787de1a263fbba35875936778225cc29ba8dce",
+    "ourway-P-causal.npz": "6c67cf43fcdf0250b4077aa90dd1cd3cd83a83a976f0b0d95eb0bd017b53a073",
+    "ourway-T-causal.npz": "8dc5a468bf92d0b72366c8dee361644636b429d4dad75989c8fc55a96abe0159",
+    "Kp_ap_Ap_SN_F107_since_1932.txt.gz": "cd6d2ecc658249d7672d5f7130f655caaf7a097742483464430def4c65ed10e7"
+  }
+}
