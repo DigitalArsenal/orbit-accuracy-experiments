@@ -1,0 +1,31 @@
+Named 2026-12-07T07:29:22Z, before any 2026-06-01..2026-07-30 FFM flight, driver dump, debris extraction, or target scoring exists (#1445 fourth registered test, band-height replication):
+
+What is tested:
+The candidate variant that held at band height in 2026-01..02 and 2025-04..12 and stayed a candidate after the 695 km Sentinel-1 test: the 350-450 km band's fractional density error from public debris and rocket-body GP sets, with no learned scale (k = 1), unlagged and fully causal. It is the median over the band's objects of each object's decay error divided by its own predicted drag displacement from its 24 h public-set fit at cutoff c. That median is multiplied by the target's own predicted drag displacement from its 24 h public-set fit at cutoff c, and the product is subtracted from the target's FFM 24 h-fit along-track error.
+
+This is a NOWCAST, not forecast skill:
+At lead day d, the band signal uses debris and rocket-body GP sets published up to c + d + 6 h. It removes the shared atmospheric drift built up since an object's last observation; it does not predict future atmosphere beyond the latest observations.
+
+Data (strictly unused in #1445 so far; zero stored FFM flights exist for this period):
+- Targets (band height ~420-510 km): Swarm A (39452), Swarm B (39451), Swarm C (39453), GRACE-FO 1 (43476), and GRACE-FO 2 (43477).
+- Period & cutoffs: 60 daily cutoffs (00:00 UTC) from 2026-06-01 through 2026-07-30 (so cutoff + 5 d <= 2026-08-04, within all truth files). Earlier #1445 runs used 2025-04-01..2025-12-21, 2026-01-02..2026-02-21, and Sentinel-1 2026-02-22..2026-05-31; there is zero overlap.
+- Target 24 h FFM flights: generated fresh with propagator/ffm 2.2.0 and analysis/estimation 0.7.0 under setting L70S (24 h fit arc thinned to 300 s grid, sigmaM = 10, NRLMSISE-00 on as-issued weatherAt(D0, 72) rows), flown through lead day 5 (hours 1..120) and scored in the truth RTN frame against ESA SW_OPER_SP3[ABC]COM_2__ (Swarm A/B/C) and GFZ ISDC GFZOP_RSO_L6[45]_ (GRACE-FO 1/2).
+- Element sets: Space-Track public GP history filed by creation date (gp_history/by-creation/2026/2026-05-25..2026-08-05), selecting DEBRIS and ROCKET BODY with perigee 250-700 km and eccentricity < 0.01 (no Starlink), plus the five targets, keeping the earliest-created version per (norad, EPOCH).
+- Drivers: NRLMSISE-00 (pymsis version 0, daily Ap) driven by FFM's own as-issued weatherAt(D0, 72) rows for each cutoff.
+- When the data was available:
+  - In the primary (fully causal, OURWAY_CAUSAL=1), at lead day d every debris step (object admission, burn screen mresL < 0.15 km, truth a(t), position reference) uses only GP sets with CREATION_DATE <= c + d + 6 h.
+  - The targets' FFM 24 h fits use precise orbits up to cutoff c (which arrive days later in operations, identical to tests 1-3) and as-issued weather at c.
+  - Precise orbits after c are used only to score.
+
+Fixed parameters & measures (named before any result):
+- Primary (decides verdict): 350-450 km mean altitude band ((perigee + apogee)/2), no learned scale (k = 1), unlagged, fully causal (OURWAY_CAUSAL=1), burn screen mresL < 0.15 km, B > 0, at least 15 debris/rocket-body objects per cutoff. Metric is RMS(FFM_along_track_error - correction) / RMS(FFM_along_track_error) at lead days 3 and 5 for each target with >= 15 usable cutoffs.
+- Also reported (fixed now, secondary sensitivities):
+  - First-principles checks: (i) each target's 24 h drag B fitted from public sets vs FFM's DRAG_AREA_OVER_MASS (median ratio & correlation); (ii) correlation of each target's error rebuilt from public sets against its real FFM along-track error.
+  - Primary variant at lead days 1 and 2.
+  - Fixed lagged causal variant: signal 1-2 days older (day 3 from day 2, day 5 from day 3) in 350-450 km.
+  - 450-550 km band (no scale, causal) and look-ahead variant (OURWAY_CAUSAL=0, as in runs 1-2).
+- Confidence intervals & effective sample size: 10-day calendar block bootstrap (BLOCK_DAYS = 10, 2,000 draws, seed 14453) to account for overlapping 24 h fit + 5 d forecast windows. Effective sample size is ~6 10-day blocks across the 60 cutoffs.
+
+Pass / Fail Decision Criterion:
+- Replicates (Confirmed): for the primary measure (350-450 km, no scale, unlagged causal) at BOTH days 3 and 5, the 95% 10-day block bootstrap interval lies strictly below 1.0 (upper bound < 1.0) for EVERY target with >= 15 usable cutoffs.
+- Refuted (Does Not Replicate): otherwise (if any target with >= 15 usable cutoffs fails upper bound < 1.0 at day 3 or day 5).
