@@ -1,0 +1,340 @@
+{
+  "schema": "ca-orbpro-speedup-1",
+  "generatedUtc": "2026-12-07T23:02:45.026Z",
+  "dataPolicy": "non-Space-Track public CelesTrak inputs only (#1745)",
+  "host": {
+    "model": "Apple M3 Ultra",
+    "cpus": 28,
+    "platform": "darwin 25.3.0",
+    "node": "v25.4.0",
+    "loadavgStart": [
+      15.78,
+      17.21,
+      19.07
+    ],
+    "loadavgEnd": [
+      20.81,
+      18.68,
+      19
+    ]
+  },
+  "artifacts": {
+    "after": {
+      "conjunctionAssessmentVersion": "0.20.2",
+      "conjunctionAssessmentWasmSha256": "f6012c74326dfc29b354ad07f61d9e816cc48d53a5ab7280c131654e8ba3ec33",
+      "sdnApVersion": "0.7.17",
+      "sdnApWasmSha256": "a3dbc7e728c4111ae512894b56d61329bbfce9e028c730af58a8a1482ba149aa",
+      "orbproIntegration": "@orbpro/integration/conjunction-assessment (OrbPro#263/#267 zero-copy Float64 + screenSampledCatalog)"
+    },
+    "before": {
+      "conjunctionAssessmentVersion": "0.19.3",
+      "conjunctionAssessmentWasmSha256": "a4dae8660acc5ac60261ceaaec049a25145d721d8f18fd767c73aaa4c01a0a57",
+      "sdnApVersion": "0.7.8",
+      "sdnApWasmSha256": "e918dac7a76c7c5113b9786012de26cd4cb9eeaf9fae344cac9a0a7ef07a5584"
+    }
+  },
+  "sampledFarPairsParity": {
+    "fixture": "sampled-far-pairs (CelesTrak GP 702 objects, 24h)",
+    "sampler": "propagator/sgp4@1.6.2",
+    "objects": 702,
+    "zeroCopyBitIdentical": true,
+    "referenceParity": [
+      {
+        "primary": 25544,
+        "thresholdKm": 15,
+        "events": 6,
+        "exactReferenceMatch": true,
+        "elapsedMs": 172.9,
+        "prepareMs": 83.9,
+        "screenMs": 59.7
+      },
+      {
+        "primary": 25544,
+        "thresholdKm": 50,
+        "events": 194,
+        "exactReferenceMatch": true,
+        "elapsedMs": 66.2,
+        "prepareMs": 41.6,
+        "screenMs": 20.5
+      },
+      {
+        "primary": 49411,
+        "thresholdKm": 15,
+        "events": 46,
+        "exactReferenceMatch": true,
+        "elapsedMs": 53.5,
+        "prepareMs": 37.1,
+        "screenMs": 11.8
+      },
+      {
+        "primary": 49411,
+        "thresholdKm": 50,
+        "events": 352,
+        "exactReferenceMatch": true,
+        "elapsedMs": 64.4,
+        "prepareMs": 33.6,
+        "screenMs": 26.3
+      },
+      {
+        "primary": 5054,
+        "thresholdKm": 15,
+        "events": 1,
+        "exactReferenceMatch": true,
+        "elapsedMs": 62.3,
+        "prepareMs": 35.7,
+        "screenMs": 22.2
+      },
+      {
+        "primary": 5054,
+        "thresholdKm": 50,
+        "events": 5,
+        "exactReferenceMatch": true,
+        "elapsedMs": 61.1,
+        "prepareMs": 33.1,
+        "screenMs": 25.1
+      }
+    ],
+    "allVsAll15km": {
+      "before": {
+        "caVersion": "0.19.3",
+        "encodeMs": 132.1,
+        "prepareMs": 662.7,
+        "screenMs": 136974.2,
+        "totalMs": 137770.2,
+        "events": 1359
+      },
+      "after": {
+        "caVersion": "0.20.2",
+        "encodeMs": 3.5,
+        "prepareMs": 83.2,
+        "screenMs": 220,
+        "totalMs": 307.1,
+        "events": 1359
+      },
+      "speedupVsBefore": 448.55,
+      "eventParityExact": true
+    }
+  },
+  "celestrakSupGpBenchmark": {
+    "inputAvailability": "available",
+    "source": "CelesTrak Supplemental GP archive (no Space-Track data)",
+    "uniqueObjects": 12756,
+    "groupCounts": {
+      "ast": 13,
+      "cpf": 180,
+      "css": 28,
+      "eumetsat": 10,
+      "glonass": 24,
+      "gps": 32,
+      "intelsat": 120,
+      "iridium": 80,
+      "iss": 60,
+      "kuiper": 391,
+      "oneweb": 651,
+      "orbcomm": 6,
+      "planet": 120,
+      "ses": 68,
+      "starlink": 11217,
+      "telesat": 14
+    },
+    "ladder24h": [
+      {
+        "requestedObjects": 500,
+        "validObjects": 500,
+        "batches": 1,
+        "after": {
+          "apSampleMs": 275.1,
+          "encodeMs": 20.6,
+          "prepareMs": 62,
+          "screenMs": 106.1,
+          "caTotalMs": 189.2,
+          "endToEndMs": 464.2,
+          "events": 33,
+          "pairsScreened": 124749,
+          "kdCandidates": 1456,
+          "tcaRefined": 16
+        },
+        "before": {
+          "sampled30mBoxed": {
+            "caVersion": "0.19.3",
+            "encodeMs": 90.8,
+            "prepareMs": 443.5,
+            "screenMs": 41840.7,
+            "caTotalMs": 42375.6,
+            "events": 33,
+            "caSpeedup": 224.01,
+            "eventRecallMatch": true
+          },
+          "chebPrw4h": {
+            "caVersion": "0.19.3",
+            "apVersion": "0.7.8",
+            "propMs": 209.7,
+            "packMs": 203.4,
+            "prepareMs": 59.2,
+            "screenMs": 219.3,
+            "totalMs": 691.5,
+            "events": 33,
+            "caSpeedup": 2.55,
+            "endToEndSpeedup": 1.49,
+            "eventRecallMatch": true
+          },
+          "sgp4ScreenCatalog6h": {
+            "caVersion": "0.19.3",
+            "prepareMs": 6.3,
+            "screenMs": 337.2,
+            "totalMs": 343.5,
+            "events": 33,
+            "caSpeedup": 1.82,
+            "eventRecallMatch": true
+          }
+        }
+      },
+      {
+        "requestedObjects": 1000,
+        "validObjects": 1000,
+        "batches": 1,
+        "after": {
+          "apSampleMs": 519.2,
+          "encodeMs": 21.5,
+          "prepareMs": 152.9,
+          "screenMs": 260.6,
+          "caTotalMs": 435.6,
+          "endToEndMs": 954.7,
+          "events": 106,
+          "pairsScreened": 499499,
+          "kdCandidates": 1803,
+          "tcaRefined": 341
+        },
+        "before": {
+          "sampled30mBoxed": null,
+          "chebPrw4h": {
+            "caVersion": "0.19.3",
+            "apVersion": "0.7.8",
+            "propMs": 332.1,
+            "packMs": 280.7,
+            "prepareMs": 98.7,
+            "screenMs": 469.4,
+            "totalMs": 1180.8,
+            "events": 106,
+            "caSpeedup": 1.95,
+            "endToEndSpeedup": 1.24,
+            "eventRecallMatch": true
+          },
+          "sgp4ScreenCatalog6h": {
+            "caVersion": "0.19.3",
+            "prepareMs": 6.7,
+            "screenMs": 657.4,
+            "totalMs": 664.1,
+            "events": 106,
+            "caSpeedup": 1.52,
+            "eventRecallMatch": true
+          }
+        }
+      },
+      {
+        "requestedObjects": 2000,
+        "validObjects": 2000,
+        "batches": 1,
+        "after": {
+          "apSampleMs": 1004.9,
+          "encodeMs": 36.3,
+          "prepareMs": 614,
+          "screenMs": 621.6,
+          "caTotalMs": 1272.8,
+          "endToEndMs": 2277.7,
+          "events": 377,
+          "pairsScreened": 1998999,
+          "kdCandidates": 7446,
+          "tcaRefined": 2467
+        },
+        "before": {
+          "sampled30mBoxed": null,
+          "chebPrw4h": null,
+          "sgp4ScreenCatalog6h": null
+        }
+      },
+      {
+        "requestedObjects": 4000,
+        "validObjects": 3999,
+        "batches": 4,
+        "after": {
+          "apSampleMs": 1935.6,
+          "encodeMs": 102,
+          "prepareMs": 2310.4,
+          "screenMs": 3752.8,
+          "caTotalMs": 6169.7,
+          "endToEndMs": 8105.2,
+          "events": 3497,
+          "pairsScreened": 9792355,
+          "kdCandidates": 40439,
+          "tcaRefined": 28261
+        },
+        "before": {
+          "sampled30mBoxed": null,
+          "chebPrw4h": null,
+          "sgp4ScreenCatalog6h": null
+        }
+      },
+      {
+        "requestedObjects": 8000,
+        "validObjects": 7999,
+        "batches": 11,
+        "after": {
+          "apSampleMs": 3917.5,
+          "encodeMs": 419.6,
+          "prepareMs": 1538.5,
+          "screenMs": 15876.8,
+          "caTotalMs": 17853.4,
+          "endToEndMs": 21770.9,
+          "events": 11123,
+          "pairsScreened": 42778133,
+          "kdCandidates": 153675,
+          "tcaRefined": 122476
+        },
+        "before": {
+          "sampled30mBoxed": null,
+          "chebPrw4h": null,
+          "sgp4ScreenCatalog6h": null
+        }
+      },
+      {
+        "requestedObjects": 12756,
+        "validObjects": 12755,
+        "batches": 22,
+        "after": {
+          "apSampleMs": 6290.3,
+          "encodeMs": 1159.9,
+          "prepareMs": 3713,
+          "screenMs": 36774.6,
+          "caTotalMs": 41691.4,
+          "endToEndMs": 47981.6,
+          "events": 45744,
+          "pairsScreened": 108313969,
+          "kdCandidates": 555810,
+          "tcaRefined": 480021
+        },
+        "before": {
+          "sampled30mBoxed": null,
+          "chebPrw4h": null,
+          "sgp4ScreenCatalog6h": null
+        }
+      }
+    ],
+    "fullCatalog5d": {
+      "objects": 12756,
+      "days": 5,
+      "thresholdKm": 5,
+      "coarseStepSec": 60,
+      "apSampleMs": 31821.2,
+      "encodeMs": 13180.7,
+      "prepareMs": 20807.7,
+      "screenMs": 195577.2,
+      "caTotalMs": 229565.6,
+      "endToEndMs": 261386.9,
+      "events": 602473,
+      "pairsScreened": 108313969,
+      "kdCandidates": 4069244,
+      "tcaRefined": 3613000
+    }
+  }
+}
