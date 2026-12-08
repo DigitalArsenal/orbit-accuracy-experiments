@@ -1,0 +1,34 @@
+{
+  "issue": "DigitalArsenal/spacedatanetwork-stack#1444",
+  "parentIssue": "DigitalArsenal/spacedatanetwork-stack#1423",
+  "test": "factorized-separate-tail-shared-drag-realism",
+  "namedFirstUtc": "2026-12-08T07:18:03Z",
+  "preregistrationCommit": "c5b79cd0614a84c8473e626ea5005e2bc9661f47",
+  "periods": {
+    "2025": [
+      "2025-04-01",
+      "2025-12-21"
+    ],
+    "2026": [
+      "2026-01-02",
+      "2026-02-21"
+    ]
+  },
+  "scripts": {
+    "MEASURE-NAMED-FIRST-FACTORIZED.txt": "2b37c4837e298a6b20214fa392ee9ec9a0f45d03a6d96af519396de9db69e642",
+    "evaluate_factorized.py": "fb3fcf0e38589e7d803a3d601e42b4645969bc8b6012449c1dee6a7d9cccfd22"
+  },
+  "outputs": {
+    "factorized-summary.json": "0d0ed63777bc5ad4e9474312df9199405e234d9fe6029d7fb0ca05af2b71beee",
+    "FACTORIZED-README.md": "ef8ef27781361624bbf0b93eddcd307497bc7431d47def91efdb5307312533cc"
+  },
+  "inputProvenance": {
+    "signed-P.jsonl": "09302760044dc4d4ffffffccb332a526de80488dc01cad39879579e449279a67",
+    "signed-T.jsonl": "6b63c5f915060ca5c679d7eafa0b422c8490d617cb5c27022004a826cec8d189",
+    "drivers-P.json": "5197cfeee5d3a46a36a2b8b23bbde09c60507d5a534ed2b464b52837aaca69e5",
+    "drivers-T.json": "77bfcd97e4324cc1ac01507d48787de1a263fbba35875936778225cc29ba8dce",
+    "ourway-P-causal.npz": "6c67cf43fcdf0250b4077aa90dd1cd3cd83a83a976f0b0d95eb0bd017b53a073",
+    "ourway-T-causal.npz": "8dc5a468bf92d0b72366c8dee361644636b429d4dad75989c8fc55a96abe0159",
+    "Kp_ap_Ap_SN_F107_since_1932.txt.gz": "cd6d2ecc658249d7672d5f7130f655caaf7a097742483464430def4c65ed10e7"
+  }
+}
