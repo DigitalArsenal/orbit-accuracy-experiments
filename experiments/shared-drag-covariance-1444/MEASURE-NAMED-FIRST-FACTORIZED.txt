@@ -1,0 +1,59 @@
+Preregistered 2026-12-08T07:25:00Z at commit 1f806ce2 (#1444 / #1423), BEFORE writing or running any factorized separate-tail covariance evaluation on the 2025 or 2026 FFM test sets.
+
+Prior existing state (already measured before this registration):
+- Fixed-size (`V0_fixed`), condition-dependent single-Gaussian (`V1`–`V4`, PR #116), and single-tail heavy-tailed (`M1`–`M3`, PR #117, `results/shared-drag-covariance-1444/mixture-summary.json`):
+  - 2025 24 h rolling (`n=863` single-object errors, `n=1,258` pairs, `b=25` x 10-day blocks, leads 1, 2, 3, 5, 7 d):
+    - `M0_single_gaussian_v4` (`V4`): fails 50% (0/5) and 99.7% (0/5) on both `oneObject` and `pairsShared`.
+    - `M2_student_t_shared` (tied `nu=2.75–3.97` across `s` and `r`): solves 99.7% (`4/5` `oneObject`, `5/5` `pairsShared`) and 90% (`5/5` both) and `oneObject` 50% (`4/5`), leaving ONLY `pairsShared` 50% slightly high (`0.559–0.613`, `0/5`).
+  - Why `pairsShared` 50% stayed slightly high under `M2_student_t_shared`:
+    - `r_T` has heavier tails (excess kurtosis `+9.38..+14.03`, `SD/MAD = 1.47..1.65`) than the shared atmospheric mode `s_T` (`+0.50..+7.27`). Tying one latent tail parameter `nu` across `(s, r)` forces `Sigma_r` to absorb `s_T`'s lighter tail, leaving the residual core slightly too wide for similar-drag pairs where `(b_1 - b_2)^2 * Sigma_s` is small and `2 * Sigma_r` dominates.
+
+Data and strict cutoff causality (<= t_cutoff = 00:00 UTC on cutoff day c):
+- Identical FFM datasets, causal geomagnetic/debris features, and rolling causal training split as `MEASURE-NAMED-FIRST-CONDITIONAL.txt` and `MEASURE-NAMED-FIRST-MIXTURE.txt`:
+  1. FFM precise-orbit flights:
+     - 2025 (`signed-T.jsonl`): 24 h fits, 262 cutoffs (2025-04-01..2025-12-21), Swarm A/B/C and GRACE-FO 1/2.
+     - 2026 (`signed-P.jsonl`): 24 h and 72 h fits, 51 cutoffs (2026-01-02..2026-02-21), Swarm A/B/C and GRACE-FO 1/2.
+  2. Causal cutoff features known strictly <= t_cutoff = 00:00 UTC on cutoff day c:
+     - `x_geo(c, L) = ln(1.0 + Ap_eff(c, L))`, where `Ap_eff(c, L) = 0.5 * Ap_trail2(c) + 0.5 * Ap_fcst_max(c, L)`.
+     - `x_deb(c) = ln(0.05 + u_deb(c))`, trailing debris drag-error RMS over `x in [c - 4 d, c - 2 d]` at `L_deb = 1` (`OURWAY_CAUSAL=1`).
+     - Standardized causal design vector `x_feat(c) = [1, z(x_geo(c, L)), z(x_deb(c))]` (missing `u_deb` imputed to training mean `0` after training-only z-scoring).
+  3. Rolling causal training rule:
+     - Per period, fit span (`24 h`, `72 h`), and lead `L in {1, 2, 3, 5, 7}` days:
+     - Test cutoff `c` uses ONLY training cutoffs `x` with `day(c) - day(x) >= 8` (`GAP_DAYS = 8`) and `MIN_TRAIN = 20` usable training cutoffs for `s(x)` (>= 3 satellites) and `>= 20` leave-one-out residuals `r = e - B * s_others` (>= 2 other satellites).
+
+Named causal variants evaluated (zero post-hoc parameter tuning):
+0. `M2_student_t_shared` (tied-tail reference from #117):
+   - Joint 5-DOF Student-t ECM `t_nu(0, Sigma)` with one shared tail `nu` across `(s, r)`.
+1. `M4_factorized_t_shared`:
+   - Factorized separate-tail Student-t model with independent latent scales for the shared atmospheric drag mode `s ~ Student-t(nu_s, Sigma_s)` (`d_s = 2` in `[R, T]`) and the object-specific residual `r_i ~ Student-t(nu_r, Sigma_r)` (`d_r = 3` in `[R, T, N]`).
+   - Strictly causal training on cutoffs `x` with `day(c) - day(x) >= 8`:
+     - Shared-mode ECM (`25` iterations, initialized at `Sigma_s = C_{s,all}`, `nu_s = 5.0`, `d_s = 2`) on centered training `dS`:
+       E-step `u_s(x) = (nu_s + 2) / (nu_s + q_s(x))`, M-step `Sigma_{s,2x2} = (dS^T diag(u_s) dS) / N_c` (with `0.98/0.02` PD blend fallback), CM-step maximizing exact 2-DOF Student-t log-likelihood over `nu_s in [2.2, 50.0]` via grid + golden-section search.
+     - Residual ECM (`25` iterations, initialized at `Sigma_r = C_{r,all}`, `nu_r = 5.0`, `d_r = 3`) on centered training leave-one-out `dR`:
+       E-step `u_r(k) = (nu_r + 3) / (nu_r + q_r(k))`, M-step `Sigma_r = (dR^T diag(u_r) dR) / N_r` (with `0.98/0.02` PD blend fallback), CM-step maximizing exact 3-DOF Student-t log-likelihood over `nu_r in [2.2, 50.0]` via grid + golden-section search.
+   - Exact 2-factor Gauss-Laguerre quadrature (`3x3 = 9`-component GMM):
+     - 3-point generalized Gauss-Laguerre `(w_s[a], k_s[a])` for `nu_s` and `(w_r[b], k_r[b])` for `nu_r`, giving 9 components with weights `w_{a,b} = w_s[a] * w_r[b]`:
+       - One object `e_i = b_i*s + r_i`: `C_{a,b} = b_i^2 * k_s[a] * Sigma_s + k_r[b] * Sigma_r`.
+       - Pair independent: `C_{a,b} = (b_1^2 + b_2^2) * k_s[a] * Sigma_s + 2 * k_r[b] * Sigma_r`.
+       - Pair shared `e_1 - e_2 = (b_1 - b_2)*s + (r_1 - r_2)`: `C_{a,b} = (b_1 - b_2)^2 * k_s[a] * Sigma_s + 2 * k_r[b] * Sigma_r`.
+   - Evaluation (exact 3D HDR / radial PIT calibration at `50%`, `90%`, `99.7%`):
+     - For `p(y) = sum_{m=1}^9 w_m N(y; 0, C_m)` and observed error `y_obs`, `p_0 = p(y_obs)`, compute exact 3D highest-density region probability
+       `u_HDR = P_{Y ~ p}(p(Y) >= p_0) = (1 / (4*pi)) * integral_{S^2} [ sum_m w_m |C_m|^{-1/2} q_m(omega)^{-3/2} F_{chi^2_3}(r_*(omega)^2 q_m(omega)) ] dOmega`,
+       where `q_m(omega) = omega^T C_m^{-1} omega` and `r_*(omega) > 0` solves `p(r_*(omega) * omega) = p_0`, evaluated deterministically by antipodal-symmetric spherical Fibonacci quadrature over the unit hemisphere (`N_dir = 64` hemisphere directions, safeguarded bisection to `< 1e-10`). Inside `p`-HDR iff `u_HDR < p`.
+2. `M5_factorized_gmm_cond`:
+   - Same factorized separate-tail `(s, r)` model with causal `V4` condition-dependent variance scale `sc_s(c) = clip(exp(clip(x_c^T beta_s, -10, 10)) * calib_s, 0.1, 25.0)` on `Sigma_s`:
+     - Fit causal `V4` log-linear ridge regression `(beta_s, calib_s)` on training `q_s(x) = 0.5 * dS_x^T C_{s,all}^{-1} dS_x` using `x_feat(x)`.
+     - De-scale centered training shared modes: `dS_tilde(x) = dS(x) / sqrt(sc_s(x))`.
+     - Fit separate `s`-only Student-t ECM (`d_s = 2`) on `dS_tilde` to obtain `(Sigma_{s,tilde}, nu_s)`, and separate `r`-only Student-t ECM (`d_r = 3`) on `dR` to obtain `(Sigma_r, nu_r)`.
+     - At test cutoff `c`, set `Sigma_s(c) = sc_s(c) * Sigma_{s,tilde}`, `Sigma_r(c) = Sigma_r`, build the exact `3x3 = 9`-component Gauss-Laguerre GMM, and evaluate exact 3D HDR / PIT calibration at `50%`, `90%`, `99.7%`.
+
+Headline measure, realism gate, and decision rule:
+- Measure: Fraction of test errors falling inside the exact predictive `50%`, `90%`, and `99.7%` highest-density credible regions (`u_HDR < p` for `p in {0.500, 0.900, 0.997}`).
+- Confidence intervals and effective sample size: 95% CI from 10-day calendar-block cluster bootstrap (`BLOCK_DAYS = 10`, `2000` draws, seed `1444`), reporting `n` and `effectiveBlocks`.
+- Pass criterion in 2025 rolling test (24 h fits, `n=863` single-object, `n=1,258` pairs, `b=25` blocks):
+  - A variant PASSES the realism gate iff:
+    (a) `oneObject` passes all 3 levels (95% CI contains `0.500`, `0.900`, `0.997`) at every lead `L in {1, 2, 3, 5, 7}`, AND
+    (b) `pairsShared` passes all 3 levels at every lead `L in {1, 2, 3, 5, 7}` (while `pairsIndependent` fails at `50%` with fraction > 0.50 at days 2, 3, 5, 7).
+  - Any level or lead failing its 95% CI is reported honestly as FAIL with exact fractions and direction.
+- Regime transfer (`2026 -> 2025` and `2025 -> 2026`, 24 h fits) and `2026` rolling (`24 h` and `72 h`, ~3 blocks, non-gating) are reported for every variant.
+- Worked-example 2D encounter-plane collision probability (`Pc`, 10 m hard-body radius, day 3 `24 h` fits, `GRACE-FO 1 ~ Swarm B`, `GRACE-FO 1 ~ Swarm A`, and `GRACE-FO 1 ~ 2.5x_drag_object` at crossing angles `30, 90, 150` deg and miss distances `0.1, 0.5, 2.0` km, evaluated at median causal `2025` cutoff conditions using `2025`-trained models) compares `M2_student_t_shared` vs `M4_factorized_t_shared` and `M5_factorized_gmm_cond`, reporting exact 2-factor continuous Student-t `Pc` (via `16x16` Gauss-Laguerre quadrature) alongside the `3x3 = 9`-component Gauss-Laguerre GMM `Pc`.
