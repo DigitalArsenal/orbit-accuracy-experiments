@@ -358,8 +358,8 @@ async function main() {
     const closerXp = rows.filter((r) => r.eOp < r.eXp).length;
     const branches = {};
     for (const r of rows) {
-      const m = /branch=([^\s;]+)/.exec(r.reason);
-      const br = m ? m[1] : (r.reason || 'unknown');
+      const m = /branch[= ]([^\s;]+)/.exec(r.reason);
+      const br = m ? m[1] : (r.reason ? r.reason : 'A');
       branches[br] = (branches[br] || 0) + 1;
     }
     constellationsOut[c] = {

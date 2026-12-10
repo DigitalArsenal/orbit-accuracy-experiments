@@ -357,6 +357,7 @@ export async function buildCatalogBatch({
     'catalog.page_size': 64,
     'catalog.batch_size': 16,
     'catalog.max_removal_fraction': 1,
+    'catalog.thrust_history_max_offset_km': 32,
     ...(ephemeridesByNorad ? {
       'catalog.ephemeris_sources': ['operator'],
       'catalog.ephemeris_providers': ['local'],
