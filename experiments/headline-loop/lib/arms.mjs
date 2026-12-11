@@ -33,16 +33,16 @@ export const PCF = {
   // AP with FORCES.ECOM2 (empty: Y0 starts at 0): sdn-ap solves the ECOM2 Y0 term on fits of 72 h or more (SPEC 16.13)
   AP_ECOM2: APL.fitPcf({ forces: APL.apForces({ tesseral: 31, zonal: 20, ecom2: true }), fit: null }),
   // the same three with FORCES.SOLID_TIDES = IERS_2010 (sdn-ap 0.6.20 and later fly the solid Earth tide only where the $PCF states it)
-  AP_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 20 }), SOLID_TIDES: 1 }, fit: null }),
-  AP_VACUUM_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 20, atmosphere: false }), SOLID_TIDES: 1 }, fit: null }),
-  AP_ECOM2_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 20, ecom2: true }), SOLID_TIDES: 1 }, fit: null }),
+  AP_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 20 }), SOLID_TIDES: S.PCF.pcfSolidTideModel.IERS_2010 }, fit: null }),
+  AP_VACUUM_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 20, atmosphere: false }), SOLID_TIDES: S.PCF.pcfSolidTideModel.IERS_2010 }, fit: null }),
+  AP_ECOM2_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 20, ecom2: true }), SOLID_TIDES: S.PCF.pcfSolidTideModel.IERS_2010 }, fit: null }),
   // the vacuum row's (the commercial geostationary row) with the Y0 term: ECOM2_RULES names it from ECOM2_GEO_SINCE
   AP_VACUUM_ECOM2: APL.fitPcf({ forces: APL.apForces({ tesseral: 31, zonal: 20, atmosphere: false, ecom2: true }), fit: null }),
-  AP_VACUUM_ECOM2_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 20, atmosphere: false, ecom2: true }), SOLID_TIDES: 1 }, fit: null }),
+  AP_VACUUM_ECOM2_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 20, atmosphere: false, ecom2: true }), SOLID_TIDES: S.PCF.pcfSolidTideModel.IERS_2010 }, fit: null }),
   // the low table's rows from ZONAL70_SINCE: zonal degree 70, whose terms of degree 21 to 70 move a low orbit's node (stack #531)
-  AP_Z70_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 70 }), SOLID_TIDES: 1 }, fit: null }),
+  AP_Z70_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 70 }), SOLID_TIDES: S.PCF.pcfSolidTideModel.IERS_2010 }, fit: null }),
   // the strong-drag rows from TESSERAL70_SINCE: tesseral degree 70 as well, which carries the terms of degree 32 to 70 near 1.2 to 1.6 cycles a day
-  AP_T70_Z70_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 70, zonal: 70 }), SOLID_TIDES: 1 }, fit: null }),
+  AP_T70_Z70_TIDES: APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 70, zonal: 70 }), SOLID_TIDES: S.PCF.pcfSolidTideModel.IERS_2010 }, fit: null }),
   XP: APL.fitPcf({ forces: {}, fit: null }),
 };
 

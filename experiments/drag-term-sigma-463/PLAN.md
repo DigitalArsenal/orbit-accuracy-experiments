@@ -103,3 +103,54 @@ reader used by the runtime: `OCM.ORBIT_DETERMINATION.FIT_STATISTICS.CONVERGED`
 (`OCMFitStatistics.CONVERGED: bool = false`). A successful invocation alone is not
 convergence proof. The active candidate run's immutable raw OCMs and extracted
 flags remain unchanged; the corrected scorer is a separately recorded commit.
+
+
+## Amendment — 2026-12-11: canonical tide enum and isolated historical diagnostic (#2035)
+
+After the frozen 404-window run failed three of four groups, direct record
+inspection found all 404 PCFs selected `SOLID_TIDES NONE`. The shared recipe
+hardcoded ordinal 1 while labeling itself `*_TIDES`; actual SDS 1.321 defines
+NONE=1 and IERS_2010=2. Every emitted OCM explicitly declares the disabled tide.
+The old run, result, thresholds and membership stay unchanged and labeled as
+actually flown. This correction uses the generated canonical enum; it does not
+change any covariance coefficient, fitting parameter or threshold.
+
+`tides-2035.json` separately freezes the already consumed run's rows, start/end
+metadata, original manifest, exact candidate WASM and source commit. Before
+either diagnostic mode invokes the module, `tides-2035.mjs` checks all saved
+input hashes and all 404 identities, generates the shared corrected recipe,
+and requires exactly one differing PCF byte and no other decoded field change.
+The saved OEM/SPW bytes and candidate WASM are reused exactly. No pending
+fit-weight patch is included. All new PCFs are saved before any fit runs.
+
+`check` runs only the originally preselected first window,
+`DO|CRYOSAT 2|2025-10-15`, as part of the existing E2E. It checks the actual
+decoded IERS_2010 PCF and raw OCM `PERTURBATIONS.SOLID_TIDES_MODEL = IERS 2010`.
+`run` subsequently fits every original window sequentially and preserves failed
+rows. Score with the unchanged `run.mjs score` and original manifest; require
+all 404 confirmed converged fits and the original per-group median ≤1 and
+share above 3 ≤5%. Report the corrected-force result alongside the as-flown
+failure, regardless of direction. No alternative scale, exclusion, force recipe
+or fit parameter is tried. This is a registered diagnostic on consumed history,
+not a fresh holdout or physical-realism acceptance.
+
+The original FFM reference is the archived 2.2.0 L70S fit. Its documented
+settings enable solid tides, and its request encoder selects the generated
+IERS_2010 enum; cached fitted terms agree exactly with the reference. However,
+the original request bytes and complete source/runtime acquisition chronology
+were not retained with those rows, so exact force/input identity cannot be
+certified. The original AP 0.6.16 baseline predates the recipe's explicit tides
+(introduced for 0.6.20). Neither it nor the failed run is relabeled as a
+matched-tides comparison. This limitation accompanies the corrected diagnostic.
+
+Input availability: the as-flown records were available by 2026-12-11
+10:29:21.590 UTC; their aggregate by 10:29:33.849 UTC; this contract defect was
+confirmed across all records at 10:34:29.830 UTC. This amendment is committed
+before the corrected-force E2E and full run. Each new request records when its
+bytes became available, and each fit records completion. Classification remains
+historical **hindcast**, neither nowcast nor prospective forecast acceptance.
+
+```
+node experiments/drag-term-sigma-463/tides-2035.mjs check --baseline <preserved-run> --manifest <original-manifest> --support-modules <dependency-checkout> --out <new-check-dir>
+node experiments/drag-term-sigma-463/tides-2035.mjs run --baseline <preserved-run> --manifest <original-manifest> --support-modules <dependency-checkout> --out <new-run-dir>
+```

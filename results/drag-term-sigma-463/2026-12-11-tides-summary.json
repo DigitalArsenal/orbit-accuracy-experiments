@@ -1,0 +1,159 @@
+{
+  "headline": "abs(log(B_AP / B_FFM)) / sigma_log_B on original 72-hour windows",
+  "classification": "consumed historical regression / hindcast",
+  "independentValidation": false,
+  "covarianceRealismClaim": false,
+  "requiredWindows": 404,
+  "thresholds": {
+    "medianAbsoluteZAtMost": 1,
+    "beyondThreeShareAtMost": 0.05
+  },
+  "onlyChangedField": "PCF.FORCES.SOLID_TIDES: NONE -> IERS_2010",
+  "candidateSourceCommit": "a34004242100c14375aecc7b54f28984514d9ab7",
+  "candidateWasmSha256": "9c38a001a839fbd5df9eadcb8aa3e0225019d376784122887ff5a9ae6089c28b",
+  "manifestSha256": "f1fe4b85b037d191a654866f0d05ce2d403bbb6e36d79896e4223f138921c2aa",
+  "originalRun": {
+    "solidTides": "NONE",
+    "rowsSha256": "be7e6e44296d6240defd19d17ed5ac2a38707b43c39ade1170c164d4ffe71931",
+    "startedAt": "2026-12-11T10:03:34.296Z",
+    "completedAt": "2026-12-11T10:29:21.590Z",
+    "scoreAvailableAt": "2026-12-11T10:29:33.849Z",
+    "status": "fail",
+    "groups": {
+      "LS": {
+        "expected": 77,
+        "scored": 77,
+        "missing": [],
+        "failures": [],
+        "medianAbsoluteZ": 3.342209360593608,
+        "beyondThree": 40,
+        "beyondThreeShare": 0.5194805194805194,
+        "coverage95": 0.36363636363636365,
+        "complete": true,
+        "pass": false
+      },
+      "DO": {
+        "expected": 119,
+        "scored": 119,
+        "missing": [],
+        "failures": [],
+        "medianAbsoluteZ": 3.4820459984304004,
+        "beyondThree": 66,
+        "beyondThreeShare": 0.5546218487394958,
+        "coverage95": 0.31932773109243695,
+        "complete": true,
+        "pass": false
+      },
+      "S1": {
+        "expected": 55,
+        "scored": 55,
+        "missing": [],
+        "failures": [],
+        "medianAbsoluteZ": 2.8225682170856135,
+        "beyondThree": 24,
+        "beyondThreeShare": 0.43636363636363634,
+        "coverage95": 0.45454545454545453,
+        "complete": true,
+        "pass": false
+      },
+      "P": {
+        "expected": 153,
+        "scored": 153,
+        "missing": [],
+        "failures": [],
+        "medianAbsoluteZ": 0.4333703609908839,
+        "beyondThree": 5,
+        "beyondThreeShare": 0.032679738562091505,
+        "coverage95": 0.9411764705882353,
+        "complete": true,
+        "pass": true
+      }
+    }
+  },
+  "correctedRun": {
+    "solidTides": "IERS_2010",
+    "rowsSha256": "961fd3e7f7e707aceddd7f381a7024a9161368875dad022116f42279f1959af3",
+    "registrationCommit": "52fde71704ef5c40493eb14fc27fbc2ff6d6227f",
+    "registrationSha256": "13ea4264f1605e8fc54cb4e445199f865a5edbc70a790082ac070b06f02ce1ba",
+    "allCorrectedInputsAvailableAt": "2026-12-11T10:38:39.348Z",
+    "completedAt": "2026-12-11T11:03:30.398Z",
+    "scoreAvailableAt": "2026-12-11T13:57:34.359Z",
+    "status": "fail",
+    "groups": {
+      "LS": {
+        "expected": 77,
+        "scored": 77,
+        "missing": [],
+        "failures": [],
+        "medianAbsoluteZ": 1.2909476151125314,
+        "beyondThree": 14,
+        "beyondThreeShare": 0.18181818181818182,
+        "coverage95": 0.6493506493506493,
+        "complete": true,
+        "pass": false
+      },
+      "DO": {
+        "expected": 119,
+        "scored": 119,
+        "missing": [],
+        "failures": [],
+        "medianAbsoluteZ": 0.8723161906286159,
+        "beyondThree": 9,
+        "beyondThreeShare": 0.07563025210084033,
+        "coverage95": 0.8235294117647058,
+        "complete": true,
+        "pass": false
+      },
+      "S1": {
+        "expected": 55,
+        "scored": 55,
+        "missing": [],
+        "failures": [],
+        "medianAbsoluteZ": 0.5789569483676996,
+        "beyondThree": 7,
+        "beyondThreeShare": 0.12727272727272726,
+        "coverage95": 0.8,
+        "complete": true,
+        "pass": false
+      },
+      "P": {
+        "expected": 153,
+        "scored": 153,
+        "missing": [],
+        "failures": [],
+        "medianAbsoluteZ": 0.4218767116094892,
+        "beyondThree": 1,
+        "beyondThreeShare": 0.006535947712418301,
+        "coverage95": 0.9738562091503268,
+        "complete": true,
+        "pass": true
+      }
+    }
+  },
+  "audit": {
+    "availableAt": "2026-12-11T13:57:34.976Z",
+    "sha256": "a11422f6000c8a5daf94bc8c01c1d4ad80f801049b676823e677d5d2176c4719",
+    "scriptSha256": "a9985bb28f9788d58ef2b10158cbef7df16cf4829037f466f2b77a77da5cfb04",
+    "pass": true,
+    "evidenceFileCount": 1348,
+    "sdsVersion": "1.321.0",
+    "allOemSpwAndCandidateBytesIdentical": true,
+    "allPcfOnlyTideEnumByteChanged": true,
+    "allRawOcmConvergenceAndTermsMatch": true,
+    "allRawOcmTidesIers2010": true,
+    "allOemStatesAtOrBeforeCutoff": true
+  },
+  "availability": {
+    "referenceMembershipManifestAvailableAt": "2026-12-11T09:59:25.118Z",
+    "originalArchiveReadFirst": "2026-12-11T09:59:24.993Z",
+    "originalArchiveReadLast": "2026-12-11T09:59:25.108Z",
+    "originalSourceAcquisitionEstablished": false,
+    "perInvocationInputAndCompletionTimesPreservedInPrivateRows": true
+  },
+  "limitations": [
+    "Original FFM 2.2.0 request bytes and full precise-orbit/weather acquisition chronology were not retained; exact historical force/input identity is unproven.",
+    "One originally included STALLED FFM reference remains in the unchanged Swarm denominator.",
+    "Consumed historical data do not establish independent covariance realism.",
+    "The original failed run and all thresholds, parameters and denominators remain unchanged."
+  ]
+}

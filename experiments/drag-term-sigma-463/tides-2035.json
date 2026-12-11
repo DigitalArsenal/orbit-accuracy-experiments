@@ -1,0 +1,16 @@
+{
+  "frozen": true,
+  "issue": 2035,
+  "purpose": "Isolate canonical tide selection on consumed historical 404-window regression; no tuning or independent validation",
+  "baselineRowsSha256": "be7e6e44296d6240defd19d17ed5ac2a38707b43c39ade1170c164d4ffe71931",
+  "baselineStartedSha256": "6e9306d4f84ba8602d0da88dd57ebbea7d60c167ebc4d746e0b599fac9cde856",
+  "baselineCompletedSha256": "f3f4f89981fc0fb25a7703fb7d3fa1e68493f284914f408de24de488c3290c28",
+  "manifestSha256": "f1fe4b85b037d191a654866f0d05ce2d403bbb6e36d79896e4223f138921c2aa",
+  "candidateWasmSha256": "9c38a001a839fbd5df9eadcb8aa3e0225019d376784122887ff5a9ae6089c28b",
+  "candidateSourceCommit": "a34004242100c14375aecc7b54f28984514d9ab7",
+  "diagnosticWindow": "DO|CRYOSAT 2|2025-10-15",
+  "requiredWindows": 404,
+  "changedField": "PCF.FORCES.SOLID_TIDES",
+  "before": "NONE",
+  "after": "IERS_2010"
+}
