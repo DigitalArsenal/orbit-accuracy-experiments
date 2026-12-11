@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   DAY_MS, nowUtc, utcMs, dayStr, sha256File,
-  loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords, buildCatalogBatch,
+  loadSdsAndSdk, gpJsonToOmm, buildArchivedSpwRecords, buildCatalogBatch,
 } from './amendment6-lib.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -209,7 +209,7 @@ for (const day of [...byDay.keys()].sort()) {
     histPacked.set(id, arr.map((x) => ({ ms: utcMs(x.EPOCH), buf: gpJsonToOmm(x, sds, true) })));
     if (slDir && fs.existsSync(path.join(slDir, `${id}.ocm`))) ephMap.set(id, fs.readFileSync(path.join(slDir, `${id}.ocm`)));
   }
-  const weatherRecords = buildCausalSpwRecords({ archiveRoot: ARCHIVE, sds, firstDate: dayStr(t0Ms - 35 * DAY_MS), lastDate: dayStr(t0Ms + 10 * DAY_MS), cutoffDate: snapDay });
+  const weatherRecords = buildArchivedSpwRecords({ archiveRoot: ARCHIVE, sds, firstDate: dayStr(t0Ms - 35 * DAY_MS), lastDate: dayStr(t0Ms + 10 * DAY_MS), cutoffDate: snapDay, evidencePath: `${OUT_PATH}.${snapDay}.weather.json` });
   const apRes = await buildCatalogBatch({ modulesRoot: MODULES, sds, kind: 'sdn-ap', nowMs: t0Ms, seeds, historyByNorad: histPacked, ephemeridesByNorad: ephMap.size ? ephMap : null, weatherRecords, reusable });
   const xpRes = await buildCatalogBatch({ modulesRoot: MODULES, sds, kind: 'sgp4-xp', nowMs: t0Ms, seeds, historyByNorad: histPacked, ephemeridesByNorad: ephMap.size ? ephMap : null, weatherRecords, reusable });
 

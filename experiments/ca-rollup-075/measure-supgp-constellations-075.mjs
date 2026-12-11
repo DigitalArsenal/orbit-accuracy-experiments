@@ -17,7 +17,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import zlib from 'node:zlib';
 import {
   DAY_MS, HOUR_MS, sha256File, nowUtc, utcMs, dayStr,
-  loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords, buildCatalogBatch,
+  loadSdsAndSdk, gpJsonToOmm, buildArchivedSpwRecords, buildCatalogBatch,
 } from './amendment6-lib.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -314,11 +314,12 @@ async function main() {
   }
 
   const { seeds, histSorted, filteredFutureCreated, filteredFutureEpoch } = loadCausalSpaceTrackInputs(wantSet, t0Ms, lookbackDays);
-  const weatherRecords = buildCausalSpwRecords({
+  const weatherRecords = buildArchivedSpwRecords({
     archiveRoot: ARCHIVE,
     firstDate: dayStr(t0Ms - 30 * DAY_MS),
     lastDate: dayStr(t0Ms + 30 * DAY_MS),
     cutoffDate: dayStr(t0Ms),
+    evidencePath: `${OUT_PATH}.weather.json`,
     sds,
   }).map((b) => Uint8Array.from(b));
 
@@ -358,8 +359,8 @@ async function main() {
     const closerXp = rows.filter((r) => r.eOp < r.eXp).length;
     const branches = {};
     for (const r of rows) {
-      const m = /branch=([^\s;]+)/.exec(r.reason);
-      const br = m ? m[1] : (r.reason || 'unknown');
+      const m = /branch[= ]([^\s;]+)/.exec(r.reason);
+      const br = m ? m[1] : (r.reason ? r.reason : 'A');
       branches[br] = (branches[br] || 0) + 1;
     }
     constellationsOut[c] = {

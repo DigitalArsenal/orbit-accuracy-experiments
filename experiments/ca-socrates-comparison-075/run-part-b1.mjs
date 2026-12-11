@@ -16,7 +16,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   DAY_MS, HOUR_MS, sha256File, nowUtc, isoNoZ, utcMs, dayStr,
-  loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords, buildCatalogBatch,
+  loadSdsAndSdk, gpJsonToOmm, buildArchivedSpwRecords, buildCatalogBatch,
 } from '../ca-rollup-075/amendment6-lib.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -133,7 +133,7 @@ for (const fn of fs.readdirSync(gphDir).filter((f) => f.endsWith('.json.gz') && 
   }
 }
 
-const spw = buildCausalSpwRecords({ archiveRoot: ARCHIVE, firstDate: '2026-09-28', lastDate: '2026-11-28', cutoffDate: '2026-10-28', sds });
+const spw = buildArchivedSpwRecords({ archiveRoot: ARCHIVE, firstDate: '2026-09-28', lastDate: '2026-11-28', cutoffDate: '2026-10-28', evidencePath: `${OUT_PATH}.weather.json`, sds });
 const seeds = new Map();
 const historyPacked = new Map();
 for (const id of allTruthSats) {

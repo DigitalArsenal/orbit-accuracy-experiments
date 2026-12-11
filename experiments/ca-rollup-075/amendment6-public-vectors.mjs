@@ -14,7 +14,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   DAY_MS, nowUtc, isoNoZ, utcMs, dayStr,
-  loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords, signedRtnErrorKm, buildCatalogBatch,
+  loadSdsAndSdk, gpJsonToOmm, buildArchivedSpwRecords, signedRtnErrorKm, buildCatalogBatch,
 } from './amendment6-lib.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -195,11 +195,12 @@ async function runWorker(shard, workers, smoke) {
   const spwCache = new Map();
   const spwFor = (cutoffDate, startMs) => {
     if (!spwCache.has(cutoffDate)) {
-      spwCache.set(cutoffDate, buildCausalSpwRecords({
+      spwCache.set(cutoffDate, buildArchivedSpwRecords({
         archiveRoot: ARCHIVE,
         firstDate: dayStr(startMs - 45 * DAY_MS),
         lastDate: dayStr(startMs + 50 * DAY_MS),
         cutoffDate,
+        evidencePath: `${outFile}.${cutoffDate}.weather.json`,
         sds,
       }));
     }

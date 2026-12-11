@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   DAY_MS, HOUR_MS, sha256File, nowUtc, isoNoZ, utcMs, dayStr,
-  loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords, buildCatalogBatch,
+  loadSdsAndSdk, gpJsonToOmm, buildArchivedSpwRecords, buildCatalogBatch,
 } from './amendment6-lib.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -280,11 +280,12 @@ for (const grp of GROUPS) {
     const stGp = loadSpaceTrackGpBefore(ds, t0Ms);
     const commonNorads = [...sup.byNorad.keys()].filter((id) => stGp.has(id)).sort((a, b) => a - b);
     const histMap = loadSpaceTrackHistory(commonNorads, t0Ms, 21);
-    const spw = buildCausalSpwRecords({
+    const spw = buildArchivedSpwRecords({
       archiveRoot: ARCHIVE,
       firstDate: dayStr(t0Ms - 30 * DAY_MS),
       lastDate: dayStr(t0Ms + 30 * DAY_MS),
       cutoffDate: ds,
+      evidencePath: `${OUT_PATH}.${grp.id}.${ds}.weather.json`,
       sds,
     });
 

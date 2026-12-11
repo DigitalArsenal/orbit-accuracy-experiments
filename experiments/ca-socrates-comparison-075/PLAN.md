@@ -44,3 +44,15 @@ Answer two distinct questions about how SDN-AP compares with CelesTrak SOCRATES 
 - Strict publication-time causality (`CREATION_DATE <= cutUtc < T0` for GP, `issueUtc < T0` for SupGP and SpaceX ephemeris, forecast-only space weather `<= cutoffDate`).
 - Zero synthetic error injection in any Part A, Part B1, or Part B2 score.
 - Output aggregate-only JSON (`results/ca-rollup-075/socrates-parity-ca0193.json` and `results/ca-rollup-075/socrates-comparison-0.7.5.json`) with zero raw CelesTrak/Space-Track element sets redistributed.
+
+
+## Amendment — 2026-12-11: archived weather evidence (#1420)
+
+The shared weather loader now writes canonical SDS `AP1` through `AP8` and saves
+input hashes and verified retrieval timestamps beside each Part B output. Its
+old causal name has been replaced with `buildArchivedSpwRecords`; daily epoch
+filters alone did not establish input availability at the cutoff. See the
+[dated weather amendment](../ca-rollup-075/AMENDMENT-6.md#amendment--2026-12-11-weather-fields-and-availability-audit-1420)
+for the defect, evidence rules and limits. The frozen registration and prior
+results are unchanged. No historical score is corrected or promoted to causal
+acceptance evidence by this code change, and no held-out run was performed.

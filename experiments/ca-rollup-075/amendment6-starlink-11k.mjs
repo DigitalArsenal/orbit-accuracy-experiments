@@ -21,7 +21,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   DAY_MS, HOUR_MS, sha256File, nowUtc, isoNoZ, utcMs, dayStr,
-  loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords, signedRtnErrorKm, buildCatalogBatch,
+  loadSdsAndSdk, gpJsonToOmm, buildArchivedSpwRecords, signedRtnErrorKm, buildCatalogBatch,
 } from './amendment6-lib.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -211,11 +211,12 @@ async function runWorker(cycleName, shard, workers, smoke) {
   const manifest = (dir) => JSON.parse(fs.readFileSync(path.join(MODULES, dir, 'plugin-manifest.json'), 'utf8'));
 
   const shardItems = JSON.parse(fs.readFileSync(path.join(cacheDir, `shard-${shard}.json`), 'utf8'));
-  const weatherRecords = buildCausalSpwRecords({
+  const weatherRecords = buildArchivedSpwRecords({
     archiveRoot: ARCHIVE,
     firstDate: dayStr(t0Ms - 45 * DAY_MS),
     lastDate: dayStr(t0Ms + 50 * DAY_MS),
     cutoffDate: spec.weatherCutoffDate,
+    evidencePath: `${outFile}.weather.json`,
     sds,
   });
 

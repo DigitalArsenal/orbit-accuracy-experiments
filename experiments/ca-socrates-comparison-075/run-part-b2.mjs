@@ -23,7 +23,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   DAY_MS, HOUR_MS, sha256File, nowUtc, utcMs, dayStr,
-  loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords, buildCatalogBatch,
+  loadSdsAndSdk, gpJsonToOmm, buildArchivedSpwRecords, buildCatalogBatch,
 } from '../ca-rollup-075/amendment6-lib.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -209,7 +209,7 @@ async function buildWorker() {
     composer: await sdkBrowser.createBrowserModuleHarness({ wasmSource: fs.readFileSync(path.join(MODULES, 'analysis/catalog-composer/dist/isomorphic/module.wasm')), manifest: manifest(path.join(MODULES, 'analysis/catalog-composer')), surface: 'direct' }),
   };
   // Strictly causal cutoffDate='2026-11-21' with forward forecast horizon through 2027-01-10 (>30d past 2026-11-21)
-  const spw = buildCausalSpwRecords({ archiveRoot: ARCHIVE, firstDate: '2026-10-20', lastDate: '2027-01-10', cutoffDate: '2026-11-21', sds });
+  const spw = buildArchivedSpwRecords({ archiveRoot: ARCHIVE, firstDate: '2026-10-20', lastDate: '2027-01-10', cutoffDate: '2026-11-21', evidencePath: path.join(RUN_DIR, `shard-${shard}.weather.json`), sds });
   const preDir = path.join(CYCLES_DIR, PRE_CYCLE);
 
   const chunksOut = Object.fromEntries(armsToBuild.map((k) => [k, []]));
