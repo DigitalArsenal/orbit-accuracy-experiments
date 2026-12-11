@@ -149,13 +149,36 @@ function score(provenance) {
 async function run(provenance) {
   const manifest = readManifest(), out = path.resolve(required('out'));
   const root = path.resolve(required('modules-root')), commit = git(root, 'rev-parse', `${required('modules-commit')}^{commit}`).toString().trim();
-  const wasm = git(root, 'show', `${commit}:propagator/sdn-ap/dist/isomorphic/module.wasm`);
+  if (git(root, 'rev-parse', 'HEAD').toString().trim() !== commit) throw new Error('Candidate source checkout HEAD differs from --modules-commit.');
+  const sourcePaths = ['propagator/sdn-ap/src', 'propagator/sdn-ap/build.mjs', 'propagator/sdn-ap/package.json',
+    'propagator/sdn-ap/package-lock.json', 'propagator/sdn-ap/plugin-manifest.json', 'propagator/sdn-ap/tools',
+    'foundation/sgp4-str3/src', 'common/sds_cid.hpp', 'third_party/nrlmsise00', 'higherpop/third_party/erfa',
+    'propagator/ffm/lib/egm2008_data.h', 'analysis/gp-error-model/data/e14-s3-kc.json'];
+  git(root, 'diff', '--exit-code', '--quiet', commit, '--', ...sourcePaths);
+  const untracked = git(root, 'ls-files', '--others', '--exclude-standard', '--', ...sourcePaths).toString().trim();
+  if (untracked) throw new Error('Uncommitted candidate source inputs exist.');
+  const sourceFiles = Object.fromEntries(git(root, 'ls-files', '--', ...sourcePaths).toString().trim().split('\n').filter(Boolean).sort()
+    .map((f) => [f, sha(fs.readFileSync(path.join(root, f)))]));
+  const candidatePath = path.resolve(required('candidate-wasm')), wasm = fs.readFileSync(candidatePath);
+  if (!/^[0-9a-f]{64}$/.test(required('candidate-sha256')) || sha(wasm) !== args['candidate-sha256']) throw new Error('Full candidate artifact SHA-256 mismatch.');
   const pkg = JSON.parse(git(root, 'show', `${commit}:propagator/sdn-ap/package.json`));
+  const fullDist = path.dirname(path.dirname(candidatePath));
+  const buildProvenanceBytes = fs.readFileSync(path.join(fullDist, 'build-provenance.txt'));
+  const buildProvenance = buildProvenanceBytes.toString('utf8');
+  if (!buildProvenance.split('\n').includes('variant full') || !buildProvenance.split('\n').includes(`sha256 ${sha(wasm)}`)
+    || !buildProvenance.split('\n').includes(`version ${pkg.version}`)) throw new Error('Full-build provenance does not match candidate artifact/version.');
+  const fullManifestBytes = fs.readFileSync(path.join(fullDist, 'plugin-manifest.json'));
+  const sourceEvidence = { sourceGitTree: git(root, 'rev-parse', `${commit}^{tree}`).toString().trim(),
+    sourceFiles, sourceTreeSha256: sha(JSON.stringify(sourceFiles)), fullBuildProvenance: buildProvenance,
+    fullBuildProvenanceSha256: sha(buildProvenanceBytes), fullManifestSha256: sha(fullManifestBytes),
+    compiledTranslationUnitSha256: sha(fs.readFileSync(path.join(root, 'propagator/sdn-ap/.build-full/module.cpp'))) };
   fs.mkdirSync(out, { recursive: false });
   const wasmFile = path.join(out, 'module.wasm');
   fs.writeFileSync(wasmFile, wasm, { flag: 'wx' });
-  const startedAt = now(), ap = { version: pkg.version, sha256: sha(wasm), commit };
-  freshJson(path.join(out, 'started.json'), { startedAt, ap, provenance, manifestSha256: args['manifest-sha'], command: process.argv, node: process.version, diagnosticWindow: args['diagnostic-window'] ?? null, assessment: 'hindcast', independentValidation: false });
+  const startedAt = now(), ap = { version: pkg.version, sha256: sha(wasm), commit, variant: 'full', sourceTreeSha256: sourceEvidence.sourceTreeSha256 };
+  fs.writeFileSync(path.join(out, 'build-provenance.txt'), buildProvenanceBytes, { flag: 'wx' });
+  fs.writeFileSync(path.join(out, 'plugin-manifest.json'), fullManifestBytes, { flag: 'wx' });
+  freshJson(path.join(out, 'started.json'), { startedAt, ap, sourceEvidence, provenance, manifestSha256: args['manifest-sha'], command: process.argv, node: process.version, diagnosticWindow: args['diagnostic-window'] ?? null, assessment: 'hindcast', independentValidation: false });
   process.env.SDN_MODULES_ROOT = path.resolve(required('support-modules'));
   process.env.HL_WEATHER_ALLOW_STALE = '1'; // historical regression only; never a live forecast
   const E = await import('../headline-loop/lib/env.mjs');

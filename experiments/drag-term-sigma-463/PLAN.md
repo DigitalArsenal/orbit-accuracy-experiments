@@ -67,3 +67,22 @@ also be inspected for complete inputs, successful module execution and recorded
 runtime before the full sequential run. `--diagnostic-window <original-key>`
 runs just that preselected window in a separate output directory; its incomplete
 coverage can never pass the full gate.
+
+
+## Amendment — 2026-12-11: the full fit artifact's build contract
+
+Before candidate scoring, the module build contract was confirmed: committed
+`dist/isomorphic/module.wasm` is evaluator-only. The full fit artifact is built
+under ignored `.build-full/dist/` and must never be committed. This supersedes
+the initial plan's instruction to read the fitted candidate's binary from Git;
+it changes no window, reference term, statistic or gate.
+
+`run` additionally requires `--candidate-wasm <full-artifact>` and
+`--candidate-sha256 <digest>`. It verifies those bytes, the full variant, module
+version and digest in `build-provenance.txt`. The candidate source checkout HEAD
+must equal `--modules-commit`; all tracked source/build/package inputs and shared
+source dependencies must match that commit, with no untracked source inputs.
+The run records their individual hashes and combined source-tree hash, the Git
+tree, compiled translation-unit hash, complete full-build provenance and manifest
+hash, and retains a private copy of the candidate bytes. The exact 404-window
+manifest and frozen configuration remain unchanged.
