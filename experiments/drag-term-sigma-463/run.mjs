@@ -55,7 +55,7 @@ function metrics(windows, rows) {
     for (const w of windows.filter((w) => w.group === group)) {
       const r = selected.get(w.key), f = r?.fit;
       if (!r) missing.push(w.key);
-      else if (r.error || r.apError || r.group !== group || !positive(f?.b) || !positive(f?.sigmaLnB)) failures.push({ key: w.key, reason: r.error ?? r.apError ?? 'invalid-drag-term-or-sigma' });
+      else if (r.error || r.apError || r.group !== group || !positive(f?.b) || !positive(f?.sigmaLnB) || f?.converged !== true) failures.push({ key: w.key, reason: r.error ?? r.apError ?? (f?.converged !== true ? 'candidate-fit-not-confirmed-converged' : 'invalid-drag-term-or-sigma') });
       else zs.push(Math.abs(Math.log(f.b / w.referenceB)) / f.sigmaLnB);
     }
     const complete = zs.length === expected && !missing.length && !failures.length;

@@ -86,3 +86,20 @@ The run records their individual hashes and combined source-tree hash, the Git
 tree, compiled translation-unit hash, complete full-build provenance and manifest
 hash, and retains a private copy of the candidate bytes. The exact 404-window
 manifest and frozen configuration remain unchanged.
+
+
+## Amendment — 2026-12-11: require reported candidate convergence
+
+Before any candidate aggregate was scored, review identified that the scorer
+accepted finite terms without requiring the candidate fit's convergence flag.
+`fit.converged` must now be exactly `true`; false, null or absence is an explicit
+failure and the group cannot pass. This does not remove its window from the fixed
+denominator or relax either original numeric threshold. All 404 archived baseline
+AP fits report true, so the published-baseline reproduction is unchanged. The
+original FFM STALLED reference remains included and disclosed as required.
+
+The accessor was checked against the actual SDS 1.321.0 schema and generated
+reader used by the runtime: `OCM.ORBIT_DETERMINATION.FIT_STATISTICS.CONVERGED`
+(`OCMFitStatistics.CONVERGED: bool = false`). A successful invocation alone is not
+convergence proof. The active candidate run's immutable raw OCMs and extracted
+flags remain unchanged; the corrected scorer is a separately recorded commit.
