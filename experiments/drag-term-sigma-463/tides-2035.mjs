@@ -37,6 +37,8 @@ const saveJson=(name,doc)=>fs.writeFileSync(path.join(out,name),JSON.stringify(d
 const saveBytes=(bytes,kind)=>{const digest=sha(bytes),file=path.join(out,`${digest}.${kind}.bin`);if(!fs.existsSync(file))fs.writeFileSync(file,bytes,{flag:'wx'});return digest;};
 fs.writeFileSync(path.join(out,'module.wasm'),wasm,{flag:'wx'});
 process.env.SDN_MODULES_ROOT=path.resolve(args['support-modules']);
+// Only the saved, hash-bound historical weather bytes enter the module; current collector freshness is irrelevant.
+process.env.HL_WEATHER_ALLOW_STALE='1';
 const E=await import('../headline-loop/lib/env.mjs');E.usePackages();
 const A=await import('../headline-loop/lib/arms.mjs');
 const APL=await import('../operator-theory/lib/ap.mjs');
