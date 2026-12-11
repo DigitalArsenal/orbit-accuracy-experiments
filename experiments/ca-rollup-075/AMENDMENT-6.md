@@ -33,3 +33,57 @@
 - **Fresh unseen forward encounter week (`2026-11-17T00:00:00Z` to `2026-11-24T00:00:00Z`):** `32,923` objects seeded from `2026-11-16.json.gz` (`CREATION_DATE <= 2026-11-17T00:00:00Z`), screened through compiled `analysis/conjunction-assessment 0.19.2` across tiers `t0..t3` (`0..1,000 km`).
 - **Paired cluster bootstrap:** `200` miss-distance replicates, `40` Student-$t$ `Pc` replicates, jointly resampling `(regime_norad, encounter_day, encounter_pair)`.
 - **Aggregates only:** no per-object rows, element sets, NORAD-with-epoch tables, or private fit-policy names are committed under `results/ca-rollup-075/` (except `public-only-tests-0.7.5.jsonl` which matches the established rank-lookup schema used by the site).
+
+
+## Amendment — 2026-12-11: weather fields and availability audit (#1420)
+
+This is a code/evidence correction, not a new accuracy registration and not a
+rerun of the held-out windows. The frozen configuration is unchanged. The
+previous helper wrote the three-hour Ap values as `AP_1` through `AP_8`; the
+canonical SDS fields are `AP1` through `AP8`. Those values were silently absent
+from its serialized records. The helper now writes the canonical fields.
+Existing scores are not corrected by changing this code and must not be relabeled
+as scores of the corrected weather recipe.
+
+The old `buildCausalSpwRecords` name overstated what its date filter established.
+It read the GFZ history acquired on 2026-10-09 even for earlier decisions, and
+selected daily NOAA/GFZ directories by calendar date, without comparing their
+retrieval times with the decision cutoff. Daily totals on the cutoff day also
+extend beyond a midnight decision. Its replacement, `buildArchivedSpwRecords`,
+retains the historical recipe and requires an evidence file beside each run's
+output. Every in-repository caller has been updated; there is no old-name alias.
+
+The evidence records each input's SHA-256, its provenance-sidecar SHA-256,
+whether the receipt matches the bytes, the receipt's acquisition time, the
+provider's last-modified time when present, the read time, the midnight decision
+cutoff, the actual reconstruction time and the output-record SHA-256. A missing,
+mismatched or untimed receipt establishes no availability. A dated folder or
+observation epoch is never substituted for acquisition time. A retrieval receipt
+is a conservative availability bound; it does not establish earlier acquisition.
+Each output day identifies its observation, carried gap, archived forecast or
+recurrence step, and the methods entering the centered solar mean. Default
+weather and incomplete cutoff-day observations are disclosed. Data are retained;
+they are not silently removed to make a forecast claim pass.
+
+Any late or unknown input, incomplete cutoff-day observation or missing baseline
+makes the reconstruction a **hindcast**. Even an availability-checked replay is
+not acceptance evidence: this audit alone says nothing about orbit-input
+availability, truth independence, selector accuracy or covariance realism. Legacy
+results and existing caches are exploratory/hindcast evidence until separately
+recomputed and reviewed under a frozen, appropriate registration. No consumed
+held-out window becomes independent again.
+
+Verification: `node --test test/archived-space-weather.test.mjs` reads the real
+public GFZ archive and its receipt, passes the experiment's output through the
+canonical SDS generated writer and reader, checks all eight Ap values against the
+published row, and checks the saved availability evidence and hindcast verdict.
+Missing archive data produces a visible skip, never validation evidence. No orbit
+fit, held-out truth or covariance score is read by this check.
+
+The production #1420 selector remains open. `analysis/catalog-composer` owns
+selection. Its current canonical `$XMT` measured table is keyed by source,
+product, regime and horizon, and selects separately within each product kind. It
+cannot yet express an object-specific cross-theory choice with score-window and
+availability evidence. That contract belongs in SDS first, then the composer and
+catalog-builder, before a serving change; an experiment or client must not add a
+second production selector.

@@ -14,7 +14,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   DAY_MS, nowUtc, utcMs, dayStr, sha256File,
-  loadSdsAndSdk, gpJsonToOmm, buildCausalSpwRecords,
+  loadSdsAndSdk, gpJsonToOmm, buildArchivedSpwRecords,
 } from './amendment6-lib.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -259,11 +259,12 @@ async function runWorker(w, total) {
   const manifest = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'plugin-manifest.json'), 'utf8'));
   const shardPath = path.join(LIVE_DIR, 'prep', `shard-${w}.json`);
   const items = JSON.parse(fs.readFileSync(shardPath, 'utf8'));
-  const weatherRecords = buildCausalSpwRecords({
+  const weatherRecords = buildArchivedSpwRecords({
     archiveRoot: ARCHIVE, sds,
     firstDate: dayStr(T0_MS - 35 * DAY_MS),
     lastDate: dayStr(T0_MS + 14 * DAY_MS),
     cutoffDate: WEATHER_CUTOFF,
+    evidencePath: path.join(LIVE_DIR, `shard-${w}.weather.json`),
   });
   const slDir = path.join(ARCHIVE, 'operator-capture/cycles', SL_CYCLE);
 
