@@ -1,0 +1,20 @@
+{
+  "frozen": true,
+  "issue": 463,
+  "purpose": "Historical regression on already published windows, not independent covariance validation",
+  "baselineRows": "headline-loop/table/cc24c0de6b65/rows.jsonl",
+  "baselineRowsSha256": "feb4be5570ab4b6fce51bfa1c007cd36f2ac72f215df2d1fb1966b7100c29152",
+  "baselineWasmSha256": "cc24c0de6b65c6bc0fbf8039fa7f80ab0e61805c9eebc12ac3192bf4c9f26297",
+  "numericalDirectory": "headline-loop/f0b8352a43f3",
+  "arcHours": 72,
+  "groups": { "LS": 77, "DO": 119, "S1": 55, "P": 153 },
+  "strongDragObjects": ["Swarm A", "Swarm B", "Swarm C"],
+  "medianAbsoluteZMaximum": 1,
+  "beyondThreeShareMaximum": 0.05,
+  "historicalBaseline": {
+    "LS": { "medianRounded": 2.69, "beyondThree": 36 },
+    "DO": { "medianRounded": 9.67, "beyondThree": 91 },
+    "S1": { "medianRounded": 11.06, "beyondThree": 44 },
+    "P": { "medianRounded": 7.46, "beyondThree": 118 }
+  }
+}
