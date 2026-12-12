@@ -23,22 +23,34 @@ const STATUS = { OK: 0, NEEDS_PROPAGATION: 1, NOT_CONVERGED: -5 };
 const TERMINATION = ['CONVERGED', 'MAXIMUM_ITERATIONS', 'STALLED'];
 const NAN = '__fit_v3_nan__';
 
-/** flatc with the estimation module's own schema: encode(value) where NaN numbers are written as flatc's `nan`. */
+/** Keep one parsed estimation schema for the job. Each batch owns a copy of its encoded frame. */
 export async function estimationCodecV3(modulesDir, sdkSchemas) {
-  const errors = [];
-  const flatc = await createFlatc({ print: () => {}, printErr: (s) => errors.push(s) });
+  const flatc = await createFlatc({ print: () => {}, printErr: () => {} });
   flatc.FS.mkdir('/schema');
-  flatc.FS.mkdir('/out');
   for (const name of fs.readdirSync(sdkSchemas).filter((n) => n.endsWith('.fbs'))) flatc.FS.writeFile(`/schema/${name}`, fs.readFileSync(path.join(sdkSchemas, name)));
-  flatc.FS.writeFile('/schema/Estimation.fbs', fs.readFileSync(path.join(modulesDir, 'analysis/estimation/schemas/Estimation.fbs')));
+  const source = fs.readFileSync(path.join(modulesDir, 'analysis/estimation/schemas/Estimation.fbs'), 'utf8');
+  const schema = flatc.createSchema('/schema/Estimation.fbs', source);
+  if (!schema.valid()) throw new Error(`flatc: cannot load the $EST schema: ${flatc.getLastError().slice(0, 200)}`);
+
   return {
     encode(value) {
-      errors.length = 0;
       const text = JSON.stringify(value, (_, v) => (typeof v === 'number' && Number.isNaN(v) ? NAN : v)).replaceAll(`"${NAN}"`, 'nan');
-      flatc.FS.writeFile('/in.json', text);
-      const rc = flatc.callMain(['--no-warnings', '--strict-json', '-I', '/schema', '-o', '/out', '--binary', '/schema/Estimation.fbs', '/in.json']);
-      if (rc !== 0) throw new Error(`flatc: cannot encode the $EST request (exit ${rc}): ${errors.join(' ').slice(0, 200)}`);
-      return Uint8Array.from(flatc.FS.readFile('/out/in.bin'));
+      const json = Buffer.from(text, 'utf8');
+      // The converter lends its result until the next conversion. Only the input and length slot are ours.
+      const lengthPtr = flatc._malloc(4 + json.length + 1);
+      if (!lengthPtr) throw new Error('flatc: cannot allocate the $EST request');
+      try {
+        const input = lengthPtr + 4;
+        flatc.HEAPU8.set(json, input);
+        flatc.HEAPU8[input + json.length] = 0;
+        const output = flatc._wasm_json_to_binary(schema.id(), input, json.length, lengthPtr);
+        if (!output) throw new Error(`flatc: cannot encode the $EST request: ${flatc.getLastError().slice(0, 200)}`);
+        const size = flatc.getValue(lengthPtr, 'i32');
+        if (size <= 0 || output + size > flatc.HEAPU8.length) throw new Error('flatc: incomplete $EST frame');
+        return flatc.HEAPU8.slice(output, output + size);
+      } finally {
+        flatc._free(lengthPtr);
+      }
     },
   };
 }
