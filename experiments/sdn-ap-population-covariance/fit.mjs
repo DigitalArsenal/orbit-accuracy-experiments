@@ -6,8 +6,9 @@
 //
 //   node fit.mjs [--errors <dir>] [--out <model.json>] [--report <report.json>] [--heo <model.json with HEO strata>]
 //
-// Model age: the time since the record's seed as the console can read it from the record, its fit start plus 2.5 days
-// (flows/catalog-builder recipe W), clamped at 0; the same rule spaceaware-ui's engine/apCatalogObjects.ts applies.
+// Model age: the time past the middle of the record's fitted span (FIT_START to FIT_STOP), clamped at 0: a record does not
+// state its seed's epoch, and the middle of its span is the instant every recipe's record states that lies near it (PLAN.md,
+// Amendment). The same rule spaceaware-ui's engine/apCatalogObjects.ts applies.
 // Regime: the gp-error-model rule, from the seed set's un-Kozai'd mean motion (WGS-72) and eccentricity.
 // Per cell: position components clipped at 5 robust sigma about their median (the module's clip), the second moment of the
 // kept samples, times k^2 = the 95th percentile of the kept samples' d^2 over chi-square(3)'s (E14's coverage factor, taken
@@ -26,7 +27,6 @@ const REPORT = arg('--report', path.join(OAE, 'runs/sdn-ap-population-covariance
 const HEO = arg('--heo', null);
 
 const DAY_MS = 86400000, HOUR_MS = 3600000;
-const SEED_AFTER_FIT_START_MS = 2.5 * DAY_MS;
 const CHI3_95 = 7.814727903251178;
 const MIN_SAMPLES = 30, MIN_OBJECTS = 3, CLIP = 5;
 const BINS = [[0, 0.25], [0.25, 0.75], [0.75, 1.5], [1.5, 2.5], [2.5, 4], [4, 6], [6, 8]];
@@ -56,7 +56,7 @@ const binOf = (age) => BINS.findIndex(([lo, hi], k) => age >= lo && (age < hi ||
 const tests = new Map(JSON.parse(fs.readFileSync(TESTS, 'utf8')).map((t) => [t.key, t]));
 const rows = fs.readdirSync(ERRORS).filter((f) => /^rows-\d+\.jsonl$/.test(f))
   .flatMap((f) => fs.readFileSync(path.join(ERRORS, f), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)))
-  .filter((r) => r.at && r.fitStart);
+  .filter((r) => r.at && r.fitStart && r.fitStop);
 // The split of the realism experiment (PLAN.md amendment 1): within each group, before the group's median start.
 const median = {};
 for (const g of new Set(rows.map((r) => r.group))) { const s = rows.filter((r) => r.group === g).map((r) => r.startUtc).sort(); median[g] = s[Math.floor(s.length / 2)]; }
@@ -67,7 +67,7 @@ for (const r of rows) {
   const t = tests.get(r.key);
   const seedSet = t.sets.filter((s) => s.creationMs <= t.cutoffMs && s.epochMs < t.cutoffMs).sort((a, b) => a.epochMs - b.epochMs).at(-1);
   const { regime } = regimeOf(seedSet.row);
-  const anchor = utcMs(r.fitStart) + SEED_AFTER_FIT_START_MS;
+  const anchor = (utcMs(r.fitStart) + utcMs(r.fitStop)) / 2;
   for (const [h, v] of Object.entries(r.at)) {
     if (!v?.e || !v?.ev) continue;
     const age = Math.max(0, (utcMs(r.startUtc) + Number(h) * HOUR_MS - anchor) / DAY_MS);
@@ -176,7 +176,7 @@ const model = {
   candidate: 'SDN-AP-0.7.26-KC',
   basis: '6x6 RTN second moment about zero of SDN-AP 0.7.26 (catalog-builder 0.2.25) public-set errors against precise orbits (km, km/s), ' +
     'position components clipped at 5 robust sigma, times the factor putting the kept development samples\' 95% coverage at 0.95; ' +
-    'age = time since the record\'s fit start plus 2.5 days; fitted on the development half of each group (orbit-accuracy-experiments ' +
+    'age = time past the middle of the record\'s fitted span; fitted on the development half of each group (orbit-accuracy-experiments ' +
     'sdn-ap-population-covariance, stack #2852).' + heoNote,
   measuredOn: {
     lineages: ['space-track-gp-history'],
@@ -193,7 +193,7 @@ const model = {
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(model, null, 1) + '\n');
 report.samples = { total: samples.length, development: samples.filter((s) => s.dev).length, confirmation: conf.length, noRegime: samples.filter((s) => s.regime < 0).length };
-report.seedLagDays = { note: 'fit start + 2.5 d minus the seed set epoch, per sample', p05: quantile(samples.map((s) => s.seedLagDays), 0.05), median: quantile(samples.map((s) => s.seedLagDays), 0.5), p95: quantile(samples.map((s) => s.seedLagDays), 0.95) };
+report.seedLagDays = { note: 'middle of the fitted span minus the seed set epoch, per sample', p05: quantile(samples.map((s) => s.seedLagDays), 0.05), median: quantile(samples.map((s) => s.seedLagDays), 0.5), p95: quantile(samples.map((s) => s.seedLagDays), 0.95) };
 fs.writeFileSync(REPORT, JSON.stringify(report, null, 1) + '\n');
 
 console.log(`samples ${report.samples.total} (development ${report.samples.development}, confirmation ${report.samples.confirmation}, no regime ${report.samples.noRegime}); seed lag p05/median/p95 ${report.seedLagDays.p05.toFixed(3)}/${report.seedLagDays.median.toFixed(3)}/${report.seedLagDays.p95.toFixed(3)} d`);
