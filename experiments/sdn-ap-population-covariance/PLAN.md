@@ -48,3 +48,28 @@ the record's fitted span: on these records it lies at the seed for the centred d
 recipe W, 0.25 days before it for the drag arc, and 3 to 4 days before it for the trailing deep-space windows. The change was
 made after seeing the spans and before any fit or score on this run. The fit report states the middle-minus-seed
 distribution. A record that states its seed's epoch would make the age exact; that is a builder change, filed separately.
+
+## Amendment 2 (2026-12-20, #2884 & #2852 recalibration — registered before confirmation scoring)
+
+1. **Exact seed-element-set epoch age (#2884):** `$OCM` already carries the canonical field `OCM.SEED_SETS[i].EPOCH`
+   (`schema/OCM/main.fbs:801-811,1289-1291`, SDS v1.276.0). Model age is now the exact time past the seed element set's
+   epoch (`seedEpochMs`), clamped at 0 — removing the `-4.0 d .. +1.25 d` fit-middle distortion.
+2. **Real HEO truth measurements (`measure-heo.mjs`):** Adds 214 retrospective-forecast SDN-AP 0.7.26 / catalog-builder
+   0.2.25 tests across three eccentric HEO satellites (`THEMIS-A 30580`, `THEMIS-D 30797`, `THEMIS-E 30798`, eccentricity
+   `~0.83–0.84`) against archived NASA SPDF SSCWeb GEI J2000 1-minute reference orbits (`2026-09-06..2026-12-03`, retrieved
+   into `/opt/data/sdn-archive/hac/sscweb-themis/` 2026-10-25 through 2026-12-17) using strictly causal archived public GP
+   sets (`creationMs <= cutoffMs && epochMs < cutoffMs`, available in `/opt/data/sdn-archive/spacetrack/gp_history/` by
+   each cutoff date) and causal space-weather cutoffs (`cutoffDate = dayStr(cutoffMs)`). Split chronologically at group
+   `HE`'s median start (`2026-10-27T00:00:00Z`), 106 development / 108 confirmation, replacing the carried 0.7.3 single-object
+   HEO strata.
+3. **Unclipped diagonal RTN estimator (`sdn-ap-0726-public-v2`, chosen strictly on 5-fold time-blocked CV inside the
+   development half across 14 candidate variants; confirmation half never read during selection):**
+   - Root cause of v1's 5/32 failure: 5-robust-sigma pre-fit clipping discarded 12–22 % of legitimate development errors in
+     `LEO-H`, `MEO`, and `GEO` before computing `k²`, capping full-population 95 % coverage at `~0.95 * (1 - p_clip) = 74–84 %`,
+     while noisy off-diagonal RTN sample correlations inflated out-of-sample `d²`.
+   - Frozen estimator: zero pre-fit clipping (`clipped = 0`); diagonal 6x6 RTN second moment about zero
+     (`M[a][a] = mean(x_a²)`, `M[a][b] = 0` for `a ≠ b`); scaled by the unclipped empirical 95th-percentile coverage factor
+     `k² = q_{0.95}(d²_all) / χ²_{3, 0.95}` over all development samples in the cell (`n >= 30`, `objects >= 3`).
+   - On 5-fold time-blocked CV strictly inside the development half (LEO/MEO/GEO), this rule beat v1 (`1/32` -> `13/32`
+     REALISTIC, `2/32` -> `23/32` in `[93 %, 97 %]`, `11/32` -> `32/32` in `[90 %, 99 %]`) with zero tunable hyperparameters.
+   - Confirmation half is scored once below after freezing this fit; every cell (passing and failing) is reported honestly.
