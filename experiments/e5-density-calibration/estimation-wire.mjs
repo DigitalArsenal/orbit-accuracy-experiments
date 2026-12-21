@@ -23,9 +23,18 @@ export async function estimationCodec(modulesDir, sdkSchemas) {
   return {
     encode(value) {
       flatc.FS.writeFile('/in.json', JSON.stringify(value));
-      const rc = flatc.callMain(['--no-warnings', '--strict-json', '-I', '/schema', '-o', '/out', '--binary', '/schema/Estimation.fbs', '/in.json']);
+      const stack = typeof flatc.stackSave === 'function' ? flatc.stackSave() : null;
+      let rc;
+      try {
+        rc = flatc.callMain(['--no-warnings', '--strict-json', '-I', '/schema', '-o', '/out', '--binary', '/schema/Estimation.fbs', '/in.json']);
+      } finally {
+        if (stack !== null) flatc.stackRestore(stack);
+      }
       if (rc !== 0) throw new Error(`flatc: cannot encode the $EST request (exit ${rc})`);
       return Uint8Array.from(flatc.FS.readFile('/out/in.bin'));
+    },
+    stackPointer() {
+      return typeof flatc.stackSave === 'function' ? flatc.stackSave() : null;
     },
   };
 }

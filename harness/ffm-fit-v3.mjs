@@ -31,14 +31,27 @@ export async function estimationCodecV3(modulesDir, sdkSchemas) {
   flatc.FS.mkdir('/out');
   for (const name of fs.readdirSync(sdkSchemas).filter((n) => n.endsWith('.fbs'))) flatc.FS.writeFile(`/schema/${name}`, fs.readFileSync(path.join(sdkSchemas, name)));
   flatc.FS.writeFile('/schema/Estimation.fbs', fs.readFileSync(path.join(modulesDir, 'analysis/estimation/schemas/Estimation.fbs')));
+  // flatc-wasm's Emscripten callMain pushes argv (224 B/call for Estimation.fbs
+  // + -I /schema) onto flatc's 2 MiB stack and never pops it, trapping with
+  // 'memory access out of bounds' at ~9,304 calls (~1,780 multi-round fits;
+  // stack #585). Save and restore the stack pointer around every callMain().
   return {
     encode(value) {
       errors.length = 0;
       const text = JSON.stringify(value, (_, v) => (typeof v === 'number' && Number.isNaN(v) ? NAN : v)).replaceAll(`"${NAN}"`, 'nan');
       flatc.FS.writeFile('/in.json', text);
-      const rc = flatc.callMain(['--no-warnings', '--strict-json', '-I', '/schema', '-o', '/out', '--binary', '/schema/Estimation.fbs', '/in.json']);
+      const stack = typeof flatc.stackSave === 'function' ? flatc.stackSave() : null;
+      let rc;
+      try {
+        rc = flatc.callMain(['--no-warnings', '--strict-json', '-I', '/schema', '-o', '/out', '--binary', '/schema/Estimation.fbs', '/in.json']);
+      } finally {
+        if (stack !== null) flatc.stackRestore(stack);
+      }
       if (rc !== 0) throw new Error(`flatc: cannot encode the $EST request (exit ${rc}): ${errors.join(' ').slice(0, 200)}`);
       return Uint8Array.from(flatc.FS.readFile('/out/in.bin'));
+    },
+    stackPointer() {
+      return typeof flatc.stackSave === 'function' ? flatc.stackSave() : null;
     },
   };
 }
