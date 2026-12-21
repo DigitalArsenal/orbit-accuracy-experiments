@@ -28,6 +28,7 @@ import { fork, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { cases as makeCases, labelOf } from './cases.mjs';
 import { draw } from './claim.mjs';
+import { assertCleanTree } from './hygiene.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']] : acc), []));
 const HERE = path.dirname(fileURLToPath(import.meta.url)), RUN = path.join(HERE, 'run.mjs'), REPO = path.resolve(HERE, '../..');
@@ -48,9 +49,7 @@ const { usePackages } = await import('../headline-loop/lib/env.mjs');
 usePackages();
 const A = await import('../headline-loop/lib/arms.mjs');
 const { FITS, RUNGS } = await import('./fits.mjs');
-const dirty = execFileSync('git', ['-C', REPO, 'status', '--porcelain', '--', 'experiments/synthetic-orbits', 'experiments/headline-loop'], { encoding: 'utf8' }).trim();
-if (dirty && !args.scratch) throw new Error(`refused: this repository's working tree differs from its commit (the result names the commit):\n${dirty}`);
-const harness = execFileSync('git', ['-C', REPO, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() + (dirty ? '+scratch' : '');
+const { harness } = assertCleanTree(REPO, Boolean(args.scratch));
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { maxBuffer: 1 << 28 });
 const commit = git('rev-parse', '--verify', `${want}^{commit}`).toString().trim();
 const wasm = git('show', `${commit}:propagator/sdn-ap/dist/isomorphic/module.wasm`), version = JSON.parse(git('show', `${commit}:propagator/sdn-ap/package.json`).toString()).version;

@@ -38,7 +38,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fork, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { random, AM, BAR_BANDS } from './cases.mjs';
+import { random, AM, BAR_BANDS, termsOf } from './cases.mjs';
+import { assertCleanTree, checkRowCurrent, expectedApSettings, fitSettingsHash, isScratchRow, truthCodeHash } from './hygiene.mjs';
+import { createExpectations } from './run.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']] : acc), []));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -186,12 +188,33 @@ if (!isMain) { /* imported */ } else if (args['check-bound']) {
   if (!fs.existsSync(drawFile)) throw new Error(`${drawFile}: no draw in this folder`);
   const d = JSON.parse(fs.readFileSync(drawFile, 'utf8'));
   d.truthStartH ??= 72;
-  const { usePackages } = await import('../headline-loop/lib/env.mjs');
+  const { REPO, BINDINGS, usePackages } = await import('../headline-loop/lib/env.mjs');
   usePackages();
   const A = await import('../headline-loop/lib/arms.mjs');
+  const APL = await import('../operator-theory/lib/ap.mjs');
+  const WAYS = await import('./fits.mjs');
+  const scratch = Boolean(args.scratch);
   const draws = d.bands.map((b) => ({ b, cases: draw(d.seed, b, d.perBand) })), byId = new Map(draws.flatMap((x) => x.cases).map((c) => [c.id, c]));
-  // a row is read only at the degrees the rule of the real low rows gives its case under the build's version (arms.mjs rowAtRuleDegrees)
-  const all = read(path.join(args.out, 'rows.jsonl')), rows = all.filter((r) => sameRun(d, r) && byId.has(r.id) && A.rowAtRuleDegrees(r, byId.get(r.id), d.version));
+  const refFile = path.join(A.STORE_ROOT, 'synthetic', 'reference', '9119284b8f972799.wasm');
+  const expectations = fs.existsSync(refFile) ? createExpectations({ A, version: d.version, mode: 'full', rung: null, truthStartH: d.truthStartH, refFile, codeHash: truthCodeHash(REPO, BINDINGS.installed) }) : null;
+  const all = read(path.join(args.out, 'rows.jsonl')), rows = [];
+  try {
+    for (const r of all) {
+      if (!sameRun(d, r) || !byId.has(r.id)) continue;
+      if (!scratch && isScratchRow(r)) continue;
+      const c = byId.get(r.id);
+      const expectedApSettingsHash = expectedApSettings({ S: A.S, A, APL, WAYS, c, version: d.version, mode: 'full', rung: null, fit: d.fit, terms: termsOf(c.am) }).settingsHash;
+      if (expectations) {
+        const expectedTruth = await expectations.truthFor(c);
+        if (!checkRowCurrent({ row: r, wasmSha: d.wasmSha256, expectedTruth, expectedApSettingsHash, scratch, forReport: true }).ok) continue;
+      } else if (r.ap && (!r.ap.settings || fitSettingsHash(r.ap.settings) !== expectedApSettingsHash)) {
+        continue;
+      }
+      rows.push(r);
+    }
+  } finally {
+    if (expectations) await expectations.close();
+  }
   const t = table(draws, rows);
   const { FITS, ARC72_TEXT } = await import('./fits.mjs');
   const { NO_XP_TEXT } = await import('./fits.mjs');
@@ -214,14 +237,15 @@ async function fly() {
   const root = args['modules-root'], want = args['modules-commit'];
   if (!root || !want) throw new Error('usage: claim.mjs --modules-commit <sha> --modules-root <modules checkout> [...]');
   process.env.SDN_MODULES_ROOT ??= root;
-  const { usePackages } = await import('../headline-loop/lib/env.mjs');
+  const { BINDINGS, usePackages } = await import('../headline-loop/lib/env.mjs');
   usePackages();
   const A = await import('../headline-loop/lib/arms.mjs');
-  // the rows name this repository's commit: its working tree must be clean (as run.mjs), or the run says --scratch
+  const APL = await import('../operator-theory/lib/ap.mjs');
+  const WAYS = await import('./fits.mjs');
+  // the rows name this repository's commit: all imported synthetic-orbit paths must be clean, or --scratch isolates the output (stack #538 items 2 & 3)
   const REPO = path.resolve(HERE, '../..');
-  const dirty = execFileSync('git', ['-C', REPO, 'status', '--porcelain', '--', 'experiments/synthetic-orbits', 'experiments/headline-loop'], { encoding: 'utf8' }).trim();
-  if (dirty && !args.scratch) throw new Error(`refused: this repository's working tree differs from its commit (the rows name the commit):\n${dirty}`);
-  const harness = execFileSync('git', ['-C', REPO, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() + (dirty ? '+scratch' : '');
+  const scratch = Boolean(args.scratch);
+  const { harness } = assertCleanTree(REPO, scratch);
   const git = (...a) => execFileSync('git', ['-C', root, ...a], { maxBuffer: 1 << 28 });
   const commit = git('rev-parse', '--verify', `${want}^{commit}`).toString().trim();
   const wasm = git('show', `${commit}:propagator/sdn-ap/dist/isomorphic/module.wasm`), version = JSON.parse(git('show', `${commit}:propagator/sdn-ap/package.json`).toString()).version;
@@ -230,11 +254,11 @@ async function fly() {
   const file = path.join(dir, 'module.wasm');
   if (!fs.existsSync(file) || crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== wasmSha) fs.writeFileSync(file, wasm);
   const seed = Number(args.seed ?? crypto.randomInt(1, 2 ** 31 - 1)), perBand = Number(args['per-band'] ?? 256), fit = args.fit ?? 'forecast-span';
-  const FITS = fit === 'arc72' ? null : (await import('./fits.mjs')).FITS;
+  const FITS = fit === 'arc72' ? null : WAYS.FITS;
   if (FITS && !FITS[fit]) throw new Error(`--fit ${fit}: not a way fits.mjs names`);
   const truthStartH = Math.max(72, FITS?.[fit]?.truthStartH ?? 72);
   const bands = args.bands ? args.bands.split(',').map(Number) : BOXES.map((_, b) => b);
-  const out = args.out ?? path.join(dir, `claim-${seed}-${fit}`);
+  const out = args.out ?? path.join(dir, `claim-${seed}-${fit}${scratch ? '-scratch' : ''}`);
   fs.mkdirSync(out, { recursive: true });
   // one run to a folder: a draw already there must be this run's
   const drawFile = path.join(out, 'draw.json'), drawn = { seed, perBand, fit, truthStartH, modulesCommit: commit, version, wasmSha256: wasmSha, boxes: BOXES, bands };
@@ -243,10 +267,27 @@ async function fly() {
       && JSON.stringify(old.boxes) === JSON.stringify(BOXES) && JSON.stringify(old.bands) === JSON.stringify(bands);
     if (!same) throw new Error(`refused: ${drawFile} holds another run's draw (seed ${old.seed}, ${old.perBand} per box, fit ${old.fit}, build ${String(old.wasmSha256).slice(0, 12)}); give another --out`);
   }
-  // a row counts as done only at the degrees the rule of the real low rows gives its case under this build's version (arms.mjs rowAtRuleDegrees):
-  // a run begun before the rule, resumed, flies the cases of the low table's class again
   const all = bands.flatMap((b) => draw(seed, b, perBand)), byId = new Map(all.map((c) => [c.id, c]));
-  const rowsFile = path.join(out, 'rows.jsonl'), done = new Set(read(rowsFile).filter((r) => sameRun(drawn, r) && byId.has(r.id) && A.rowAtRuleDegrees(r, byId.get(r.id), version)).map((r) => r.id));
+  const refFile = path.join(A.STORE_ROOT, 'synthetic', 'reference', '9119284b8f972799.wasm');
+  const expectations = fs.existsSync(refFile) ? createExpectations({ A, version, mode: 'full', rung: null, truthStartH, refFile, codeHash: truthCodeHash(REPO, BINDINGS.installed) }) : null;
+  const rowsFile = path.join(out, 'rows.jsonl'), done = new Set();
+  try {
+    for (const r of read(rowsFile)) {
+      if (!sameRun(drawn, r) || !byId.has(r.id)) continue;
+      if (!scratch && isScratchRow(r)) continue;
+      const c = byId.get(r.id);
+      const expectedApSettingsHash = expectedApSettings({ S: A.S, A, APL, WAYS, c, version, mode: 'full', rung: null, fit, terms: termsOf(c.am) }).settingsHash;
+      if (expectations) {
+        const expectedTruth = await expectations.truthFor(c);
+        if (!checkRowCurrent({ row: r, wasmSha, expectedTruth, expectedApSettingsHash, scratch, forReport: false }).ok) continue;
+      } else if (r.ap && (!r.ap.settings || fitSettingsHash(r.ap.settings) !== expectedApSettingsHash)) {
+        continue;
+      }
+      done.add(r.id);
+    }
+  } finally {
+    if (expectations) await expectations.close();
+  }
   const todo = all.filter((c) => !done.has(c.id));
   fs.writeFileSync(drawFile, JSON.stringify(drawn, null, 1));
   const jobs = Math.min(Number(args.jobs ?? 6), todo.length);
@@ -258,7 +299,7 @@ async function fly() {
     child.on('message', (m) => {
       if (m.rows) {
         const row = m.rows[fit], c = m.c;
-        fs.appendFileSync(rowsFile, `${JSON.stringify({ ...row, band: c.band, claimSeed: seed, version, modulesCommit: commit, wasmSha256: wasmSha, harness })}\n`);
+        fs.appendFileSync(rowsFile, `${JSON.stringify({ ...row, band: c.band, claimSeed: seed, version, modulesCommit: commit, wasmSha256: wasmSha, harness, ...(scratch ? { scratch: true } : {}) })}\n`);
         flown += 1;
         console.error(`  ${flown}/${todo.length} ${c.id}: D ${row.ap?.maxDistance?.maxM ?? row.ap?.error ?? row.error ?? 'no truth'} m; ${row.wallS} s`);
       }

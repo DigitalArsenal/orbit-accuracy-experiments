@@ -4,12 +4,33 @@
 // its fit arc; run.mjs makes its state with the module and flies the truth from it.
 //   import { cases } from './cases.mjs'; cases(498) -> { cases: [...], notCovered: [...] }
 
-const MU = 398600.4418, RE = 6378.137, DAY_S = 86400;
+const MU = 398600.4418, RE = 6378.137, J2 = 1.08262668355315e-3, DAY_S = 86400;
 // mean motion (rev/day) of the orbit with the given perigee altitude (km) and eccentricity (two-body, for the grid's spacing only)
 const revPerDay = (hpKm, e) => { const a = (RE + hpKm) / (1 - e); return (DAY_S / (2 * Math.PI)) * Math.sqrt(MU / a ** 3); };
 const perigeeOf = (n, e) => { const a = Math.cbrt(MU / ((n * 2 * Math.PI) / DAY_S) ** 2); return { a, hp: a * (1 - e) - RE, ha: a * (1 + e) - RE }; };
 const SIDEREAL = 1.00273790935; // rev/day of an orbit with the sidereal day's period
 const MOON_KM = 384400;
+
+/**
+ * Mean motion (rev/day) of an m:k repeat-ground-track orbit including first-order J2 secular node, perigee and mean-motion rates
+ * (matching AP's secular_rates: k * (mdot + argp_dot) + m * (node_dot - SIDEREAL) = 0; stack #538 item 9).
+ */
+export function trueRepeatRevPerDay(m, k, e, incDeg) {
+  const ci = Math.cos((incDeg * Math.PI) / 180), eta = Math.sqrt(1 - e * e), ratio = m / k;
+  let n = ratio * SIDEREAL;
+  for (let it = 0; it < 40; it += 1) {
+    const a = Math.cbrt(MU / ((n * 2 * Math.PI) / DAY_S) ** 2);
+    const fac = 1.5 * J2 * (RE / (a * (1 - e * e))) ** 2;
+    const omDot = -fac * n * ci;
+    const wDot = 0.5 * fac * n * (5 * ci * ci - 1);
+    const mDotCorr = 0.5 * fac * n * eta * (3 * ci * ci - 1);
+    n = ratio * (SIDEREAL - omDot) - wDot - mDotCorr;
+  }
+  return n;
+}
+
+/** Number of cases in the original seed-498 set before stack #538's appended true-repeat and placed eclipse-entry cases. */
+export const ORIGINAL_CASE_COUNT = 965;
 
 /** The three area-to-mass classes (A/m, m2/kg); the truth's drag term is 2.2 A/m and its radiation term 1.2 A/m. */
 export const AM = { sphere: 0.001, satellite: 0.01, debris: 0.1 };
@@ -94,6 +115,17 @@ export function cases(seed = 498, { gridStep = 1 } = {}) {
   edge('geo-equinox', 'geostationary at the March equinox (eclipse season), light debris', { n: SIDEREAL, e: 0.0002, i: 0.05, cutoff: '2026-03-21', am: 'debris' });
   edge('geo-solstice', 'geostationary at the June solstice (no eclipses), light debris', { n: SIDEREAL, e: 0.0002, i: 0.05, cutoff: '2026-06-21', am: 'debris' });
   edge('meo-shadow-entry', 'medium Earth orbit entering its eclipse season (light debris)', { n: 2 * SIDEREAL, e: 0.001, i: 55, cutoff: '2026-03-21', am: 'debris' });
+  // Appended after the original 965 cases (stack #538 items 9 & 10) so no existing case object or PRNG draw changes:
+  // - true m:1 and 17:10 repeat-ground-track resonances including J2 secular node, perigee and mean-motion rates;
+  // - a distinct operational GPS-like case (true 2:1 repeat, e 0.005, i 55; distinct from edge-res-2to1-exact);
+  // - a placed MEO eclipse-entry case (raan 199 deg at March equinox: |beta| 18.0 -> 15.1 deg over the 72 h fit arc, entering Earth's 13.89 deg shadow cone ~30 h after cutoff).
+  for (let m = 1; m <= 16; m += 1) {
+    const e = m <= 2 ? 0.01 : 0.001, i = m === 2 ? 55 : m === 1 ? 5 : 70;
+    edge(`res-${m}to1-true-repeat`, `${m}:1 repeat-ground-track resonance, true repeat (with J2 secular node, perigee and mean-motion rates)`, { n: trueRepeatRevPerDay(m, 1, e, i), e, i });
+  }
+  edge('res-galileo-true-repeat', 'Galileo-like 17:10 resonance, true repeat (with J2 secular node, perigee and mean-motion rates)', { n: trueRepeatRevPerDay(17, 10, 0.0003, 56), e: 0.0003, i: 56 });
+  edge('gps-operational', 'GPS-like operational (true 2:1 repeat with J2 secular rates, e 0.005, i 55)', { n: trueRepeatRevPerDay(2, 1, 0.005, 55), e: 0.005, i: 55 });
+  edge('meo-shadow-entry-placed', 'medium Earth orbit entering its eclipse season (raan 199 deg, full Sun in 72 h fit, enters shadow ~30 h after cutoff; light debris)', { n: trueRepeatRevPerDay(2, 1, 0.001, 55), e: 0.001, i: 55, raan: 199, cutoff: '2026-03-21', am: 'debris' });
   return { seed, gridStep, cases: out, notCovered };
 }
 /**
@@ -102,13 +134,15 @@ export function cases(seed = 498, { gridStep = 1 } = {}) {
  * - The m:1 and 17:10 "exact" cases have a mean motion of m (or 1.7) times the sidereal rate, and the node's and the perigee's J2
  *   rates are left out. They lie near the repeat, not on it: the true m:1 repeat is 0.2 to 0.9 % higher at m 8 to 16.
  * - The two transfer orbits' apogees are the ones their eccentricity gives at their perigee, not 35,786 km.
+ * - edge-gps-like duplicates edge-res-2to1-exact's (n, e, i) with different drawn angles/cutoff; edge-meo-shadow-entry drew its node at random.
  */
 export function labelOf(c) {
   if (!c?.name) return c?.id ?? '';
   let m;
   if ((m = /^edge-res-(\d+)to1-(exact|off)$/.exec(c.id))) return `${m[1] === '1' ? 'the sidereal rate' : `${m[1]} times the sidereal rate`}${m[2] === 'off' ? ', plus 0.5 %' : ''}, near the ${m[1]}:1 repeat-ground-track resonance (the node's and the perigee's J2 rates left out)`;
   if ((m = /^edge-res-galileo-(exact|off)$/.exec(c.id))) return `Galileo-like, 1.7 times the sidereal rate${m[1] === 'off' ? ', plus 0.5 %' : ''}, near the 17:10 resonance (the node's and the perigee's J2 rates left out)`;
-  if (c.id === 'edge-gps-like') return 'GPS-like, twice the sidereal rate (e 0.01, i 55)';
+  if (c.id === 'edge-gps-like') return 'GPS-like, twice the sidereal rate (same n, e, i as edge-res-2to1-exact: e 0.01, i 55; distinct drawn angles and cutoff — see edge-gps-operational)';
+  if (c.id === 'edge-meo-shadow-entry') return `medium Earth orbit at the March equinox, drawn node (raan ${c.raan} deg; eclipse entry not assured — see edge-meo-shadow-entry-placed)`;
   if (c.id === 'edge-gto' || c.id === 'edge-gto-low-i') return `geostationary transfer-like (${c.hpKm.toLocaleString('en-US')} x ${c.haKm.toLocaleString('en-US')} km, i ${c.i})`;
   return c.name;
 }

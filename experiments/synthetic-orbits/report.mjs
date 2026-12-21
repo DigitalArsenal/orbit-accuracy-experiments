@@ -13,18 +13,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { GRID, BANDS, AM, bandOf, BAR_BANDS, barBandOf, labelOf } from './cases.mjs';
 import { FITS, ARC72_TEXT, RUNGS, xpTextOf, NO_XP_TEXT, XP_WEATHER_TEXT, SCAN, SCAN_MIN_E } from './fits.mjs';
+import { checkRowCurrent, isScratchRow } from './hygiene.mjs';
 
 const PASS_M = 100, BAR_H = 120;
 /** The force mode, said of what the slot flies: AP's settings, a rung's settings, or (rung xp) SGP4-XP's record. */
 const modeTextOf = (mode, rung) => {
   const noDrag = rung === 'xp' ? 'the slot\'s SGP4-XP record flies its own Jacchia 1970 atmosphere on its own flux model, as it does everywhere'
-    : `${rung ? 'the slot\'s settings name the theory\'s' : 'AP\'s settings name its own'} Jacchia 1970 atmosphere and solve a drag term under the default prior`;
+    : `${rung ? 'the slot\'s settings name the theory\'s' : 'AP\'s settings name its own'} Jacchia 1970 atmosphere and hold the drag term at 0 (GAUSSIAN_SIGNED sigma 1e-12)`;
   if (mode === 'full') return `All forces on both sides, drag where the perigee is under 2,500 km. At or above 2,500 km the truth has no drag, and ${noDrag}.`;
   if (mode === 'no-drag') return `Without drag in the truth: the truth is the full setting without drag on every orbit; ${noDrag}.`;
   return `Gravity, the solid tide, relativity and the Sun and Moon only: the truth without drag or radiation pressure; ${noDrag}${rung === 'xp' ? '' : ', and the radiation term is held at 0'}.`;
 };
-const DEGREES_TEXT = 'AP\'s record states tesseral degree 31 and, from sdn-ap 0.6.42, zonal degree 70 on a case in the class of the low table (the case\'s seeded e at or below 0.05 and its perigee under 2,500 km: sdn-ap SPEC 16.1 and 16.11, 12.5), the degrees of AP_Z70_TIDES, zonal degree 70 as well, from the sdn-ap version of the zonal tail fix (arms.mjs ZONAL70_E03_SINCE), on a case with seeded e up to 0.3 and a perigee under 2,500 km, and zonal degree 20 on every other case; each row\'s pcf label names the degrees it used. A row flown before the rule keeps the degrees it was flown at; this report reads only rows at the degrees the rule gives their case, and lists the cases that have only a row at other degrees.';
-const DRAG_TERM_TEXT = 'Each row records AP\'s fitted drag term (bterm), so a fit where the truth has no drag can be read with the term it solved.';
+const DEGREES_TEXT = 'AP\'s record states tesseral degree 31 and, from sdn-ap 0.6.42, zonal degree 70 on a case in the class of the low table (the case\'s seeded e at or below 0.05 and its perigee under 2,500 km: sdn-ap SPEC 16.1 and 16.11, 12.5), the degrees of AP_Z70_TIDES, zonal degree 70 as well, from the sdn-ap version of the zonal tail fix (arms.mjs ZONAL70_E03_SINCE), on a case with seeded e up to 0.3 and a perigee under 2,500 km, and zonal degree 20 on every other case; each row\'s pcf label names the degrees it used. A row flown before the rule keeps the degrees it was flown at; this report reads only rows matching the current truth hash and current fit settings.';
+const DRAG_TERM_TEXT = 'Each row records AP\'s fitted drag term (bterm) and fit settings hash; where the truth has no drag, AP\'s drag term is held at 0.';
 /**
  * A drag truth not converged to a tenth of the bar (stack #520): its lowest altitude over the bar's span (row.truth.minAltitudeSpanKm,
  * its lowest perigee there) is under underKm. At 1e-13 such a truth still moves 15 to 34 m on a tenfold tighter flight; every other low
@@ -120,26 +121,52 @@ const IN_N = new Set(['within', 'over', 'scan', 'scan-not-run', 'short', 'refuse
 const NOT_WITHIN_MARK = new Set(['scan', 'scan-not-run', 'short', 'refused', 'flight-failed', 'failed', 'no-truth', 'decayed']);
 
 export async function report(ctx, args) {
-  const { commit, version, wasmSha, rowsFile, seed, gridStep, all, mode, guard, fit, truthStartH, rung = null, withXp = false, perigeeScan = false, scanDigest = null, scanMinE = null } = ctx;
+  const { commit, version, wasmSha, rowsFile, seed, gridStep, all, mode, guard, fit, truthStartH, rung = null, withXp = false, perigeeScan = false, scanDigest = null, scanMinE = null, scratch = false, expectations } = ctx;
   const out = args.out;
   if (!out) throw new Error('--report needs --out <dir>');
-  // the rows of this build flown from the reference state (truth.hash), and the rows of cases that failed before their truth existed;
-  // with the perigee scan, only rows of this scan definition (scanDigest), so rows flown under another are not reported as this one's
-  // (stack #520: a row whose truth has drag is read only on the drag truth at 1e-13, L70S13; rows on the 1e-10 drag truth are not
-  // comparable with it, and a case with no such row is reported as not covered, never read from the older truth)
+  // Only rows matching the current truth hash (including weather, Earth orientation, settings, encoder and seed builder),
+  // current AP fit settings hash (including no-drag held at 0 and rule degrees), clean/scratch isolation and scan digest
+  // are reported (stack #538 items 1, 2, 4, 5, 13).
   const allRows = fs.existsSync(rowsFile) ? fs.readFileSync(rowsFile, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) : [];
-  const ofBuild = allRows.filter((r) => r.wasmSha256 === wasmSha && (!r.truth || (r.truth.hash && (!r.truth.dragAreaOverMass || r.truth.setting === 'L70S13'))));
-  const kept = perigeeScan ? ofBuild.filter((r) => r.scanDigest === scanDigest) : ofBuild;
-  const otherDefinitions = perigeeScan ? [...new Set(ofBuild.filter((r) => r.scanDigest !== scanDigest).map((r) => r.scanDigest ?? 'none recorded'))] : [];
   const { createHash } = await import('node:crypto');
   const hashOf = (c) => createHash('sha256').update(JSON.stringify(c)).digest('hex').slice(0, 16);
-  // the slot's rows (no rung) are read only at the degrees the rule of the real low rows gives their case under this build's version
-  // (arms.mjs rowAtRuleDegrees, the test run.mjs's done uses); a case with a row only at other degrees is counted and shown as not flown here
-  const A = await import('../headline-loop/lib/arms.mjs');
   const caseByHash = new Map(all.cases.map((c) => [hashOf(c), c]));
-  const atRule = (r) => rung || !caseByHash.has(r.caseHash) || A.rowAtRuleDegrees(r, caseByHash.get(r.caseHash), version);
-  const keptAtRule = kept.filter(atRule), byHash = new Map(keptAtRule.map((r) => [r.caseHash, r]));
-  const onlyOtherDegrees = [...new Set(kept.filter((r) => !atRule(r)).map((r) => r.caseHash))].filter((h) => !byHash.has(h)).map((h) => caseByHash.get(h).id).sort();
+  const kept = [], excluded = {};
+  const otherScanDefs = new Set(), staleSettingsCases = new Set();
+  try {
+    for (const r of allRows) {
+      if (r.wasmSha256 !== wasmSha) continue;
+      const c = caseByHash.get(r.caseHash);
+      if (!c) continue;
+      if (!scratch && isScratchRow(r)) { excluded['scratch-row'] = (excluded['scratch-row'] ?? 0) + 1; continue; }
+      if (r.error || r.streamWriteFailure) { excluded['row-error'] = (excluded['row-error'] ?? 0) + 1; continue; }
+      const expectedTruth = await expectations.truthFor(c);
+      const expectedApSettingsHash = await expectations.apSettingsHashFor(c, fit);
+      const verdict = checkRowCurrent({
+        row: r,
+        wasmSha,
+        expectedTruth,
+        expectedApSettingsHash,
+        scratch,
+        perigeeScan,
+        scanDigest,
+        forReport: true,
+      });
+      if (verdict.ok) {
+        kept.push(r);
+      } else {
+        excluded[verdict.reason] = (excluded[verdict.reason] ?? 0) + 1;
+        if (verdict.reason === 'other-scan-definition') otherScanDefs.add(r.scanDigest ?? 'none recorded');
+        if (verdict.reason === 'stale-fit-settings') staleSettingsCases.add(c.id);
+      }
+    }
+  } finally {
+    await expectations.close();
+  }
+  const byHash = new Map(kept.map((r) => [r.caseHash, r]));
+  const otherDefinitions = [...otherScanDefs];
+  const onlyOtherDegrees = [...staleSettingsCases].filter((id) => !byHash.has(hashOf(all.cases.find((c) => c.id === id)))).sort();
+  const excludedTotal = Object.values(excluded).reduce((a, b) => a + b, 0);
   const rows = all.cases.map((c) => ({ c, r: byHash.get(hashOf(c)) ?? null }));
   const harnesses = [...new Set(rows.filter((x) => x.r).map((x) => x.r.harness))];
   const theory = (r, t) => (r?.[t] ? { pcf: r[t].pcf, settings: r[t].settings ?? null, fitNote: r[t].fitNote ?? null, fitRmsM: r[t].fitRmsM ?? null, bterm: r[t].bterm ?? null, maxDistance: r[t].maxDistance ?? null, days: r[t].days ?? null, perigeeScan: r[t].perigeeScan ?? null, kepler: r[t].kepler ?? null, error: r[t].error ?? null } : null);
@@ -183,22 +210,23 @@ export async function report(ctx, args) {
   }));
   const without = items.filter((x) => ['refused', 'flight-failed', 'failed', 'decayed', 'no-truth', 'not-flown'].includes(x.status)).map((x) => ({ id: x.id, label: x.label, band: x.band, status: x.status, reason: x.reason }));
   const wall = rows.filter((x) => x.r).map((x) => x.r.wallS).filter(Number.isFinite);
-  const command = `node experiments/synthetic-orbits/run.mjs --modules-commit ${commit} --modules-root <modules clone> --seed ${seed} --grid-step ${gridStep}${guard ? ' --guard' : ''}${mode === 'no-drag' ? ' --no-drag' : mode === 'no-drag-no-radiation' ? ' --no-drag --no-radiation' : ''} --fit ${fit} --truth-start-h ${truthStartH}${rung ? ` --rung ${rung}` : ''}${withXp ? ' --xp' : ''}${perigeeScan ? ' --perigee-scan' : ''}`;
+  const command = `node experiments/synthetic-orbits/run.mjs --modules-commit ${commit} --modules-root <modules clone> --seed ${seed} --grid-step ${gridStep}${guard ? ' --guard' : ''}${mode === 'no-drag' ? ' --no-drag' : mode === 'no-drag-no-radiation' ? ' --no-drag --no-radiation' : ''} --fit ${fit} --truth-start-h ${truthStartH}${rung ? ` --rung ${rung}` : ''}${withXp ? ' --xp' : ''}${perigeeScan ? ' --perigee-scan' : ''}${scratch ? ' --scratch' : ''}`;
   const doc = {
-    schema: 'sdn-ap-synthetic/3', measured: new Date().toISOString().slice(0, 10), mode, modeText: modeTextOf(mode, rung), guard, fit, truthStartH, rung, withXp, xpFlown: fit === 'arc72' || withXp, fitText: fitTextOf(fit, withXp), fitAfterCutoff: fit === 'arc72' ? false : FITS[fit].after,
+    schema: 'sdn-ap-synthetic/3', measured: new Date().toISOString().slice(0, 10), mode, modeText: modeTextOf(mode, rung), guard, scratch, fit, truthStartH, rung, withXp, xpFlown: fit === 'arc72' || withXp, fitText: fitTextOf(fit, withXp), fitAfterCutoff: fit === 'arc72' ? false : FITS[fit].after,
     module: { version, modulesCommit: commit, wasmSha256: wasmSha }, harness: { repo: 'orbit-accuracy-experiments', commits: harnesses, command },
+    excludedRows: { total: excludedTotal, byReason: excluded },
     rowsAtOtherDegrees: rung ? null : { count: onlyOtherDegrees.length, ids: onlyOtherDegrees },
-    perigeeScan, scanSettings: perigeeScan ? SCAN : null, scanDigest, scanMinE, ...(perigeeScan ? { scanCounts } : {}), rowsOfOtherScanDefinitions: perigeeScan ? { count: ofBuild.length - kept.length, definitions: otherDefinitions } : null,
+    perigeeScan, scanSettings: perigeeScan ? SCAN : null, scanDigest, scanMinE, ...(perigeeScan ? { scanCounts } : {}), rowsOfOtherScanDefinitions: perigeeScan ? { count: excluded['other-scan-definition'] ?? 0, definitions: otherDefinitions } : null,
     slot: slotOf(rung), seed, gridStep, statistic: statisticOf(fit, truthStartH, rung, withXp, perigeeScan, scanDigest, scanMinE), truthSettings: TRUTH, areaToMass: Object.fromEntries(Object.entries(AM).map(([k, v]) => [k, { areaOverMassM2Kg: v, dragTerm: 2.2 * v, radiationTerm: 1.2 * v }])),
     grid: GRID, inclinationBands: BANDS, cost: { orbitsFlown: wall.length, wallSecondsSum: Math.round(wall.reduce((s, x) => s + x, 0)), medianWallS: median(wall) },
     bands, failing, short, without, ...(perigeeScan ? { scans } : {}), truthNotConverged: { underKm: CONVERGENCE.underKm, text: CONVERGENCE.text, cases: unconverged }, cases: items, notCovered: notCoveredOf(all),
   };
   fs.mkdirSync(out, { recursive: true });
-  const base = path.join(out, `synthetic-${version}-seed${seed}-${mode}-fit-${fit}-ts${truthStartH}${rung ? `-rung-${rung}` : ''}${withXp ? '-xp' : ''}${perigeeScan ? '-pscan' : ''}${guard ? '-guard' : ''}`);
+  const base = path.join(out, `synthetic-${version}-seed${seed}-${mode}-fit-${fit}-ts${truthStartH}${rung ? `-rung-${rung}` : ''}${withXp ? '-xp' : ''}${perigeeScan ? '-pscan' : ''}${guard ? '-guard' : ''}${scratch ? '-scratch' : ''}`);
   fs.writeFileSync(`${base}.json`, `${JSON.stringify(doc, null, 1)}\n`);
   fs.writeFileSync(`${base}.md`, page(doc, items));
   const all0 = bandRow(items);
-  console.error(`report: ${base}.json and .md; ${all0.within} of ${all0.n} with a truth within 100 m (${all0.over} over${perigeeScan ? `, ${all0.scanOver} over in the perigee scan, ${all0.scanNotRun} whose perigee scan could not run` : ''}, ${all0.short} short of 120 h, ${all0.refused} refused, ${all0.flightFailed} flight failed, ${all0.failed} other); ${all0.decayed} decayed by the cutoff, ${all0.noTruth} without a truth, ${all0.notFlown} not flown${perigeeScan && ofBuild.length > kept.length ? `; ${ofBuild.length - kept.length} rows of another scan definition not read` : ''}`);
+  console.error(`report: ${base}.json and .md; ${all0.within} of ${all0.n} with a truth within 100 m (${all0.over} over${perigeeScan ? `, ${all0.scanOver} over in the perigee scan, ${all0.scanNotRun} whose perigee scan could not run` : ''}, ${all0.short} short of 120 h, ${all0.refused} refused, ${all0.flightFailed} flight failed, ${all0.failed} other); ${all0.decayed} decayed by the cutoff, ${all0.noTruth} without a truth, ${all0.notFlown} not flown${excludedTotal ? `; excluded non-current rows: ${Object.entries(excluded).map(([k, v]) => `${k}=${v}`).join(', ')}` : ''}`);
   if (perigeeScan) for (const t of ['ap', 'xp']) { const k = scanCounts[t]; if (k.scanned) console.error(`  ${t === 'ap' ? 'AP' : 'SGP4-XP'}'s perigee scan, every scanned case: ${k.scanned} scanned; read over 100 m ${k.readOver.length}${k.readOver.length ? ` (${k.readOver.map((y) => y.id).join(' ')})` : ''}; could not run ${k.notRun.length}${k.notRun.length ? ` (${k.notRun.map((y) => `${y.id}: ${y.reason.slice(0, 80)}`).join('; ')})` : ''}; clipped at the cutoff ${k.clipped}; no passage ${k.noPassage}`); }
   if (unconverged.length) console.error(`  truth not converged to a tenth of the bar (under ${CONVERGENCE.underKm} km over 0 to 120 h): ${unconverged.map((x) => `${x.id} (${x.lowestKm} km${x.step12to13M != null ? `, ${x.step12to13M} m from 1e-12 to 1e-13` : ''})`).join('; ')}`);
   for (const [b, x] of Object.entries(bands)) console.error(`  ${b}: ${x.within} of ${x.n} within 100 m; median D ${fmt(x.medianDM)}, worst ${fmt(x.worstDM)} over ${x.scored} scored`);
