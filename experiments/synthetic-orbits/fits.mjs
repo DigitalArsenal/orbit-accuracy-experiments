@@ -5,8 +5,8 @@
 //
 // ctx (run.mjs): lines (every truth state, 300 s), D0 (the cutoff, ms), drag (the truth has drag), radiation (the truth has radiation
 // pressure), wx (the weather known at the cutoff), terms (the case's true drag and radiation terms, m^2/kg), label and fitPcf (the
-// slot's $PCF for the case: AP's forces as the truth's, but where the truth has no drag its settings name its own Jacchia 1970
-// atmosphere and solve a drag term under the default prior),
+// slot's $PCF for the case: AP's forces as the truth's; where the truth has no drag its settings name its own Jacchia 1970
+// atmosphere and hold the drag term at 0 under GAUSSIAN_SIGNED prior sigma 1e-12, stack #538 item 13),
 // oemOf(fromMs, toMs) (the truth's states over that span as an $OEM, its usable span the same), fitOf(oem, pcf, spw) (the module's fit),
 // and S, A (headline-loop lib/arms.mjs), APL (operator-theory lib/ap.mjs).
 //
@@ -18,8 +18,8 @@
 //   FIT.SRP_PRIOR at the true term, sigma 1e-6 of ln B and 1e-9 m^2/kg), the state solved; AP only (run.mjs refuses it with --xp
 //   and with --rung xp);
 // - forecast-span: the numerical propagator's forecast from the cutoff to 5 days (0 to 120 h), AP's $PCF: the state, BTERM and AGOM
-//   solved with AP's default priors (where the truth has no drag the drag term is solved under the default prior, the settings
-//   naming Jacchia 1970);
+//   solved with AP's default priors where the truth carries those forces (where the truth has no drag, the drag term is held at 0;
+//   where it has no radiation pressure, the radiation term is held at 0);
 // - arc-plus-forecast: the 72 h arc before the cutoff and the forecast to 5 days (-72 to 120 h), the same terms;
 // - forecast-7d: the forecast from the cutoff to 7 days (0 to 168 h), the same terms;
 // - forecast-span-ladder: forecast-span, and where the module refuses that span as one set (fit-implausible, a branch limit), the longest
@@ -28,6 +28,8 @@
 // fit before the cutoff: the record is made after that forecast exists, and every input to it is data before the cutoff. On a
 // made-up case the fit reads the same numerical flight it is then scored on, so D is how well one record can follow that flight
 // over the span, not a forecast from data before the cutoff.
+import { NO_DRAG_PRIOR, NO_SRP_PRIOR } from './hygiene.mjs';
+
 const H = 3600e3;
 
 /** The truth's states from fromH to toH hours after the cutoff, fitted with the $PCF pcf(ctx) (default AP's own). */
@@ -47,15 +49,20 @@ const ladder = async (ctx) => {
 };
 
 /** AP's $PCF with the drag and radiation terms held at the truth's values: FIT.DRAG_PRIOR LOG_NORMAL at the true term, sigma of ln B
- *  1e-6, where the truth has drag; FIT.SRP_PRIOR GAUSSIAN_SIGNED at the true term, sigma 1e-9 m^2/kg, where it has radiation (ctx.radiation;
- *  where it has none the $PCF keeps its radiation term held at 0). FORCES is packed with its defaults written, as the table packs it. */
-const held = (ctx) => {
+ *  1e-6, where the truth has drag (held at 0 GAUSSIAN_SIGNED where it has none, stack #538 item 13); FIT.SRP_PRIOR GAUSSIAN_SIGNED at
+ *  the true term, sigma 1e-9 m^2/kg, where it has radiation (held at 0 where it has none). FORCES is packed with its defaults written. */
+export const heldPcf = (ctx) => {
   const P = ctx.S.PCF, x = P.PCF.getRootAsPCF(new ctx.S.flatbuffers.ByteBuffer(ctx.fitPcf)).unpack();
   const prior = (mean, sigma) => Object.assign(new P.PCFGaussianPriorT(), { MEAN: mean, SIGMA: sigma, HAS_SIGMA: true });
   const radiation = ctx.radiation === true;
   x.FIT = Object.assign(x.FIT ?? new P.PCFFitPolicyT(), {
-    ...(ctx.drag ? { DRAG_PRIOR: prior(ctx.terms.dragAreaOverMass, 1e-6), DRAG_PRIOR_FORM: P.pcfPriorForm.LOG_NORMAL } : {}),
-    ...(radiation ? { SRP_PRIOR: prior(ctx.terms.srpAreaOverMass, 1e-9), SRP_PRIOR_FORM: P.pcfPriorForm.GAUSSIAN_SIGNED } : {}) });
+    ...(ctx.drag
+      ? { DRAG_PRIOR: prior(ctx.terms.dragAreaOverMass, 1e-6), DRAG_PRIOR_FORM: P.pcfPriorForm.LOG_NORMAL }
+      : { DRAG_PRIOR: prior(NO_DRAG_PRIOR.mean, NO_DRAG_PRIOR.sigma), DRAG_PRIOR_FORM: P.pcfPriorForm[NO_DRAG_PRIOR.form] }),
+    ...(radiation
+      ? { SRP_PRIOR: prior(ctx.terms.srpAreaOverMass, 1e-9), SRP_PRIOR_FORM: P.pcfPriorForm.GAUSSIAN_SIGNED }
+      : { SRP_PRIOR: prior(NO_SRP_PRIOR.mean, NO_SRP_PRIOR.sigma), SRP_PRIOR_FORM: P.pcfPriorForm[NO_SRP_PRIOR.form] }),
+  });
   const f = x.FORCES, pack = f.pack.bind(f);
   f.pack = (b) => {
     const offset = b.addFieldOffset;
@@ -67,6 +74,7 @@ const held = (ctx) => {
   P.PCF.finishPCFBuffer(b, x.pack(b));
   return b.asUint8Array().slice();
 };
+const held = heldPcf;
 
 // a way's text speaks of AP; whether SGP4-XP is flown beside it is said by the run (run.mjs --xp, xpTextOf)
 const before = (h) => `AP is fitted to the truth's states over the ${h} h before the cutoff and flown.`;
@@ -138,17 +146,26 @@ export function measurePassage(rs, lead = 0) {
 }
 
 /**
- * AP's headline $PCF for a synthetic case (the slot without a rung): the solid tide, NRLMSISE-00 where the truth has drag, the radiation
- * term fitted where the truth has radiation and held at 0 where it has none, tesseral degree 31 and the zonal degree the rule of the real low
+ * AP's headline $PCF for a synthetic case (the slot without a rung): the solid tide, NRLMSISE-00 where the truth has drag (and where
+ * the truth has no drag, the drag term held at 0 under GAUSSIAN_SIGNED sigma 1e-12, stack #538 item 13), the radiation term fitted
+ * where the truth has radiation and held at 0 where it has none, tesseral degree 31 and the zonal degree the rule of the real low
  * rows (ZONAL70_GROUPS) gives the case's orbit (headline-loop lib/arms.mjs syntheticZonalDegree: 70 from sdn-ap 0.6.42 where e is at or below
- * 0.05 and the perigee under 2,500 km, and from ZONAL70_E03_SINCE where e is at or under 0.3 and the perigee under 2,500 km, else 20). Off the classes it is the previous code's $PCF (lib/arms.mjs PCF.AP_TIDES, AP_VACUUM_TIDES).
+ * 0.05 and the perigee under 2,500 km, and from ZONAL70_E03_SINCE where e is at or under 0.3 and the perigee under 2,500 km, else 20).
  * A version that is absent or does not parse is refused by name (syntheticZonalDegree throws): no $PCF is built without it.
  * A, APL: headline-loop lib/arms.mjs and operator-theory lib/ap.mjs.
  */
 export const headlinePcf = ({ A, APL, c, version, drag, radiation }) => {
-  const zonal = A.syntheticZonalDegree(c, version), held = { srpPrior: { mean: 0, sigma: 1e-12, form: 'GAUSSIAN_SIGNED' } };
-  if (zonal === 70) return APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal, atmosphere: radiation ? drag : false }), SOLID_TIDES: 1 }, fit: radiation ? null : held });
-  return radiation ? A.PCF[drag ? 'AP_TIDES' : 'AP_VACUUM_TIDES'] : APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal, atmosphere: false }), SOLID_TIDES: 1 }, fit: held });
+  const zonal = A.syntheticZonalDegree(c, version);
+  const fit = {
+    ...(drag ? {} : { dragPrior: NO_DRAG_PRIOR }),
+    ...(radiation ? {} : { srpPrior: NO_SRP_PRIOR }),
+  };
+  if (drag && radiation && zonal === 20) return A.PCF.AP_TIDES;
+  if (drag && radiation && zonal === 70) return A.PCF.AP_Z70_TIDES;
+  return APL.fitPcf({
+    forces: { ...APL.apForces({ tesseral: 31, zonal, atmosphere: radiation ? drag : false }), SOLID_TIDES: 1 },
+    fit: Object.keys(fit).length ? fit : null,
+  });
 };
 
 /**
@@ -157,7 +174,7 @@ export const headlinePcf = ({ A, APL, c, version, drag, radiation }) => {
  * (MAXIMUM_TESSERAL_DEGREE, MAXIMUM_DEGREE), the solid tide and the atmosphere. Each row records the THEORY field and the forces read
  * from the $PCF actually sent (run.mjs).
  */
-const ATMOSPHERE_TEXT = 'NRLMSISE-00 on the issued weather where the truth has drag; where it has none, Jacchia 1970 on the theory\'s flux model with a drag term solved under the default prior';
+const ATMOSPHERE_TEXT = 'NRLMSISE-00 on the issued weather where the truth has drag; where it has none, Jacchia 1970 on the theory\'s flux model with the drag term held at 0 (GAUSSIAN_SIGNED sigma 1e-12)';
 export const RUNGS = {
   xp: { degrees: null, text: 'THEORY SGP4XP: SGP4-XP\'s own record, fitted the same way with no space weather.' },
   'ap-d0-z0': { degrees: [0, 0], text: `Tesseral degree 0, zonal degree 0, no solid tide (the module flies the solid tide only with gravity terms and refuses it at degrees 0 and 0), ${ATMOSPHERE_TEXT}. Where the truth has drag the record is THEORY AP. Where it has none, the record the module writes is THEORY SGP4XP, the same record as rung xp but for its stated zero degrees, so the step from this rung to ap-d0-z5 changes the THEORY field, the solid tide and the zonal degree together.` },

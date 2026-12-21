@@ -17,12 +17,11 @@
 // distance over the 24 h ending at each day 1 to 7; AP against SGP4-XP; and with --cost each one's cost per state (a warm set flown 7 days
 // at 300 s, the median of three timed flights). Nothing here is any real satellite's data.
 //
-// Where the truth has no drag (the perigee at or above 2,500 km, or --no-drag), AP's settings (AP_VACUUM_TIDES) name its own Jacchia
-// 1970 atmosphere and solve a drag term under the default prior; the truth has no drag there. Each row records the fitted term (bterm).
+// Where the truth has no drag (the perigee at or above 2,500 km, or --no-drag), AP's settings name its own Jacchia 1970 atmosphere and
+// hold its drag term at 0 (GAUSSIAN_SIGNED prior sigma 1e-12, stack #538 item 13); each row records its fit settings hash and bterm.
 // Force switches, on both sides at once (the truth and AP; SGP4-XP is flown as it is), each stored apart from the full rows:
-//   --no-drag                   the truth without drag; AP as above where the truth has no drag
-//   --no-drag --no-radiation    gravity, the solid tide, relativity and the Sun and Moon only; AP as above, with its radiation term
-//                               held at 0
+//   --no-drag                   the truth without drag; AP holds its drag term at 0
+//   --no-drag --no-radiation    gravity, the solid tide, relativity and the Sun and Moon only; AP holds its drag and radiation terms at 0
 // --guard flies a fixed subset that spans every band (every 8th grid and area-to-mass case and every named edge case), for pull requests.
 // --perigee-scan: for every case at e 0.3 and above and every named case at e 0.1 and above, each theory's record is also
 // flown at 1 s for 120 s either side of each perigee passage over the scored span, and two distances off the record's own curve taken
@@ -67,11 +66,30 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { fork, execFileSync } from 'node:child_process';
-import { REPO, MODULES_ROOT, usePackages, envRecord } from '../headline-loop/lib/env.mjs';
-import { cases as makeCases, termsOf, guardOf } from './cases.mjs';
+import { REPO, MODULES_ROOT, BINDINGS, usePackages, envRecord } from '../headline-loop/lib/env.mjs';
+import { cases as makeCases, termsOf, guardOf, ORIGINAL_CASE_COUNT, trueRepeatRevPerDay } from './cases.mjs';
 import { seedRecord } from './seed.mjs';
 import { FrameIndex, statedSeed, truthRecord, completeFit, seedMessageId } from './identity.mjs';
-import { streamWrite, hasPersistedTruth, RecordStream, recordsFileOf, withStreamedRecords } from './records.mjs';
+import { streamWrite, RecordStream, recordsFileOf, withStreamedRecords } from './records.mjs';
+import {
+  assertCleanTree,
+  TRUTH_CACHE_V,
+  truthCodeHash,
+  truthHashOf,
+  truthCache,
+  NO_DRAG_PRIOR,
+  NO_SRP_PRIOR,
+  settingsOf,
+  fitSettingsHash,
+  labelOfSettings,
+  slotPcfFor,
+  expectedApSettings,
+  isScratchRow,
+  rowsDirOf,
+  checkRowCurrent,
+  validateEphemerisStates,
+  currentFfmBuild,
+} from './hygiene.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']] : acc), []));
 const SELF = new URL(import.meta.url).pathname;
@@ -125,16 +143,17 @@ for (const f of FITS ? FIT_LIST : []) if (FITS[f].apOnly && (WITH_XP || RUNG ===
 const SCAN_DIGEST = crypto.createHash('sha256').update(JSON.stringify({ ...SCAN, text: undefined, ...(SCAN_MIN_E !== WAYS.SCAN_MIN_E ? { minE: SCAN_MIN_E } : {}) })).digest('hex').slice(0, 12);
 const TRUTH_START_H = Math.max(Number(args['truth-start-h'] ?? ARC_H), ...FIT_LIST.map((f) => FITS?.[f]?.truthStartH ?? ARC_H));
 const suffixOf = (f) => `${MODE === 'full' ? '' : `-${MODE}`}${f === 'arc72' && TRUTH_START_H === ARC_H ? '' : `-fit-${f}-ts${TRUTH_START_H}`}${RUNG ? `-rung-${RUNG}` : ''}${WITH_XP ? '-xp' : ''}${PERIGEE_SCAN ? '-pscan' : ''}`;
-// the reference build that makes every case's starting state; a row whose truth names a hash (truth.hash) was flown from that state,
-// and the resume and the report read only such rows (and the rows of cases that failed before their truth existed)
+// the reference build that makes every case's starting state; a row counts only when its truth hash matches the current truth's hash
+// (including weather, Earth orientation, settings, truth request encoder and seed builder) and its AP fit settings match current settings.
 const REFERENCE = { version: '0.6.26', modulesCommit: '7ed7cf887b37', wasmSha256: '9119284b8f972799' };
-const TRUTH_CACHE_V = 1;
 const ROWS_SUFFIX = suffixOf(FIT);
 
-if (args.worker) await worker();
-else if (args.check) await check();
-else if (args.report) await (await import('./report.mjs')).report(await setup(), args);
-else await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(SELF)) {
+  if (args.worker) await worker();
+  else if (args.check) await check();
+  else if (args.report) await (await import('./report.mjs')).report(await setup(), args);
+  else await main();
+}
 
 /**
  * --check (no store, no flight): the rule for the slot's zonal degree (headline-loop lib/arms.mjs syntheticZonalDegree): a case each side of
@@ -173,9 +192,13 @@ async function check() {
   const mk = (c, version, drag, radiation) => WAYS.headlinePcf({ A, APL, c, version, drag, radiation });
   const same = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0;
   const decoded = (pcf) => P.PCF.getRootAsPCF(new A.S.flatbuffers.ByteBuffer(pcf)).unpack();
-  // the previous code's $PCF for the slot (before the rule): the same in every case, zonal 20
-  const previous = (drag, radiation) => (radiation ? A.PCF[drag ? 'AP_TIDES' : 'AP_VACUUM_TIDES']
-    : APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 20, atmosphere: false }), SOLID_TIDES: 1 }, fit: { srpPrior: { mean: 0, sigma: 1e-12, form: 'GAUSSIAN_SIGNED' } } }));
+  // the previous code's $PCF for the slot (zonal 20, with drag held at 0 wherever !drag and radiation held at 0 wherever !radiation; stack #538 item 13)
+  const previous = (drag, radiation) => {
+    const fit = { ...(drag ? {} : { dragPrior: NO_DRAG_PRIOR }), ...(radiation ? {} : { srpPrior: NO_SRP_PRIOR }) };
+    return drag && radiation
+      ? A.PCF.AP_TIDES
+      : APL.fitPcf({ forces: { ...APL.apForces({ tesseral: 31, zonal: 20, atmosphere: radiation ? drag : false }), SOLID_TIDES: 1 }, fit });
+  };
   const inside = { e: 0.01, hpKm: 500 }, hot = { e: 0.1, hpKm: 500 }, far = { e: 0.01, hpKm: 5000 }, edgeIn = { e: 0.05, hpKm: 2499.9 }, edgeOut = { e: 0.0500001, hpKm: 500 };
   // the three force modes of run.mjs: full (drag where the truth has it, radiation), no-drag, no-drag-no-radiation
   const MODES = [['full', true, true], ['no-drag', false, true], ['no-drag-no-radiation', false, false]];
@@ -187,6 +210,10 @@ async function check() {
     ok(isDeepStrictEqual(decoded(mk(edgeIn, '0.6.47', drag, radiation)), want), `mode ${name}: a case at e 0.05 and perigee 2,499.9 km gets zonal 70 as well`);
     ok([hot, far, edgeOut].every((c) => same(mk(c, '0.6.47', drag, radiation), before)) && same(mk(inside, '0.6.41', drag, radiation), before),
       `mode ${name}: a case off the class (e 0.1, perigee 5,000 km, e 0.0500001) or under a build before 0.6.42 gets the previous code's $PCF byte for byte`);
+    if (!drag) {
+      const s = settingsOf(A.S, mk(far, '0.6.47', false, radiation), false);
+      ok(isDeepStrictEqual(s.dragPrior, NO_DRAG_PRIOR), `mode ${name}: no-drag holds AP's drag term at 0 (sigma ${NO_DRAG_PRIOR.sigma}, ${NO_DRAG_PRIOR.form})`, s.dragPrior);
+    }
   }
   ok(same(mk(inside, '0.6.47', true, true), A.PCF.AP_Z70_TIDES) && isDeepStrictEqual(degreesOf(A.PCF.AP_Z70_TIDES), [31, 70]), 'with drag and radiation a case in the class gets AP_Z70_TIDES, tesseral 31 and zonal 70');
   ok(throwsBy(() => mk(inside, undefined, true, true)) !== null && throwsBy(() => mk(inside, 'x', true, true)) !== null, 'the slot\'s $PCF is not built from an absent or unparseable version');
@@ -196,16 +223,36 @@ async function check() {
     ok(isDeepStrictEqual(decoded(mk({ e: 0.3, hpKm: 800 }, V, drag, radiation)), want) && same(mk({ e: 0.3, hpKm: 800 }, below, drag, radiation), previous(drag, radiation)),
       `mode ${name}: a case at e 0.3 gets the previous code's $PCF with only the zonal degree changed under ${V}, and the previous code's byte for byte under ${below}`);
   }
-  const all = makeCases(498, { gridStep: 1 }).cases, inClass = all.filter((c) => A.inLowTableClass(c));
+  // stack #538 item 13: fit settings hash distinguishes old solved-drag rows from held-at-0 no-drag rows
+  const oldNoDragSettings = settingsOf(A.S, A.PCF.AP_VACUUM_TIDES, false);
+  const newNoDragSettings = expectedApSettings({ S: A.S, A, APL, WAYS, c: far, version: '0.6.47', mode: 'full', rung: null, fit: 'arc72', terms: termsOf('satellite') });
+  ok(fitSettingsHash(oldNoDragSettings) !== newNoDragSettings.settingsHash && isDeepStrictEqual(newNoDragSettings.settings.dragPrior, NO_DRAG_PRIOR),
+    'no-drag fit settings hash differs from legacy AP_VACUUM_TIDES (dragPrior held at 0 vs default)');
+  const all = makeCases(498, { gridStep: 1 }).cases, orig = all.slice(0, ORIGINAL_CASE_COUNT), inClass = all.filter((c) => A.inLowTableClass(c));
+  const origInClass = orig.filter((c) => A.inLowTableClass(c));
   // the seeded set: at a version before the fix every case has the degree it has under the low table's rule alone; from it exactly the cases at e above 0.05
   // and at or under 0.3 with a perigee under 2,500 km move, from 20 to 70, and no other
   const degs = (v) => all.map((c) => A.syntheticZonalDegree(c, v)), d47 = degs('0.6.47'), d52 = degs('0.6.52'), dV = degs(V);
   const moved = all.filter((_, k) => dV[k] !== d47[k]), movedRight = all.filter((c) => c.e > 0.05 && c.e <= 0.3 && c.hpKm < 2500);
-  is([d52.filter((d) => d === 70).length, d52.filter((d) => d === 20).length, d52.every((d, k) => d === d47[k])], [301, 664, true], 'seed 498 under 0.6.52: cases at zonal 70, at zonal 20, and every case as under 0.6.47');
-  is([dV.filter((d) => d === 70).length, dV.filter((d) => d === 20).length, moved.length], [301 + movedRight.length, 664 - movedRight.length, movedRight.length], `seed 498 under ${V}: cases at zonal 70, at zonal 20, and the cases that move`);
+  const lowClassCount = inClass.length;
+  is([d52.filter((d) => d === 70).length, d52.filter((d) => d === 20).length, d52.every((d, k) => d === d47[k])], [lowClassCount, all.length - lowClassCount, true], 'seed 498 under 0.6.52: cases at zonal 70, at zonal 20, and every case as under 0.6.47');
+  is([dV.filter((d) => d === 70).length, dV.filter((d) => d === 20).length, moved.length], [lowClassCount + movedRight.length, all.length - lowClassCount - movedRight.length, movedRight.length], `seed 498 under ${V}: cases at zonal 70, at zonal 20, and the cases that move`);
   ok(moved.length === movedRight.length && moved.every((c) => movedRight.includes(c)) && moved.every((c) => A.syntheticZonalDegree(c, '0.6.47') === 20 && A.syntheticZonalDegree(c, V) === 70), `seed 498: the cases that move under ${V} are exactly those with e above 0.05 and at or under 0.3 and a perigee under 2,500 km, from 20 to 70`);
   console.error(`     (seed 498: ${movedRight.length} cases move under ${V}, of ${all.length})`);
-  is([inClass.length, all.length], [301, 965], 'seed 498: cases in the class, and cases');
+  is([origInClass.length, orig.length, inClass.length, all.length], [301, 965, 307, 984], 'seed 498: original 301/965 preserved, appended 6/19 true-repeat & placed edge cases -> 307/984');
+  // stack #538 item 9: verify appended true-repeat cases satisfy k*(mdot + argp_dot) + m*(node_dot - SIDEREAL) = 0
+  const MU = 398600.4418, J2 = 1.08262668355315e-3, DAY_S = 86400, SIDEREAL = 1.00273790935;
+  const psiDotErr = (m, k, e, incDeg, n) => {
+    const a = Math.cbrt(MU / ((n * 2 * Math.PI) / DAY_S) ** 2), ci = Math.cos((incDeg * Math.PI) / 180), eta = Math.sqrt(1 - e * e);
+    const fac = 1.5 * J2 * (RE / (a * (1 - e * e))) ** 2;
+    const omDot = -fac * n * ci, wDot = 0.5 * fac * n * (5 * ci * ci - 1), mDot = n + 0.5 * fac * n * eta * (3 * ci * ci - 1);
+    return Math.abs(k * (mDot + wDot) + m * (omDot - SIDEREAL));
+  };
+  const trueRepeatsOk = Array.from({ length: 16 }, (_, idx) => idx + 1).every((m) => {
+    const c = all.find((x) => x.id === `edge-res-${m}to1-true-repeat`);
+    return c && psiDotErr(m, 1, c.e, c.i, c.n) < 1e-8;
+  }) && (() => { const g = all.find((x) => x.id === 'edge-res-galileo-true-repeat'); return g && psiDotErr(17, 10, g.e, g.i, g.n) < 1e-8; })();
+  ok(trueRepeatsOk, 'appended true-repeat cases (1:1..16:1 and 17:10) sit on the J2 repeat resonance (|psi_dot| < 1e-8 rev/day)');
   ok(inClass.every((c) => c.e <= 0.05 && c.hpKm < 2500) && all.filter((c) => c.e > 0.05 || c.hpKm >= 2500).every((c) => !A.inLowTableClass(c)) && all.filter((c) => c.e === 0.1).length > 0 && all.filter((c) => c.e === 0.1).every((c) => !A.inLowTableClass(c)),
     'seed 498: no case above e 0.05 or at perigee 2,500 km and above is in the class, and none of the e 0.1 cases');
   console.log(fails.length ? `SYNTHETIC CHECK: FAIL (${fails.join('; ')})` : 'SYNTHETIC CHECK: PASS');
@@ -213,6 +260,89 @@ async function check() {
 }
 
 function referenceWasmPath(A) { return path.join(A.STORE_ROOT, 'synthetic', 'reference', `${REFERENCE.wasmSha256}.wasm`); }
+
+/**
+ * Lazy per-case current truth-hash & fit-settings-hash resolver shared by run.mjs main() and report.mjs (stack #538 items 1, 4, 13).
+ * Opens the reference wasm and weather reader only when at least one candidate row needs verification.
+ */
+export function createExpectations(ctx) {
+  const { A, version, mode, rung, truthStartH, refFile, codeHash, forceZonal70 = false } = ctx;
+  const truthByCase = new Map();
+  let deps = null;
+  const openDeps = async () => {
+    if (deps) return deps;
+    const W = await import(path.join(REPO, 'experiments/headline-loop/lib/windows.mjs'));
+    const APL = await import(path.join(REPO, 'experiments/operator-theory/lib/ap.mjs'));
+    const { SETTINGS } = await import(path.join(REPO, 'experiments/headline-loop/lib/settings.mjs'));
+    const ffmBuild = await currentFfmBuild(REPO);
+    const entry = createRequire(path.join(MODULES_ROOT, 'propagator/sdn-ap/package.json')).resolve('space-data-module-sdk/testing/isomorphic');
+    const { createStandaloneHarness } = await import(pathToFileURL(entry).href);
+    const refH = await createStandaloneHarness('browser', refFile, { surface: 'direct' });
+    const S = A.S;
+    const flightPcf = (epochs) => {
+      const t = new S.PCF.PCFT();
+      t.OUTPUT = Object.assign(new S.PCF.PCFOutputT(), { FRAME: S.PCF.pcfOutputFrame.GCRF, EPOCHS: epochs });
+      const b = new S.flatbuffers.Builder(1 << 14);
+      S.PCF.PCF.finishPCFBuffer(b, t.pack(b));
+      return b.asUint8Array().slice();
+    };
+    const refFly = async (ocm, epochs) => {
+      const r = await refH.invoke({ methodId: 'propagate', inputs: [{ portId: 'ocm', typeRef: S.TYPE('OCM'), payload: ocm }, { portId: 'configuration', typeRef: S.TYPE('PCF'), payload: flightPcf(epochs) }] });
+      if (r.statusCode !== 0) throw new Error(`reference propagate: ${String(r.errorMessage).slice(0, 200)}`);
+      const states = S.oemLines(new Uint8Array(r.outputs.find((o) => o.portId === 'ephemeris').payload)).map((l) => ({ r: l.r, v: l.v }));
+      return validateEphemerisStates(states, epochs.length, 'reference propagate');
+    };
+    deps = { W, APL, SETTINGS, ffmBuild, refH, refFly, S };
+    return deps;
+  };
+  const iso = (t) => new Date(t).toISOString();
+  const truthFor = async (c) => {
+    const key = caseHash(c);
+    if (truthByCase.has(key)) return truthByCase.get(key);
+    const d = await openDeps();
+    try {
+      const D0 = Date.parse(`${c.cutoff}T00:00:00Z`), tStart = D0 - truthStartH * HOUR, epoch = iso(tStart);
+      const terms = termsOf(c.am);
+      const seedTerms = [{ kind: 'DRAG_AREA_OVER_MASS', value: terms.dragAreaOverMass }, { kind: 'SRP_AREA_OVER_MASS', value: terms.srpAreaOverMass }];
+      const seed = statedSeed(d.S.OCM, d.S.flatbuffers, seedRecord(d.S, { epoch: epoch.replace('Z', ''), n: c.n, e: c.e, i: c.i, raan: c.raan, argp: c.argp, ma: c.ma }), { caseId: c.id, epoch, terms: seedTerms });
+      const [s0] = await d.refFly(seed, [epoch]);
+      const drag = mode === 'full' && c.hpKm < DRAG_BELOW_KM, radiation = mode !== 'no-drag-no-radiation';
+      const wx = drag ? d.W.weatherAt(D0, Math.max(ARC_H, truthStartH)) : null;
+      const setting = drag ? DRAG_TRUTH : radiation ? 'Ffull' : 'Ffull without radiation pressure';
+      const settings = radiation ? d.SETTINGS[setting] : { ...d.SETTINGS.Ffull, forces: { ...d.SETTINGS.Ffull.forces, srp: false }, parameters: [], apriori: [] };
+      const fullCount = ((truthStartH + LEAD_DAYS * 24) * HOUR) / STEP + 1;
+      const parameters = [...(drag ? [{ kind: 'DRAG_AREA_OVER_MASS', value: terms.dragAreaOverMass }] : []), ...(radiation ? [{ kind: 'SRP_AREA_OVER_MASS', value: terms.srpAreaOverMass }] : [])];
+      const start = { epoch, r: s0.r, v: s0.v };
+      const hashForCount = (count) => truthHashOf({
+        codeHash,
+        start,
+        ffmBuild: d.ffmBuild,
+        setting,
+        forces: settings.forces,
+        integrator: settings.integrator,
+        fixed: settings.fixed ?? {},
+        parameters,
+        weather: wx?.ffm ?? null,
+        span: { from: epoch, stepS: STEP / 1000, count },
+      });
+      const fullHash = hashForCount(fullCount);
+      const shortHashOf = (days) => hashForCount(fullCount - ((LEAD_DAYS - days) * DAY) / STEP);
+      const res = { fullHash, shortHashOf, stateHash: sha256(JSON.stringify(start)).slice(0, 16) };
+      truthByCase.set(key, res);
+      return res;
+    } catch (e) {
+      const res = { fullHash: null, shortHashOf: () => null, error: String(e?.message ?? e) };
+      truthByCase.set(key, res);
+      return res;
+    }
+  };
+  const apSettingsHashFor = async (c, fitName) => {
+    const d = await openDeps();
+    return expectedApSettings({ S: d.S, A, APL: d.APL, WAYS, c, version, mode, rung, fit: fitName, terms: termsOf(c.am), dragBelowKm: DRAG_BELOW_KM, forceZonal70 }).settingsHash;
+  };
+  const close = async () => { if (deps?.refH) await deps.refH.destroy?.(); deps = null; };
+  return { truthFor, apSettingsHashFor, close };
+}
 
 /** The build at the commit, its store folder and the cases. */
 async function setup() {
@@ -224,11 +354,14 @@ async function setup() {
   usePackages();
   const A = await import(path.join(REPO, 'experiments/headline-loop/lib/arms.mjs'));
   const wasmSha = sha256(wasm), dir = path.join(A.STORE_ROOT, 'synthetic', wasmSha.slice(0, 12));
+  const scratch = Boolean(args.scratch);
+  const rowsDir = rowsDirOf(dir, scratch);
   fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(rowsDir, { recursive: true });
   const file = path.join(dir, 'module.wasm');
   if (!fs.existsSync(file) || sha256(fs.readFileSync(file)) !== wasmSha) fs.writeFileSync(file, wasm);
   // the reference build, placed once in the store for every worker (read by git show from the modules clone given)
-  const refFile = referenceWasmPath(A);
+  const refFile = args['ref-wasm'] ?? referenceWasmPath(A);
   if (!fs.existsSync(refFile)) {
     let ref;
     try { ref = git(root, 'show', `${REFERENCE.modulesCommit}:propagator/sdn-ap/dist/isomorphic/module.wasm`); } catch { throw new Error(`the reference build (modules ${REFERENCE.modulesCommit}, sdn-ap ${REFERENCE.version}) is not in ${root}: fetch it, or run once from a clone that has it`); }
@@ -239,40 +372,75 @@ async function setup() {
   const seed = Number(args.seed ?? 498), gridStep = Number(args['grid-step'] ?? 1);
   const all = makeCases(seed, { gridStep });
   if (args.guard) all.cases = guardOf(all.cases);
-  return { commit, version, wasmSha, dir, file, rowsFile: path.join(dir, `rows${ROWS_SUFFIX}.jsonl`), rowsFiles: Object.fromEntries(FIT_LIST.map((f) => [f, path.join(dir, `rows${suffixOf(f)}.jsonl`)])), seed, gridStep, all, A, mode: MODE, guard: !!args.guard, fit: FIT, truthStartH: TRUTH_START_H, rung: RUNG, withXp: WITH_XP, perigeeScan: PERIGEE_SCAN, scanDigest: PERIGEE_SCAN ? SCAN_DIGEST : null, scanMinE: PERIGEE_SCAN ? SCAN_MIN_E : null };
+  const codeHash = truthCodeHash(REPO, BINDINGS.installed);
+  const ctx = {
+    commit, version, wasmSha, dir, rowsDir, file, refFile, codeHash, scratch,
+    rowsFile: path.join(rowsDir, `rows${ROWS_SUFFIX}.jsonl`),
+    rowsFiles: Object.fromEntries(FIT_LIST.map((f) => [f, path.join(rowsDir, `rows${suffixOf(f)}.jsonl`)])),
+    seed, gridStep, all, A, mode: MODE, guard: !!args.guard, fit: FIT, truthStartH: TRUTH_START_H,
+    rung: RUNG, withXp: WITH_XP, perigeeScan: PERIGEE_SCAN,
+    scanDigest: PERIGEE_SCAN ? SCAN_DIGEST : null, scanMinE: PERIGEE_SCAN ? SCAN_MIN_E : null,
+    cost: Boolean(args.cost), forceZonal70: args['force-zonal'] === '70',
+  };
+  ctx.expectations = createExpectations(ctx);
+  return ctx;
 }
 
 async function main() {
   const t0 = Date.now();
-  const dirty = git(REPO, 'status', '--porcelain', '--', 'experiments/synthetic-orbits', 'experiments/headline-loop').toString().trim();
-  if (dirty && !args.scratch) throw new Error(`refused: this repository's working tree differs from its commit (the rows name the commit):\n${dirty}`);
-  const harness = git(REPO, 'rev-parse', 'HEAD').toString().trim() + (dirty ? '+scratch' : '');
-  const { commit, version, wasmSha, file, rowsFile, rowsFiles, all, A } = await setup();
+  const { harness } = assertCleanTree(REPO, Boolean(args.scratch));
+  const ctx = await setup();
+  const { commit, version, wasmSha, file, rowsFile, rowsFiles, all, scratch, expectations } = ctx;
   const only = args.only ? new Set(args.only.split(',')) : null;
   const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) : []);
-  // per way, the cases its file holds; a case flies the ways that lack it
-  // (a row counts only if it is of the shared truth, truth.hash; rows from before the reference state are flown again)
-  // (with --perigee-scan, only rows of this scan definition, scanDigest)
-  // (and a row whose truth has drag counts only on the drag truth at 1e-13, DRAG_TRUTH; rows on the 1e-10 drag truth are
-  // flown again, the truth read from the cache once it is warm)
-  const current = (r) => hasPersistedTruth(r) && (!r.truth.dragAreaOverMass || r.truth.setting === DRAG_TRUTH);
-  // (and a row of the slot's headline settings counts only at the degrees the rule gives its case under this build's version, arms.mjs
-  // rowAtRuleDegrees: a row at other degrees stays as flown, is not read as done, and the case is flown again; a rung states its own degrees)
+  // per way, a stored row counts as done only when it matches the current truth hash, current fit settings hash,
+  // clean/scratch isolation, scan digest (if --perigee-scan) and cost (if --cost) (stack #538 items 1, 2, 4, 5, 7, 13).
   const caseOf = new Map(all.cases.map((c) => [caseHash(c), c]));
-  const degreesAgree = (r) => RUNG || !caseOf.has(r.caseHash) || A.rowAtRuleDegrees(r, caseOf.get(r.caseHash), version);
-  const doneOf = Object.fromEntries(FIT_LIST.map((f) => [f, new Set(read(rowsFiles[f]).filter((r) => r.wasmSha256 === wasmSha && current(r) && degreesAgree(r) && (!PERIGEE_SCAN || r.scanDigest === SCAN_DIGEST)).map((r) => r.caseHash))]));
-  const cache = { read: 0, flown: 0, waited: 0, none: 0 };
+  const doneOf = Object.fromEntries(FIT_LIST.map((f) => [f, new Set()]));
+  const staleCounts = {};
+  try {
+    for (const f of FIT_LIST) {
+      const expectsXp = f === 'arc72' || WITH_XP;
+      for (const r of read(rowsFiles[f])) {
+        const c = caseOf.get(r.caseHash);
+        if (!c || (only && !only.has(c.id))) continue;
+        if (r.wasmSha256 !== wasmSha) continue;
+        if (!scratch && isScratchRow(r)) { staleCounts['scratch-row'] = (staleCounts['scratch-row'] ?? 0) + 1; continue; }
+        if (r.error || r.streamWriteFailure) { staleCounts['row-error'] = (staleCounts['row-error'] ?? 0) + 1; continue; }
+        const expectedTruth = await expectations.truthFor(c);
+        const expectedApSettingsHash = await expectations.apSettingsHashFor(c, f);
+        const verdict = checkRowCurrent({
+          row: r,
+          wasmSha,
+          expectedTruth,
+          expectedApSettingsHash,
+          scratch,
+          perigeeScan: PERIGEE_SCAN,
+          scanDigest: SCAN_DIGEST,
+          requireCost: Boolean(args.cost),
+          expectsXp,
+          forReport: false,
+        });
+        if (verdict.ok) doneOf[f].add(r.caseHash);
+        else staleCounts[verdict.reason] = (staleCounts[verdict.reason] ?? 0) + 1;
+      }
+    }
+  } finally {
+    await expectations.close();
+  }
+  const cache = { read: 0, flown: 0, waited: 0, failed: 0, none: 0 };
   // --truth-only: the truths of the cases with drag in this mode flown into the shared cache (or read from it), no fit, no row written
   const truthOnly = !!args['truth-only'];
   const fitsOf = (c) => (truthOnly ? (MODE === 'full' && c.hpKm < DRAG_BELOW_KM ? [FIT_LIST[0]] : []) : FIT_LIST.filter((f) => !doneOf[f].has(caseHash(c))));
   const todo = all.cases.filter((c) => (!only || only.has(c.id)) && fitsOf(c).length);
   const jobs = Math.min(Number(args.jobs ?? 8), todo.length);
-  console.error(`synthetic: sdn-ap ${version} (${wasmSha.slice(0, 12)}) at ${commit.slice(0, 12)}; ${MODE}${args.guard ? ', guard set' : ''}; fit ${FIT_LIST.join(', ')}, truth from ${TRUTH_START_H} h before the cutoff${RUNG ? `, rung ${RUNG}` : ''}; SGP4-XP ${FIT === 'arc72' || WITH_XP ? 'flown' : 'not flown'}; perigee scan ${PERIGEE_SCAN ? `on (definition ${SCAN_DIGEST}${SCAN_MIN_E !== WAYS.SCAN_MIN_E ? `, every case at e ${SCAN_MIN_E} and above` : ''})` : 'off'}; ${all.cases.length} cases (seed ${all.seed}, grid step ${all.gridStep}), ${todo.length} to fly on ${jobs} jobs`);
+  const staleSummary = Object.keys(staleCounts).length ? `; skipped non-current stored rows: ${Object.entries(staleCounts).map(([k, v]) => `${k}=${v}`).join(', ')}` : '';
+  console.error(`synthetic: sdn-ap ${version} (${wasmSha.slice(0, 12)}) at ${commit.slice(0, 12)}; ${MODE}${scratch ? ', scratch (isolated)' : ''}${args.guard ? ', guard set' : ''}; fit ${FIT_LIST.join(', ')}, truth from ${TRUTH_START_H} h before the cutoff${RUNG ? `, rung ${RUNG}` : ''}; SGP4-XP ${FIT === 'arc72' || WITH_XP ? 'flown' : 'not flown'}; perigee scan ${PERIGEE_SCAN ? `on (definition ${SCAN_DIGEST}${SCAN_MIN_E !== WAYS.SCAN_MIN_E ? `, every case at e ${SCAN_MIN_E} and above` : ''})` : 'off'}; ${all.cases.length} cases (seed ${all.seed}, grid step ${all.gridStep}), ${todo.length} to fly on ${jobs} jobs${staleSummary}`);
   const freeGiB = () => { const s = fs.statfsSync(path.dirname(rowsFile)); return (s.bavail * s.bsize) / 2 ** 30; };
   const streams = new Map(), streamOf = (rowsPath) => { if (!streams.has(rowsPath)) streams.set(rowsPath, new RecordStream(recordsFileOf(rowsPath))); return streams.get(rowsPath); };
   let next = 0, flown = 0, stopped = null, streamWriteFailed = 0;
   await Promise.all(Array.from({ length: jobs }, () => new Promise((resolve, reject) => {
-    const child = fork(SELF, ['--worker', '--wasm', file, '--ap-version', version, ...(args['force-zonal'] ? ['--force-zonal', args['force-zonal']] : []), ...(MODE === 'full' ? [] : MODE === 'no-drag' ? ['--no-drag'] : ['--no-drag', '--no-radiation']), ...(args.cost ? ['--cost'] : []), ...(truthOnly ? ['--truth-only'] : []), '--fit', FIT_LIST.join(','), '--truth-start-h', String(TRUTH_START_H), ...(RUNG ? ['--rung', RUNG] : []), ...(WITH_XP ? ['--xp'] : []), ...(PERIGEE_SCAN ? ['--perigee-scan'] : []), ...(PERIGEE_SCAN && SCAN_MIN_E !== WAYS.SCAN_MIN_E ? ['--scan-min-e', String(SCAN_MIN_E)] : [])], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+    const child = fork(SELF, ['--worker', '--wasm', file, '--ap-version', version, ...(args['ref-wasm'] ? ['--ref-wasm', args['ref-wasm']] : []), ...(args['force-zonal'] ? ['--force-zonal', args['force-zonal']] : []), ...(MODE === 'full' ? [] : MODE === 'no-drag' ? ['--no-drag'] : ['--no-drag', '--no-radiation']), ...(args.cost ? ['--cost'] : []), ...(truthOnly ? ['--truth-only'] : []), '--fit', FIT_LIST.join(','), '--truth-start-h', String(TRUTH_START_H), ...(RUNG ? ['--rung', RUNG] : []), ...(WITH_XP ? ['--xp'] : []), ...(PERIGEE_SCAN ? ['--perigee-scan'] : []), ...(PERIGEE_SCAN && SCAN_MIN_E !== WAYS.SCAN_MIN_E ? ['--scan-min-e', String(SCAN_MIN_E)] : []), ...(args['lock-refresh-ms'] ? ['--lock-refresh-ms', args['lock-refresh-ms']] : []), ...(args['lock-stale-ms'] ? ['--lock-stale-ms', args['lock-stale-ms']] : [])], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
     const give = () => {
       if (!stopped && freeGiB() < MIN_FREE_GIB) stopped = `free disk under ${MIN_FREE_GIB} GiB`;
       if (!stopped && next < todo.length) { const c = todo[next++]; child.send({ c, fits: fitsOf(c) }); } else child.send({ stop: true });
@@ -281,9 +449,10 @@ async function main() {
       if (m.rows) {
         if (Object.values(m.rows).some((r) => r.streamWriteFailure)) streamWriteFailed += 1;
         // the fitted records go to the stream beside the rows file (records<suffix>.fsdata: [4-byte little-endian size][$OCM bytes] frames); the row names each by {file, offset, size, sha256}
-        if (!truthOnly) for (const [f, row] of Object.entries(m.rows)) fs.appendFileSync(rowsFiles[f], `${JSON.stringify({ ...withStreamedRecords(row, streamOf(rowsFiles[f])), caseHash: caseHash(m.c), version, modulesCommit: commit, wasmSha256: wasmSha, harness, ...(PERIGEE_SCAN ? { scanDigest: SCAN_DIGEST } : {}) })}\n`);
+        if (!truthOnly) for (const [f, row] of Object.entries(m.rows)) fs.appendFileSync(rowsFiles[f], `${JSON.stringify({ ...withStreamedRecords(row, streamOf(rowsFiles[f])), caseHash: caseHash(m.c), version, modulesCommit: commit, wasmSha256: wasmSha, harness, ...(scratch ? { scratch: true } : {}), ...(PERIGEE_SCAN ? { scanDigest: SCAN_DIGEST } : {}) })}\n`);
         flown += 1;
-        cache[Object.values(m.rows)[0]?.truth?.cache ?? 'none'] += 1;
+        const cState = Object.values(m.rows)[0]?.truth?.cache ?? 'none';
+        cache[cState] = (cache[cState] ?? 0) + 1;
         const D = (r) => r.ap?.maxDistance?.maxM ?? r.ap?.error ?? r.error;
         const rs = Object.entries(m.rows), one = rs.length === 1 ? rs[0][1] : null;
         if (truthOnly) { const t = rs[0]?.[1]?.truth; console.error(`  ${flown}/${todo.length} ${m.c.id}: truth ${t?.setting ?? '-'} ${t?.cache ?? 'none'}${t?.flightS != null ? ` in ${t.flightS} s` : ''}${t?.error ? ` (${t.error})` : ''}`); } else console.error(`  ${flown}/${todo.length} ${m.c.id}: ${one ? `D ${RUNG ? `slot (rung ${RUNG})` : 'AP'} ${D(one)} m, XP ${one.xp?.maxDistance?.maxM ?? one.xp?.error ?? '-'} m; ${one.wallS} s` : `D ${rs.map(([f, r]) => `${f} ${D(r)}`).join(', ')} m; ${rs[0][1].wallS} s`}`);
@@ -292,7 +461,7 @@ async function main() {
     });
     child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`worker exited ${code}`))));
   })));
-  console.error(`synthetic: ${flown} flown in ${((Date.now() - t0) / 1000).toFixed(0)} s${stopped ? `; stopped: ${stopped}` : ''}; truths read from the cache ${cache.read}, flown ${cache.flown}, waited for another process ${cache.waited}${cache.none ? `, none (the case ended before its truth) ${cache.none}` : ''}; hit rate ${flown ? Math.round(((cache.read + cache.waited) / flown) * 1000) / 10 : 0} %`);
+  console.error(`synthetic: ${flown} flown in ${((Date.now() - t0) / 1000).toFixed(0)} s${stopped ? `; stopped: ${stopped}` : ''}; truths read from the cache ${cache.read}, flown ${cache.flown}, waited for another process ${cache.waited}${cache.failed ? `, failed (not cached) ${cache.failed}` : ''}${cache.none ? `, none (the case ended before its truth) ${cache.none}` : ''}; hit rate ${flown ? Math.round(((cache.read + cache.waited) / flown) * 1000) / 10 : 0} %`);
   console.error(JSON.stringify({ outcome: 'stream-write-failed', cases: streamWriteFailed }));
   process.exit(stopped || streamWriteFailed ? 2 : 0);
 }
@@ -321,7 +490,10 @@ async function worker() {
   const invoke = async (methodId, inputs) => { const r = await h.invoke({ methodId, inputs }); if (r.statusCode !== 0) throw new Error(`${methodId}: ${r.errorCode}: ${String(r.errorMessage).slice(0, 200)}`); return r; };
   const iso = (t) => new Date(t).toISOString();
   const flightPcf = (epochs, frame = 'GCRF') => { const t = new S.PCF.PCFT(); t.OUTPUT = Object.assign(new S.PCF.PCFOutputT(), { FRAME: S.PCF.pcfOutputFrame[frame], EPOCHS: epochs }); const b = new S.flatbuffers.Builder(1 << 14); S.PCF.PCF.finishPCFBuffer(b, t.pack(b)); return b.asUint8Array().slice(); };
-  const fly = async (ocm, epochs, frame = 'GCRF') => S.oemLines(new Uint8Array((await invoke('propagate', [{ portId: 'ocm', typeRef: S.TYPE('OCM'), payload: ocm }, { portId: 'configuration', typeRef: S.TYPE('PCF'), payload: flightPcf(epochs, frame) }])).outputs.find((o) => o.portId === 'ephemeris').payload)).map((l) => ({ r: l.r, v: l.v }));
+  const fly = async (ocm, epochs, frame = 'GCRF') => {
+    const states = S.oemLines(new Uint8Array((await invoke('propagate', [{ portId: 'ocm', typeRef: S.TYPE('OCM'), payload: ocm }, { portId: 'configuration', typeRef: S.TYPE('PCF'), payload: flightPcf(epochs, frame) }])).outputs.find((o) => o.portId === 'ephemeris').payload)).map((l) => ({ r: l.r, v: l.v }));
+    return validateEphemerisStates(states, epochs.length, 'propagate');
+  };
   const fit = async (oem, pcf, spw) => new Uint8Array((await invoke('fit', [{ portId: 'ephemeris', typeRef: S.TYPE('OEM'), payload: oem }, { portId: 'configuration', typeRef: S.TYPE('PCF'), payload: pcf }, ...(spw ? [{ portId: 'space_weather', typeRef: S.TYPE('SPW'), payload: spw }] : [])])).outputs.find((o) => o.portId === 'elements').payload);
   const r1 = (x) => (Number.isFinite(x) ? Math.round(x * 10) / 10 : null);
   const median = (v) => v.slice().sort((a, b) => a - b)[Math.floor(v.length / 2)];
@@ -329,7 +501,12 @@ async function worker() {
   const refFile = args['ref-wasm'] ?? referenceWasmPath(A);
   if (!fs.existsSync(refFile)) throw new Error(`the reference build ${refFile} is missing: run run.mjs once (it places it from a modules clone that has ${REFERENCE.modulesCommit})`);
   const refH = await createStandaloneHarness('browser', refFile, { surface: 'direct' });
-  const refFly = async (ocm, epochs) => { const r = await refH.invoke({ methodId: 'propagate', inputs: [{ portId: 'ocm', typeRef: S.TYPE('OCM'), payload: ocm }, { portId: 'configuration', typeRef: S.TYPE('PCF'), payload: flightPcf(epochs) }] }); if (r.statusCode !== 0) throw new Error(`reference propagate: ${String(r.errorMessage).slice(0, 200)}`); return S.oemLines(new Uint8Array(r.outputs.find((o) => o.portId === 'ephemeris').payload)).map((l) => ({ r: l.r, v: l.v })); };
+  const refFly = async (ocm, epochs) => {
+    const r = await refH.invoke({ methodId: 'propagate', inputs: [{ portId: 'ocm', typeRef: S.TYPE('OCM'), payload: ocm }, { portId: 'configuration', typeRef: S.TYPE('PCF'), payload: flightPcf(epochs) }] });
+    if (r.statusCode !== 0) throw new Error(`reference propagate: ${String(r.errorMessage).slice(0, 200)}`);
+    const states = S.oemLines(new Uint8Array(r.outputs.find((o) => o.portId === 'ephemeris').payload)).map((l) => ({ r: l.r, v: l.v }));
+    return validateEphemerisStates(states, epochs.length, 'reference propagate');
+  };
   // the truth cache: <store>/synthetic/truth/<hash>.json (what it holds) and .bin (Float64 x, y, z km, vx, vy, vz km/s per state)
   const TRUTH_DIR = path.join(A.STORE_ROOT, 'synthetic', 'truth');
   fs.mkdirSync(TRUTH_DIR, { recursive: true });
@@ -337,33 +514,13 @@ async function worker() {
   const seedIndex = new FrameIndex(S.OCM, S.flatbuffers, path.join(TRUTH_DIR, 'seed-ocm.fsdata')), truthIndex = new FrameIndex(S.OCM, S.flatbuffers, path.join(TRUTH_DIR, 'truth-ocm.fsdata'));
   const wasm12 = sha256(fs.readFileSync(args.wasm)).slice(0, 12);
   const ffmBuild = { ffm: F.provenance.ffm.sha256, kernel: F.provenance.kernelSha256, eop: F.provenance.eopSha256 };
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  /** The truth of a key: read when cached, else flown by `flyIt` (once across processes: a lock, the others wait). */
-  const truthOf = async (hash, flyIt) => {
-    const meta = path.join(TRUTH_DIR, `${hash}.json`), bin = path.join(TRUTH_DIR, `${hash}.bin`), lock = path.join(TRUTH_DIR, `${hash}.lock`);
-    const load = () => { const j = JSON.parse(fs.readFileSync(meta, 'utf8')); if (!j.count) return { ...j, states: null }; const b = fs.readFileSync(bin), f = new Float64Array(b.buffer, b.byteOffset, b.length / 8); return { ...j, states: Array.from({ length: j.count }, (_, k) => ({ r: [f[6 * k], f[6 * k + 1], f[6 * k + 2]], v: [f[6 * k + 3], f[6 * k + 4], f[6 * k + 5]] })) }; };
-    if (fs.existsSync(meta)) return { ...load(), cache: 'read' };
-    let waited = false;
-    for (;;) {
-      let fd = null;
-      try { fd = fs.openSync(lock, 'wx'); fs.writeSync(fd, String(process.pid)); } catch (e) { if (e.code !== 'EEXIST') throw e; }
-      if (fd != null) {
-        try {
-          if (fs.existsSync(meta)) return { ...load(), cache: 'read' };
-          const t = await flyIt();
-          if (t.states) { const tmp = `${bin}.${process.pid}`; fs.writeFileSync(tmp, Buffer.from(new Float64Array(t.states.flatMap((s) => [...s.r, ...s.v])).buffer)); fs.renameSync(tmp, bin); }
-          const tmp = `${meta}.${process.pid}`; fs.writeFileSync(tmp, JSON.stringify({ v: TRUTH_CACHE_V, count: t.states?.length ?? 0, flownToDay: t.flownToDay ?? null, error: t.error ?? null, flightS: t.flightS })); fs.renameSync(tmp, meta);
-          return { ...t, cache: 'flown' };
-        } finally { fs.closeSync(fd); fs.rmSync(lock, { force: true }); }
-      }
-      // another process flies it: wait for its file. The lock holds the holder's process id: a lock whose holder is gone (stopped or
-      // killed), or older than an hour, is taken over.
-      waited = true;
-      const holderGone = () => { try { const pid = Number(fs.readFileSync(lock, 'utf8')); if (!pid) return Date.now() - fs.statSync(lock).mtimeMs > 60e3; process.kill(pid, 0); return false; } catch (e) { return e.code === 'ESRCH' || e.code === 'ENOENT'; } };
-      for (let k = 0; k < 1800 && !fs.existsSync(meta); k += 1) { await sleep(2000); try { if (holderGone() || Date.now() - fs.statSync(lock).mtimeMs > 3600e3) { fs.rmSync(lock, { force: true }); break; } } catch { break; } }
-      if (fs.existsSync(meta)) return { ...load(), cache: waited ? 'waited' : 'read' };
-    }
-  };
+  const codeHash = truthCodeHash(REPO, BINDINGS.installed);
+  /** The truth of a key: read when cached, else flown once across processes (refreshed lock; never caches failed or short truths; stack #538 items 4, 5, 6). */
+  const truthOf = truthCache({
+    truthDir: TRUTH_DIR,
+    ...(args['lock-refresh-ms'] ? { lockRefreshMs: Number(args['lock-refresh-ms']) } : {}),
+    ...(args['lock-stale-ms'] ? { lockStaleMs: Number(args['lock-stale-ms']) } : {}),
+  });
   /**
    * The perigee scan of one record (fits.mjs SCAN): its perigee passages from D0 to D0 + spanH, each flown at 1 s for 120 s either
    * side, and two distances off the record's own curve: each state within 80 s of the passage from the curve through the states 90 to
@@ -410,19 +567,8 @@ async function worker() {
       largestM: out.length ? largest : null, atH: out.length ? (curveAny && wc.curveM >= wn.neighborsM ? wc.atH : wn.atH) : null, offsetS: out.length ? (curveAny && wc.curveM >= wn.neighborsM ? wc.curveOffsetS : wn.neighborsOffsetS) : null,
       over: out.filter((x) => x.largestM > SCAN.failM).length, fails: out.length ? largest > SCAN.failM : false, clipped: out.filter((x) => x.clippedS).length, spanH, perPassage: out };
   };
-  /** What a $PCF sent to the fit says: the THEORY field and the forces and priors it was written with, and whether weather went with it. */
-  const settingsOf = (pcf, spw) => {
-    const P = S.PCF, x = P.PCF.getRootAsPCF(new S.flatbuffers.ByteBuffer(pcf)).unpack(), f = x.FORCES ?? {}, fp = x.FIT ?? null;
-    const name = (en, v) => (v == null ? null : en?.[v] ?? v);
-    const prior = (p, form) => (p ? { mean: p.MEAN, sigma: p.SIGMA, form: name(P.pcfPriorForm, form) } : 'default');
-    return { theory: name(P.pcfTheory, x.THEORY), tesseral: f.HAS_MAXIMUM_TESSERAL_DEGREE ? f.MAXIMUM_TESSERAL_DEGREE : null, zonal: f.HAS_MAXIMUM_DEGREE ? f.MAXIMUM_DEGREE : null,
-      solidTides: !!f.SOLID_TIDES, atmosphere: name(P.pcfAtmosphereFamily, f.ATMOSPHERE_MODEL), weatherSource: name(P.pcfWeatherSource, f.WEATHER_SOURCE),
-      dragPrior: prior(fp?.DRAG_PRIOR, fp?.DRAG_PRIOR_FORM), srpPrior: prior(fp?.SRP_PRIOR, fp?.SRP_PRIOR_FORM), spaceWeather: !!spw };
-  };
-  /** A row's label, from those settings. */
-  const labelOf = (s) => [`THEORY ${s.theory}`, `tesseral ${s.tesseral ?? 'not stated'}`, `zonal ${s.zonal ?? 'not stated'}`, s.solidTides ? 'solid tide' : 'no solid tide',
-    `${s.atmosphere ?? 'no atmosphere named'}${s.spaceWeather ? ' on the issued weather' : ''}`, s.dragPrior === 'default' ? 'drag term under the default prior' : `drag prior ${s.dragPrior.mean} (sigma ${s.dragPrior.sigma})`,
-    s.srpPrior === 'default' ? 'radiation term under the default prior' : `radiation prior ${s.srpPrior.mean} (sigma ${s.srpPrior.sigma})`].join(', ');
+  const settingsFor = (pcf, spw) => settingsOf(S, pcf, spw);
+  const labelOf = labelOfSettings;
   // one case on one truth: { [way]: row } for each way of `fits` (each row as a single --fit's)
   const flyCase = async (c, fits, keep = null) => {
     const t1 = performance.now(), D0 = Date.parse(`${c.cutoff}T00:00:00Z`), tStart = D0 - TRUTH_START_H * HOUR, epoch = iso(tStart);
@@ -445,25 +591,43 @@ async function worker() {
       const parameters = [...(drag ? [{ kind: 'DRAG_AREA_OVER_MASS', value: terms.dragAreaOverMass }] : []), ...(radiation ? [{ kind: 'SRP_AREA_OVER_MASS', value: terms.srpAreaOverMass }] : [])];
       row.mode = MODE;
       row.truth = { setting, tolerance: settings.integrator.tolerance, dragAreaOverMass: drag ? terms.dragAreaOverMass : 0, srpAreaOverMass: radiation ? terms.srpAreaOverMass : 0 };
-      // the truth's key: everything the flight depends on
+      // the truth's key: everything the flight depends on, including truthCodeHash and exact span count (stack #538 items 4 & 5)
       const start = { epoch, r: s0.r, v: s0.v };
+      const hashForCount = (count) => truthHashOf({
+        codeHash, start, ffmBuild, setting, forces: settings.forces, integrator: settings.integrator,
+        fixed: settings.fixed ?? {}, parameters, weather: wx?.ffm ?? null,
+        span: { from: epochs[0], stepS: STEP / 1000, count },
+      });
+      const fullHash = hashForCount(epochs.length);
       row.truth.stateFrom = `sdn-ap ${REFERENCE.version} (modules ${REFERENCE.modulesCommit}, wasm ${REFERENCE.wasmSha256})`;
       row.truth.stateHash = sha256(JSON.stringify(start)).slice(0, 16);
-      row.truth.hash = sha256(JSON.stringify({ v: TRUTH_CACHE_V, start, ffmBuild, setting, forces: settings.forces, integrator: settings.integrator, fixed: settings.fixed ?? {}, parameters, weather: wx?.ffm ?? null, span: { from: epochs[0], stepS: STEP / 1000, count: epochs.length } })).slice(0, 32);
-      // a truth that cannot be flown to day 7 (a decay) is flown to the last whole day it reaches, and scored to there
-      const got = await truthOf(row.truth.hash, async () => {
-        const tt = performance.now(), t = {};
-        for (const days of [LEAD_DAYS, 5, 3, 2, 1, 0]) {
-          const upTo = epochs.slice(0, epochs.length - ((LEAD_DAYS - days) * DAY) / STEP);
-          try { t.states = await F.forecast({ epoch, state: [...s0.r, ...s0.v].map((x) => x * 1000), parameters }, upTo, settings, wx?.ffm ?? null); if (days < LEAD_DAYS) t.flownToDay = days; delete t.error; break; } catch (e) { t.error = String(e?.message ?? e).slice(0, 200); }
-        }
-        t.flightS = r1((performance.now() - tt) / 1000);
-        return t;
-      });
-      row.truth.cache = got.cache;
-      if (got.flownToDay != null) row.truth.flownToDay = got.flownToDay;
-      if (got.cache === 'flown') row.truth.flightS = got.flightS;
-      if (!got.states || got.flownToDay === 0) { row.truth.error = got.error ?? 'no state'; throw new Error('truth'); }
+      row.truth.codeHash = codeHash;
+      row.truth.requestedHash = fullHash;
+      row.truth.requestedSpanCount = epochs.length;
+      // a truth that cannot be flown to day 7 (a decay) is flown to the last whole day it reaches under THAT span's own hash;
+      // neither failed flights nor truncated flights are ever cached under the full-span key (stack #538 item 5)
+      let got = null, lastError = null, flownToDay = null, activeHash = null;
+      for (const days of [LEAD_DAYS, 5, 3, 2, 1, 0]) {
+        const upTo = epochs.slice(0, epochs.length - ((LEAD_DAYS - days) * DAY) / STEP);
+        const spanHash = days === LEAD_DAYS ? fullHash : hashForCount(upTo.length);
+        const res = await truthOf(spanHash, upTo.length, async () => {
+          const tt = performance.now();
+          try {
+            const st = await F.forecast({ epoch, state: [...s0.r, ...s0.v].map((x) => x * 1000), parameters }, upTo, settings, wx?.ffm ?? null);
+            return { states: st, flightS: r1((performance.now() - tt) / 1000) };
+          } catch (e) {
+            return { error: String(e?.message ?? e).slice(0, 200), flightS: r1((performance.now() - tt) / 1000) };
+          }
+        }, { codeHash, setting, requestedHash: fullHash, spanDays: days });
+        if (res.states) { got = res; activeHash = spanHash; if (days < LEAD_DAYS) flownToDay = days; break; }
+        lastError = res.error ?? lastError;
+      }
+      row.truth.hash = activeHash;
+      row.truth.cache = got?.cache ?? 'failed';
+      if (got?.states) row.truth.spanCount = got.states.length;
+      if (flownToDay != null) row.truth.flownToDay = flownToDay;
+      if (got?.cache === 'flown') row.truth.flightS = got.flightS;
+      if (!got?.states || flownToDay === 0) { row.truth.error = lastError ?? 'no state'; throw new Error('truth'); }
       // the flight as an $OCM in the truth stream, named by its cache key, with the seed it started from (a flight with no states has no record)
       const truthFrame = streamWrite('truth-ocm.fsdata', () => truthIndex.ensure(row.truth.hash, () => truthRecord(S.OCM, S.flatbuffers, { hash: row.truth.hash, caseId: c.id, startMs: tStart, states: Float64Array.from(got.states.flatMap((s) => [...s.r, ...s.v])),
         seed: { id: seedMessageId(c.id, epoch), sha256: seedFrame.sha256, bytes: seedFrame.bytes, epoch: epoch.replace('Z', '') }, terms: parameters, tolerance: settings.integrator.tolerance, degree: settings.forces.degree ?? 0, order: settings.forces.order ?? 0 })));
@@ -487,27 +651,12 @@ async function worker() {
       if (span.length) row.truth.minAltitudeSpanKm = r1(span.reduce((m, l) => Math.min(m, Math.hypot(...l.r) - RE), Infinity));
       // past the bar: the same distance over 120 h to 7 days (a record used past its 5 days; reported, not a criterion)
       const late = lines.filter((l) => { const t = Date.parse(l.epoch); return t > D0 + BAR_H * HOUR && t <= D0 + LEAD_DAYS * DAY && (low < 0 || t < Date.parse(lines[low].epoch)); });
-      // AP (drag on NRLMSISE-00 and the weather where the truth has them; where it has no drag, AP_VACUUM_TIDES: its own Jacchia 1970
-      // atmosphere named and a drag term solved under the default prior; the solid tide; radiation held at 0 where the truth has none)
-      // and our SGP4-XP, fitted the same way
-      // the zonal degree by the rule of the real low rows (ZONAL70_GROUPS) for the case's orbit (headline-loop lib/arms.mjs syntheticZonalDegree): 70 from sdn-ap 0.6.42 in the
-      // class of the low table (e at or below 0.05, perigee under 2,500 km), else 20; the tesseral degree is 31 in both
-      // --force-zonal 70 (a control, not a registered configuration): every case gets the $PCF of the zonal-70 classes, zonal 70 and tesseral 31,
-      // whatever its eccentricity and perigee; its rows state zonal 70 and so are not the rule's rows for a case outside the classes, hence the
-      // run refuses it without a store of its own (HEADLINE_LOOP_STORE)
-      const apPcf = args['force-zonal'] === '70' ? WAYS.headlinePcf({ A, APL, c: { e: 0, hpKm: 0 }, version: args['ap-version'], drag, radiation })
-        : WAYS.headlinePcf({ A, APL, c, version: args['ap-version'], drag, radiation });
-      // the slot: AP's headline settings, or one rung (--rung): SGP4-XP's own record, or the settings at the rung's degrees. Each row's
-      // label is built from the $PCF actually sent (settingsOf), never from these names.
-      const slotOf = () => {
-        if (!RUNG) return { pcf: apPcf, spw: wx?.spw };
-        if (RUNG === 'xp') return { pcf: A.PCF.XP, spw: undefined, noWeather: true };
-        const [d, z] = WAYS.RUNGS[RUNG].degrees;
-        // the module flies AP's solid tide only with its gravity terms (a degree above 0), and refuses it at degrees 0 and 0
-        const forces = { ...APL.apForces({ tesseral: d, zonal: z, atmosphere: drag }), ...(d > 0 || z > 0 ? { SOLID_TIDES: 1 } : {}) };
-        return { spw: wx?.spw, pcf: radiation ? APL.fitPcf({ forces, fit: null }) : APL.fitPcf({ forces, fit: { srpPrior: { mean: 0, sigma: 1e-12, form: 'GAUSSIAN_SIGNED' } } }) };
+      // the slot: AP's headline settings, or one rung (--rung), holding drag at 0 wherever !drag and radiation at 0 wherever !radiation (stack #538 item 13)
+      const slot = {
+        pcf: slotPcfFor({ A, APL, WAYS, c, version: args['ap-version'], drag, radiation, rung: RUNG, forceZonal70: args['force-zonal'] === '70' }),
+        spw: RUNG === 'xp' ? undefined : wx?.spw,
+        ...(RUNG === 'xp' ? { noWeather: true } : {}),
       };
-      const slot = slotOf();
       // another way of making AP's record (--fit, fits.mjs): its record is scored as AP's; SGP4-XP beside it with --xp (its own record
       // fitted the same way, no space weather); the cost flights only where both are flown
       const oemOf = (fromMs, toMs) => { const ls = lines.filter((l) => { const t = Date.parse(l.epoch); return t >= fromMs && t <= toMs && (low < 0 || t < Date.parse(lines[low].epoch)); }); return S.oemBytes({ frame: 'GCRF', object: { name: 'SYNTHETIC', id: '', norad: 99498 }, lines: ls, useableStart: ls[0].epoch, useableStop: ls.at(-1).epoch }); };
@@ -537,8 +686,8 @@ async function worker() {
             const at = dist.indexOf(Math.max(...dist)), over = dist.findIndex((x) => x > PASS_M), hourOf = (k) => r1((Date.parse(span[k].epoch) - D0) / HOUR);
             x.ocm = ocm;
             if (keep) (keep[FIT] ??= {})[t] = ocm;
-            const settings = settingsOf(sent.pcf, sent.spw);
-            row[t] = { pcf: labelOf(settings), settings, ...(made?.note ? { fitNote: made.note } : {}), fitRmsM: r1(info.fitRmsKm * 1000), bterm: info.bterm ?? null, agom: info.agom ?? null, fitS, epoch: info.epoch ?? null, days: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, r1(v.e * 1000)])),
+            const settings = settingsFor(sent.pcf, sent.spw);
+            row[t] = { pcf: labelOf(settings), settings, settingsHash: fitSettingsHash(settings), ...(made?.note ? { fitNote: made.note } : {}), fitRmsM: r1(info.fitRmsKm * 1000), bterm: info.bterm ?? null, agom: info.agom ?? null, fitS, epoch: info.epoch ?? null, days: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, r1(v.e * 1000)])),
               maxDistance: { maxM: r1(dist[at]), atH: hourOf(at), firstOver100mH: over < 0 ? null : hourOf(over), spanH: hourOf(dist.length - 1), pass: dist[at] <= PASS_M },
               // the record itself (base64 across the process hop; the parent writes it to the stream beside the rows file, records.mjs), so a later pass can fly it again without fitting
               record: Buffer.from(ocm).toString('base64') };
@@ -555,14 +704,17 @@ async function worker() {
               kepler.scan = keplerOf();
             }
             if (kepler.fit) row[t].kepler = kepler;
-          } catch (e) { const settings = settingsOf(sent.pcf, sent.spw); kepler.atError = keplerOf(); row[t] = { pcf: labelOf(settings), settings, error: String(e?.message ?? e).slice(0, 200), ...(kepler.atError ? { kepler } : {}) }; }
+          } catch (e) { const settings = settingsFor(sent.pcf, sent.spw); kepler.atError = keplerOf(); row[t] = { pcf: labelOf(settings), settings, settingsHash: fitSettingsHash(settings), error: String(e?.message ?? e).slice(0, 200), ...(kepler.atError ? { kepler } : {}) }; }
         }
-        // cost per state (--cost only): each set warm (flown once), then three timed 7-day flights at 300 s, interleaved; the median
-        if (args.cost && theories.ap?.ocm && theories.xp?.ocm) {
-          const times = { ap: [], xp: [] };
-          for (const t of ['ap', 'xp']) await fly(theories[t].ocm, costEpochs);
-          for (let k = 0; k < 3; k += 1) for (const t of ['ap', 'xp']) { const a = performance.now(); await fly(theories[t].ocm, costEpochs); times[t].push(performance.now() - a); }
-          row.costUsPerState = { ap: r1((median(times.ap) * 1000) / COST_STATES), xp: r1((median(times.xp) * 1000) / COST_STATES), states: COST_STATES };
+        // cost per state (--cost only): each produced set warm (flown once), then three timed 7-day flights at 300 s, interleaved; the median
+        if (args.cost) {
+          const present = ['ap', 'xp'].filter((t) => theories[t]?.ocm);
+          if (present.length) {
+            const times = Object.fromEntries(present.map((t) => [t, []]));
+            for (const t of present) await fly(theories[t].ocm, costEpochs);
+            for (let k = 0; k < 3; k += 1) for (const t of present) { const a = performance.now(); await fly(theories[t].ocm, costEpochs); times[t].push(performance.now() - a); }
+            row.costUsPerState = { ...Object.fromEntries(present.map((t) => [t, r1((median(times[t]) * 1000) / COST_STATES)])), states: COST_STATES };
+          }
         }
       }
     } catch (e) { if (e.outcome) row.streamWriteFailure = e.outcome; if (String(e?.message) !== 'truth') row.error = String(e?.message ?? e).slice(0, 200); }
@@ -590,7 +742,12 @@ async function worker() {
     const D0 = Date.parse(`${c.cutoff}T00:00:00Z`), hour = Number.isFinite(hourH) ? hourH : summary.atH;
     // --perigees: the perigee scan over the scored span (fits.mjs SCAN), on this worker's instance and on a fresh one, compared bit for bit
     if (perigees) {
-      const flyOn = (harness) => async (o, eps) => { const r = await harness.invoke({ methodId: 'propagate', inputs: [{ portId: 'ocm', typeRef: S.TYPE('OCM'), payload: o }, { portId: 'configuration', typeRef: S.TYPE('PCF'), payload: flightPcf(eps) }] }); if (r.statusCode !== 0) throw new Error(`propagate: ${r.errorCode}: ${String(r.errorMessage).slice(0, 200)}`); return S.oemLines(new Uint8Array(r.outputs.find((x) => x.portId === 'ephemeris').payload)).map((l) => ({ r: l.r, v: l.v })); };
+      const flyOn = (harness) => async (o, eps) => {
+        const r = await harness.invoke({ methodId: 'propagate', inputs: [{ portId: 'ocm', typeRef: S.TYPE('OCM'), payload: o }, { portId: 'configuration', typeRef: S.TYPE('PCF'), payload: flightPcf(eps) }] });
+        if (r.statusCode !== 0) throw new Error(`propagate: ${r.errorCode}: ${String(r.errorMessage).slice(0, 200)}`);
+        const states = S.oemLines(new Uint8Array(r.outputs.find((x) => x.portId === 'ephemeris').payload)).map((l) => ({ r: l.r, v: l.v }));
+        return validateEphemerisStates(states, eps.length, 'propagate');
+      };
       const spanH = summary.spanH ?? BAR_H;
       try {
         const pooled = await scanOf(ocm, D0, spanH, { flyWith: flyOn(h), states: true });

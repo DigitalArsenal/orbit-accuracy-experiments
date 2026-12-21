@@ -66,6 +66,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { cases as makeCases, termsOf, labelOf } from './cases.mjs';
 import { draw } from './claim.mjs';
 import { seedRecord } from './seed.mjs';
+import { assertCleanTree, truthCodeHash } from './hygiene.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']] : acc), []));
 const SELF = fileURLToPath(import.meta.url), REPO = path.resolve(path.dirname(SELF), '../..');
@@ -75,7 +76,7 @@ const BINARY = ['moon', 'sun', 'radiation', 'drag', 'tide', 'fit'];
 const FIELD_TEXT = { j2: 'J2 alone', zonal: 'the zonal tail', full: 'the full field' };
 const DAY = 864e5, HOUR = 36e5, STEP = 300e3, N = (8 * DAY) / STEP + 1, NA = (3 * DAY) / STEP, NB = (120 * HOUR) / STEP, DRAG_BELOW_KM = 2500;
 const TOLERANCE = 1e-11, WEATHER = { f107: 150, c81: 150, ap: 15 };
-const TRUTH_V = 2;
+const TRUTH_V = 3;
 // the reference build that makes every case's starting state (as run.mjs REFERENCE), read by git show and checked by its sha256
 const REFERENCE = { version: '0.6.26', modulesCommit: '7ed7cf887b37', wasmSha256: '9119284b8f972799' };
 const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
@@ -178,10 +179,8 @@ function build(root, commit, name, store) {
 async function main() {
   const root = args['modules-root'], want = args['modules-commit'];
   if (!root || !want || !args.case) throw new Error('usage: factorial.mjs --case <id> --modules-commit <sha> --modules-root <modules checkout> [...]');
-  // the result file names this repository's commit: its working tree must be clean (as claim.mjs and run.mjs), or the run says --scratch
-  const dirty = execFileSync('git', ['-C', REPO, 'status', '--porcelain', '--', 'experiments/synthetic-orbits', 'experiments/headline-loop'], { encoding: 'utf8' }).trim();
-  if (dirty && !args.scratch) throw new Error(`refused: this repository's working tree differs from its commit (the result file names the commit):\n${dirty}`);
-  const harness = execFileSync('git', ['-C', REPO, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() + (dirty ? '+scratch' : '');
+  // the result file names this repository's commit: all imported synthetic-orbit paths must be clean, or --scratch (stack #538 item 3)
+  const { harness } = assertCleanTree(REPO, Boolean(args.scratch));
   const commit = execFileSync('git', ['-C', root, 'rev-parse', '--verify', `${want}^{commit}`], { encoding: 'utf8' }).trim();
   const version = JSON.parse(execFileSync('git', ['-C', root, 'show', `${commit}:propagator/sdn-ap/package.json`], { encoding: 'utf8' })).version;
   const older = (a, b) => { const p = a.split('.').map((x) => parseInt(x, 10)), q = b.split('.').map((x) => parseInt(x, 10)); for (let k = 0; k < 3; k += 1) if (p[k] !== q[k]) return p[k] < q[k]; return false; };
@@ -323,7 +322,8 @@ async function cell(job) {
   const parameters = [...(a.drag ? [{ kind: 'DRAG_AREA_OVER_MASS', value: cd }] : []), ...(a.radiation ? [{ kind: 'SRP_AREA_OVER_MASS', value: cr }] : [])];
   const weather = days(tStart - 3 * DAY, D0 + 9 * DAY).map((d) => ({ DATE: d, F107_OBS: WEATHER.f107, F107_OBS_CENTER81: WEATHER.c81, AP_AVG: WEATHER.ap }));
   const epochs = Array.from({ length: N }, (_, k) => iso(tStart + k * STEP));
-  const key = sha256(JSON.stringify({ v: TRUTH_V, ffm: F.provenance, start: job.s0, from: epochs[0], stepS: STEP / 1000, count: N, settings, parameters, weather: a.drag ? weather : null }));
+  const codeHash = truthCodeHash(REPO);
+  const key = sha256(JSON.stringify({ v: TRUTH_V, codeHash, ffm: F.provenance, start: job.s0, from: epochs[0], stepS: STEP / 1000, count: N, settings, parameters, weather: a.drag ? weather : null }));
   const dir = path.join(job.store, 'truth'), file = path.join(dir, `${key}.json`);
   fs.mkdirSync(dir, { recursive: true });
   let truth;
