@@ -6,6 +6,7 @@ cd "$(dirname "$0")"; F=../conjunction-miss-from-public-sets; N=${1:?shards}
 [ -z "$(ls -A "$CONJ_STORE")" ] || { echo "the store is not empty"; exit 1; }
 [ "$(node --version)" = v25.4.0 ] || { echo "Node 25.4.0 is registered"; exit 1; }
 shasum -a 256 -c MANIFEST.sha256 > /dev/null
+HERE=$PWD; (cd "$ENVIRONMENTS" && shasum -a 256 -c "$HERE/ENVIRONMENTS.sha256" > /dev/null)
 python3 $F/build-events.py --config config.json > "$CONJ_STORE/events.log"
 python3 $F/build-set-index.py --config config.json > "$CONJ_STORE/sets.log"
 node $F/fly-sgp4.mjs --config config.json
