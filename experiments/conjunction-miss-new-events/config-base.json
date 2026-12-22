@@ -1,0 +1,137 @@
+{
+ "experiment": "conjunction-miss-new-events",
+ "frozen": true,
+ "runDateUtc": "SET BY make-config.py",
+ "environment": {
+  "node": "25.4.0",
+  "numpy": "2.5.2",
+  "python": "3.14.7"
+ },
+ "bindings": {
+  "repository": "https://github.com/DigitalArsenal/spacedatastandards.org",
+  "commit": "cb95255756b5d8947fa988ce1c879e886dd7d704",
+  "list": "BINDINGS.sha256"
+ },
+ "archive": {
+  "root": "/opt/data/sdn-archive"
+ },
+ "store": "runs/conjunction-miss-new-events/test",
+ "module": {
+  "package": "propagator/sdn-ap",
+  "version": "0.6.57",
+  "repositoryCommit": "6a807990a2ed004295c0cfe80f612205fc28d784",
+  "wasmSha256": "652fa229c89a565d688e6cf2384a38fb9cc9aa12e5f8178900bda5bf189b797c",
+  "wasmPathEnv": "SDN_AP_WASM",
+  "wasmPath": "runs/conjunction-miss-from-public-sets/module.wasm"
+ },
+ "messages": {
+  "year": 2026,
+  "from": "2026-12-19",
+  "through": "SET",
+  "createdBefore": "SET"
+ },
+ "window": {
+  "finalFrom": "2026-12-23T00:00:00Z",
+  "finalTo": "SET"
+ },
+ "sets": {
+  "year": 2026,
+  "startDay": "2026-11-24",
+  "createdBefore": "SET",
+  "theory": "SGP4"
+ },
+ "eventGapSeconds": 60,
+ "primaryHours": 12,
+ "leadBins": [
+  {
+   "label": "0-0.5 d",
+   "from": 0,
+   "to": 0.5,
+   "middle": 0.25
+  },
+  {
+   "label": "0.5-1 d",
+   "from": 0.5,
+   "to": 1,
+   "middle": 0.75
+  },
+  {
+   "label": "1-2 d",
+   "from": 1,
+   "to": 2,
+   "middle": 1.5
+  },
+  {
+   "label": "2-3 d",
+   "from": 2,
+   "to": 3.0001,
+   "middle": 2.5
+  }
+ ],
+ "sampleSeconds": 300,
+ "arms": {
+  "W": {
+   "theory": "AP",
+   "recipe": "november"
+  }
+ },
+ "comparisons": [
+  {
+   "id": "W-vs-S",
+   "arm": "W",
+   "base": "S",
+   "verdict": true
+  }
+ ],
+ "statistics": {
+  "seed": 20261223,
+  "resamples": 2000,
+  "interval": 0.95,
+  "percentileMethod": "linear",
+  "generator": "numpy.random.default_rng",
+  "minimumPrimaryEvents": 100,
+  "expectedPrimaryEvents": 115,
+  "fewBelowEvents": 20,
+  "guardAlpha": 0.05,
+  "worseFactor": 2,
+  "worseMissMeters": 1000
+ },
+ "bands": {
+  "perigeeKm": [
+   600,
+   1000,
+   2000
+  ],
+  "setAgeDays": [
+   1,
+   2
+  ],
+  "finalMissMeters": [
+   100,
+   300,
+   1000
+  ],
+  "earthRadiusKm": 6378.137,
+  "mu": 398600.4418
+ },
+ "armS_note": "module: the build that flies arm S (SGP4) and nothing else",
+ "production": {
+  "version": "0.7.27",
+  "root": "/opt/data/conjunction-build-0727",
+  "fitWasm": "producers/propagator/sdn-ap/.build-full/dist/isomorphic/module.wasm",
+  "flyWasm": "producers/propagator/sdn-ap/dist/isomorphic/module.wasm",
+  "environmentCutUtc": "12:00:00",
+  "fitWasmSha256": "bbaf45d7e31ada47e0a46f034c6175e3110a3189b743b42fbb6e8010cc1e90d3",
+  "flyWasmSha256": "86d672f44fc59ba4390896c8fca6ef5d003799974af492a984b11e982e7ae4c8"
+ },
+ "pass": {
+  "leadBinsNeedEvents": 20,
+  "missedLimitMeters": 1000,
+  "maximumRefusedShare": 0.05
+ },
+ "stopping": {
+  "earliestEnd": "2027-01-09",
+  "latestEnd": "2027-02-01",
+  "primaryEventsWithRow": 110
+ }
+}

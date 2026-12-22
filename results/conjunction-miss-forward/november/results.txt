@@ -1,0 +1,158 @@
+archive root /opt/data/sdn-archive; store dev-november; configuration config.json (not the registered configuration); run date 2026-12-22
+numpy 2.5.2; generator numpy.random.default_rng; percentile method linear; interval 0.95; resamples 2000; seed 20261222
+configuration SHA-256 56cf1ae70a6ca856697ba20d84528445374d0bccab6dd549a2305f9dd55fd305
+module version 0.6.57, wasm SHA-256 652fa229c89a565d688e6cf2384a38fb9cc9aa12e5f8178900bda5bf189b797c
+arm S: 617 rows read from 1 files; headers present
+arm W: 615 rows read from 8 files; headers present
+arm W fits by status: accepted 1230
+input manifest inputs-messages.json: 26 files, aggregate SHA-256 1f505ee9b1dc68140e35205a0efceb079aa8a8b2c54a7d413cfc3ff7a3e8ecf8
+input manifest inputs-sets.json: 1007 files, aggregate SHA-256 7eb7b48a236ee59c125497ee75c6e42b330d425b0e74aa69f7149e07ec282766
+        0  day files missing in the message range
+     3049  distinct messages kept
+       23  events excluded: a message created before the early cutoff
+      468  events seen (any final closest approach)
+      362  events with a final closest approach in the window
+        0  events with a message created within 3 days after a missing day file (flagged, kept)
+       17  events with a reference message created after the final closest approach
+      136  events with a reference message created within the primary rule (primary population)
+       28  events with a single message (no scored row)
+       30  events with no row chosen
+       27  events with two messages equal in creation time (identifier breaks the tie)
+     5729  message records read
+       13  messages created after the final closest approach (not scored)
+       37  records created at or after the creation cutoff (not used)
+      617  rows chosen (one per event and lead bin)
+      940  day files outside the read range (not read)
+        0  days in the read range with no file
+      646  event objects
+        0  event objects with a set of an ephemeris type other than 0
+        1  event objects with no set created after the start day
+  4870946  set records read
+    83077  sets kept
+     1196  sets of event objects created at or after the cutoff (not used)
+
+=== CHOSEN ROWS ===
+PRIMARY: 128 events with a chosen row, 344 chosen rows
+   lead 0-0.5 d: 110 rows
+   lead 0.5-1 d: 89 rows
+   lead 1-2 d: 88 rows
+   lead 2-3 d: 57 rows
+SECONDARY: 309 events with a chosen row, 617 chosen rows
+   lead 0-0.5 d: 110 rows
+   lead 0.5-1 d: 132 rows
+   lead 1-2 d: 189 rows
+   lead 2-3 d: 186 rows
+chosen rows whose set choice had equal creation times (the later epoch is taken): 0
+arm S on chosen rows: 615 usable; windows widened 0; minimum still at an edge 0; refinement not converged 0; grid points skipped (status not zero) in 0 rows; closest approach outside a fitted span 0
+arm W on chosen rows: 615 usable; windows widened 0; minimum still at an edge 0; refinement not converged 0; grid points skipped (status not zero) in 0 rows; closest approach outside a fitted span 0
+cells in the fixed list (the position is part of each cell's seed): 0 pooled; 1 lead 0-0.5 d; 2 lead 0.5-1 d; 3 lead 1-2 d; 4 lead 2-3 d; 5 perigee <600; 6 perigee 600-1000; 7 perigee 1000-2000; 8 perigee >2000; 9 age <1 d; 10 age 1-2 d; 11 age >2 d; 12 debris-debris; 13 debris-payload; 14 debris-rocket body; 15 other types; 16 0-0.5 d | perigee <600; 17 0-0.5 d | perigee 600-1000; 18 0-0.5 d | perigee 1000-2000; 19 0-0.5 d | perigee >2000; 20 0.5-1 d | perigee <600; 21 0.5-1 d | perigee 600-1000; 22 0.5-1 d | perigee 1000-2000; 23 0.5-1 d | perigee >2000; 24 1-2 d | perigee <600; 25 1-2 d | perigee 600-1000; 26 1-2 d | perigee 1000-2000; 27 1-2 d | perigee >2000; 28 2-3 d | perigee <600; 29 2-3 d | perigee 600-1000; 30 2-3 d | perigee 1000-2000; 31 2-3 d | perigee >2000
+
+############ COMPARISON W-vs-S: arm W against S (verdict registered) ############
+
+=== PRIMARY: 128 events, 344 rows after the drop ===
+  pooled                       n=128  rows=344   W closer than S in 70.3% [62.7..77.2] (event-averaged 69.6%); median error 201 vs 398 m, ratio 0.50 [0.34..0.65]; events W worse 2, S worse 9 (guard holds, p=1.000)
+  lead 0-0.5 d                 n=110  rows=110   W closer than S in 68.2% [60.0..77.3] (event-averaged 68.2%); median error 154 vs 419 m, ratio 0.37 [0.29..0.58]; events W worse 1, S worse 4 (guard holds, p=1.000)
+  lead 0.5-1 d                 n=89   rows=89    W closer than S in 71.9% [62.9..80.9] (event-averaged 71.9%); median error 205 vs 334 m, ratio 0.62 [0.35..0.86]; events W worse 2, S worse 4 (guard holds, p=1.000)
+  lead 1-2 d                   n=88   rows=88    W closer than S in 69.3% [60.2..78.4] (event-averaged 69.3%); median error 190 vs 440 m, ratio 0.43 [0.31..0.74]; events W worse 2, S worse 6 (guard holds, p=1.000)
+  lead 2-3 d                   n=57   rows=57    W closer than S in 73.7% [61.4..84.2] (event-averaged 73.7%); median error 229 vs 534 m, ratio 0.43 [0.30..0.78]; events W worse 0, S worse 4 (guard holds, p=1.000)
+  perigee <600                 n=20   rows=46    W closer than S in 69.6% [48.8..89.8] (event-averaged 72.5%); median error 718 vs 855 m, ratio 0.84 [0.35..1.29]; events W worse 0, S worse 2 (guard holds, p=1.000)
+  perigee 600-1000             n=94   rows=255   W closer than S in 74.5% [66.2..82.1] (event-averaged 72.6%); median error 151 vs 333 m, ratio 0.45 [0.33..0.65]; events W worse 2, S worse 6 (guard holds, p=1.000)
+  perigee 1000-2000            FEW (7 events)
+  perigee >2000                FEW (7 events)
+  age <1 d                     n=75   rows=141   W closer than S in 70.2% [58.8..80.0] (event-averaged 75.0%); median error 151 vs 387 m, ratio 0.39 [0.26..0.68]; events W worse 1, S worse 4 (guard holds, p=1.000)
+  age 1-2 d                    n=67   rows=90    W closer than S in 63.3% [51.2..75.0] (event-averaged 63.9%); median error 163 vs 356 m, ratio 0.46 [0.33..0.83]; events W worse 2, S worse 4 (guard holds, p=1.000)
+  age >2 d                     n=53   rows=113   W closer than S in 76.1% [64.0..86.5] (event-averaged 71.2%); median error 248 vs 541 m, ratio 0.46 [0.35..0.82]; events W worse 1, S worse 4 (guard holds, p=1.000)
+  debris-debris                n=54   rows=137   W closer than S in 78.1% [68.6..87.4] (event-averaged 79.9%); median error 151 vs 347 m, ratio 0.43 [0.29..0.60]; events W worse 0, S worse 4 (guard holds, p=1.000)
+  debris-payload               n=23   rows=69    W closer than S in 68.1% [48.6..85.1] (event-averaged 63.8%); median error 116 vs 330 m, ratio 0.35 [0.22..0.86]; events W worse 0, S worse 1 (guard holds, p=1.000)
+  debris-rocket body           FEW (16 events)
+  other types                  n=35   rows=100   W closer than S in 62.0% [47.3..77.2] (event-averaged 61.9%); median error 285 vs 554 m, ratio 0.52 [0.30..0.99]; events W worse 0, S worse 3 (guard holds, p=1.000)
+  0-0.5 d | perigee <600       FEW (15 events)
+  0-0.5 d | perigee 600-1000   n=81   rows=81    W closer than S in 71.6% [60.5..81.5] (event-averaged 71.6%); median error 136 vs 359 m, ratio 0.38 [0.27..0.58]; events W worse 1, S worse 3 (guard holds, p=1.000)
+  0-0.5 d | perigee 1000-2000  FEW (7 events)
+  0-0.5 d | perigee >2000      FEW (7 events)
+  0.5-1 d | perigee <600       FEW (13 events)
+  0.5-1 d | perigee 600-1000   n=68   rows=68    W closer than S in 75.0% [64.7..85.3] (event-averaged 75.0%); median error 162 vs 294 m, ratio 0.55 [0.34..0.91]; events W worse 2, S worse 2 (guard holds, p=1.000)
+  0.5-1 d | perigee 1000-2000  FEW (2 events)
+  0.5-1 d | perigee >2000      FEW (6 events)
+  1-2 d | perigee <600         FEW (10 events)
+  1-2 d | perigee 600-1000     n=67   rows=67    W closer than S in 74.6% [64.2..83.6] (event-averaged 74.6%); median error 167 vs 333 m, ratio 0.50 [0.31..0.78]; events W worse 2, S worse 5 (guard holds, p=1.000)
+  1-2 d | perigee 1000-2000    FEW (4 events)
+  1-2 d | perigee >2000        FEW (7 events)
+  2-3 d | perigee <600         FEW (8 events)
+  2-3 d | perigee 600-1000     n=39   rows=39    W closer than S in 79.5% [66.7..89.7] (event-averaged 79.5%); median error 169 vs 370 m, ratio 0.46 [0.20..0.73]; events W worse 0, S worse 3 (guard holds, p=1.000)
+  2-3 d | perigee 1000-2000    FEW (3 events)
+  2-3 d | perigee >2000        FEW (7 events)
+ distributions (pooled and by lead bin; FEW under 20 events):
+  W pooled                   n=128  miss med/68/90/95 303/678/5319/10225; error med/68/90/95 201/453/4211/6444; dTCA med/p90 0.05/0.47 s; miss under 1/2/5/10/20/50 km 72/81/89/94/100/100 %
+  S pooled                   n=128  miss med/68/90/95 589/962/7299/9858; error med/68/90/95 398/747/4681/7965; dTCA med/p90 0.09/0.71 s; miss under 1/2/5/10/20/50 km 70/80/87/95/100/100 %
+  W lead 0-0.5 d             n=110  miss med/68/90/95 299/635/4271/10121; error med/68/90/95 154/364/3451/6503; dTCA med/p90 0.03/0.43 s; miss under 1/2/5/10/20/50 km 75/85/90/95/100/100 %
+  S lead 0-0.5 d             n=110  miss med/68/90/95 572/896/6157/10050; error med/68/90/95 419/707/4454/7740; dTCA med/p90 0.07/0.43 s; miss under 1/2/5/10/20/50 km 75/84/88/95/100/100 %
+  W lead 0.5-1 d             n=89   miss med/68/90/95 298/612/4049/8607; error med/68/90/95 205/404/2493/6464; dTCA med/p90 0.05/0.40 s; miss under 1/2/5/10/20/50 km 74/84/90/96/100/100 %
+  S lead 0.5-1 d             n=89   miss med/68/90/95 490/847/6300/9326; error med/68/90/95 334/607/3276/7565; dTCA med/p90 0.07/0.45 s; miss under 1/2/5/10/20/50 km 74/82/88/97/100/100 %
+  W lead 1-2 d               n=88   miss med/68/90/95 328/908/5193/10210; error med/68/90/95 190/504/3591/6393; dTCA med/p90 0.06/0.56 s; miss under 1/2/5/10/20/50 km 72/81/89/94/100/100 %
+  S lead 1-2 d               n=88   miss med/68/90/95 589/1012/6282/9543; error med/68/90/95 440/749/3127/7912; dTCA med/p90 0.11/0.90 s; miss under 1/2/5/10/20/50 km 67/78/88/95/100/100 %
+  W lead 2-3 d               n=57   miss med/68/90/95 402/1047/6114/10067; error med/68/90/95 229/497/5111/5786; dTCA med/p90 0.10/0.68 s; miss under 1/2/5/10/20/50 km 67/72/84/93/100/100 %
+  S lead 2-3 d               n=57   miss med/68/90/95 722/1769/8125/10627; error med/68/90/95 534/841/5720/8251; dTCA med/p90 0.13/0.88 s; miss under 1/2/5/10/20/50 km 60/70/82/93/100/100 %
+ report-only figures (no verdict role; FEW under 20 events):
+  share of rows with W miss under S miss: 77.0%; median of (miss - final miss): W +153 m, S +368 m
+  final miss <100 m            n=47   H1 share 79.7%
+  final miss 100-300 m         n=58   H1 share 71.6%
+  final miss 300-1000 m        FEW (10 events)
+  final miss >1000 m           FEW (13 events)
+
+=== SECONDARY: 308 events, 615 rows after the drop ===
+   dropped from this comparison: 2 rows, no set for an object
+  pooled                       n=308  rows=615   W closer than S in 70.4% [65.6..75.5] (event-averaged 68.6%); median error 182 vs 365 m, ratio 0.50 [0.42..0.61]; events W worse 3, S worse 24 (guard holds, p=1.000)
+  lead 0-0.5 d                 n=110  rows=110   W closer than S in 68.2% [59.1..76.4] (event-averaged 68.2%); median error 154 vs 419 m, ratio 0.37 [0.30..0.57]; events W worse 1, S worse 4 (guard holds, p=1.000)
+  lead 0.5-1 d                 n=132  rows=132   W closer than S in 72.7% [64.4..80.3] (event-averaged 72.7%); median error 183 vs 341 m, ratio 0.54 [0.37..0.77]; events W worse 3, S worse 6 (guard holds, p=1.000)
+  lead 1-2 d                   n=188  rows=188   W closer than S in 69.7% [62.8..76.6] (event-averaged 69.7%); median error 168 vs 361 m, ratio 0.47 [0.36..0.62]; events W worse 3, S worse 13 (guard holds, p=1.000)
+  lead 2-3 d                   n=185  rows=185   W closer than S in 70.8% [63.8..77.3] (event-averaged 70.8%); median error 208 vs 360 m, ratio 0.58 [0.45..0.69]; events W worse 0, S worse 13 (guard holds, p=1.000)
+  perigee <600                 n=64   rows=107   W closer than S in 71.0% [58.8..81.5] (event-averaged 71.4%); median error 371 vs 719 m, ratio 0.52 [0.39..0.88]; events W worse 0, S worse 5 (guard holds, p=1.000)
+  perigee 600-1000             n=223  rows=451   W closer than S in 72.7% [67.0..77.9] (event-averaged 69.5%); median error 161 vs 327 m, ratio 0.49 [0.40..0.61]; events W worse 3, S worse 18 (guard holds, p=1.000)
+  perigee 1000-2000            FEW (13 events)
+  perigee >2000                FEW (8 events)
+  age <1 d                     n=183  rows=288   W closer than S in 70.1% [63.8..76.6] (event-averaged 70.6%); median error 131 vs 331 m, ratio 0.40 [0.33..0.54]; events W worse 2, S worse 12 (guard holds, p=1.000)
+  age 1-2 d                    n=125  rows=156   W closer than S in 62.8% [54.3..71.7] (event-averaged 62.7%); median error 185 vs 344 m, ratio 0.54 [0.41..0.79]; events W worse 3, S worse 9 (guard holds, p=1.000)
+  age >2 d                     n=101  rows=171   W closer than S in 77.8% [69.8..85.4] (event-averaged 74.5%); median error 273 vs 558 m, ratio 0.49 [0.36..0.73]; events W worse 1, S worse 8 (guard holds, p=1.000)
+  debris-debris                n=114  rows=229   W closer than S in 76.0% [68.5..82.4] (event-averaged 72.4%); median error 151 vs 334 m, ratio 0.45 [0.34..0.58]; events W worse 0, S worse 8 (guard holds, p=1.000)
+  debris-payload               n=79   rows=156   W closer than S in 71.8% [62.0..80.9] (event-averaged 71.1%); median error 166 vs 363 m, ratio 0.46 [0.31..0.64]; events W worse 1, S worse 9 (guard holds, p=1.000)
+  debris-rocket body           n=48   rows=83    W closer than S in 67.5% [54.8..78.8] (event-averaged 63.7%); median error 292 vs 443 m, ratio 0.66 [0.41..1.66]; events W worse 2, S worse 4 (guard holds, p=1.000)
+  other types                  n=67   rows=147   W closer than S in 61.9% [50.0..72.9] (event-averaged 62.9%); median error 265 vs 480 m, ratio 0.55 [0.38..0.94]; events W worse 0, S worse 3 (guard holds, p=1.000)
+  0-0.5 d | perigee <600       FEW (15 events)
+  0-0.5 d | perigee 600-1000   n=81   rows=81    W closer than S in 71.6% [61.7..81.5] (event-averaged 71.6%); median error 136 vs 359 m, ratio 0.38 [0.27..0.61]; events W worse 1, S worse 3 (guard holds, p=1.000)
+  0-0.5 d | perigee 1000-2000  FEW (7 events)
+  0-0.5 d | perigee >2000      FEW (7 events)
+  0.5-1 d | perigee <600       n=27   rows=27    W closer than S in 74.1% [59.3..88.9] (event-averaged 74.1%); median error 274 vs 459 m, ratio 0.60 [0.28..0.83]; events W worse 0, S worse 3 (guard holds, p=1.000)
+  0.5-1 d | perigee 600-1000   n=93   rows=93    W closer than S in 75.3% [66.7..83.9] (event-averaged 75.3%); median error 156 vs 291 m, ratio 0.54 [0.36..0.79]; events W worse 3, S worse 3 (guard holds, p=1.000)
+  0.5-1 d | perigee 1000-2000  FEW (5 events)
+  0.5-1 d | perigee >2000      FEW (7 events)
+  1-2 d | perigee <600         n=32   rows=32    W closer than S in 68.8% [53.1..84.4] (event-averaged 68.8%); median error 292 vs 700 m, ratio 0.42 [0.20..0.94]; events W worse 0, S worse 2 (guard holds, p=1.000)
+  1-2 d | perigee 600-1000     n=139  rows=139   W closer than S in 72.7% [65.4..79.9] (event-averaged 72.7%); median error 148 vs 315 m, ratio 0.47 [0.36..0.65]; events W worse 3, S worse 10 (guard holds, p=1.000)
+  1-2 d | perigee 1000-2000    FEW (9 events)
+  1-2 d | perigee >2000        FEW (8 events)
+  2-3 d | perigee <600         n=33   rows=33    W closer than S in 69.7% [54.5..84.8] (event-averaged 69.7%); median error 636 vs 1033 m, ratio 0.62 [0.38..1.07]; events W worse 0, S worse 1 (guard holds, p=1.000)
+  2-3 d | perigee 600-1000     n=138  rows=138   W closer than S in 71.7% [63.8..79.0] (event-averaged 71.7%); median error 179 vs 337 m, ratio 0.53 [0.42..0.66]; events W worse 0, S worse 11 (guard holds, p=1.000)
+  2-3 d | perigee 1000-2000    FEW (7 events)
+  2-3 d | perigee >2000        FEW (7 events)
+ distributions (pooled and by lead bin; FEW under 20 events):
+  W pooled                   n=308  miss med/68/90/95 337/668/3762/6691; error med/68/90/95 182/394/2401/5542; dTCA med/p90 0.05/0.41 s; miss under 1/2/5/10/20/50 km 76/86/92/96/100/100 %
+  S pooled                   n=308  miss med/68/90/95 577/932/4065/8966; error med/68/90/95 365/682/2986/7043; dTCA med/p90 0.08/0.52 s; miss under 1/2/5/10/20/50 km 71/83/91/97/100/100 %
+  W lead 0-0.5 d             n=110  miss med/68/90/95 299/635/4271/10121; error med/68/90/95 154/364/3451/6503; dTCA med/p90 0.03/0.43 s; miss under 1/2/5/10/20/50 km 75/85/90/95/100/100 %
+  S lead 0-0.5 d             n=110  miss med/68/90/95 572/896/6157/10050; error med/68/90/95 419/707/4454/7740; dTCA med/p90 0.07/0.43 s; miss under 1/2/5/10/20/50 km 75/84/88/95/100/100 %
+  W lead 0.5-1 d             n=132  miss med/68/90/95 326/595/4378/8932; error med/68/90/95 183/372/3022/6428; dTCA med/p90 0.04/0.38 s; miss under 1/2/5/10/20/50 km 76/85/91/96/99/99 %
+  S lead 0.5-1 d             n=132  miss med/68/90/95 498/826/5877/9292; error med/68/90/95 341/583/3233/7495; dTCA med/p90 0.07/0.42 s; miss under 1/2/5/10/20/50 km 73/82/89/97/99/99 %
+  W lead 1-2 d               n=188  miss med/68/90/95 359/704/3056/6286; error med/68/90/95 168/412/1957/5496; dTCA med/p90 0.06/0.40 s; miss under 1/2/5/10/20/50 km 76/86/93/96/99/99 %
+  S lead 1-2 d               n=188  miss med/68/90/95 586/951/3623/7684; error med/68/90/95 361/709/2405/6309; dTCA med/p90 0.08/0.53 s; miss under 1/2/5/10/20/50 km 69/84/91/97/99/99 %
+  W lead 2-3 d               n=185  miss med/68/90/95 379/674/2956/5256; error med/68/90/95 208/378/1765/4563; dTCA med/p90 0.06/0.41 s; miss under 1/2/5/10/20/50 km 78/86/94/98/100/100 %
+  S lead 2-3 d               n=185  miss med/68/90/95 627/983/3671/6979; error med/68/90/95 360/698/2786/5137; dTCA med/p90 0.09/0.57 s; miss under 1/2/5/10/20/50 km 69/82/92/98/100/100 %
+ report-only figures (no verdict role; FEW under 20 events):
+  share of rows with W miss under S miss: 76.6%; median of (miss - final miss): W +146 m, S +342 m
+  final miss <100 m            n=79   H1 share 78.8%
+  final miss 100-300 m         n=133  H1 share 71.4%
+  final miss 300-1000 m        n=80   H1 share 65.2%
+  final miss >1000 m           FEW (16 events)
+
+VERDICT W-vs-S (PRIMARY, 128 events with a scored row): CONFIRMED (not the registered run)
+   H1 holds, H2 holds, H3 guard holds
+
+development overlap: file absent
