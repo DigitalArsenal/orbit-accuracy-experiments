@@ -1,0 +1,24 @@
+{
+ "look": 2,
+ "counts": {
+  "message records read": 11645,
+  "records created at or after the creation cutoff (not used)": 107,
+  "day files missing in the message range": 0,
+  "distinct messages kept": 5975,
+  "events seen (any final closest approach)": 945,
+  "events with a final closest approach in the window": 249,
+  "events excluded: a message created before the early cutoff": 0,
+  "messages created after the final closest approach (not scored)": 9,
+  "events with a message created within 3 days after a missing day file (flagged, kept)": 0,
+  "events with a single message (no scored row)": 13,
+  "events with no row chosen": 13,
+  "events with a reference message created within the primary rule (primary population)": 92,
+  "events with a reference message created after the final closest approach": 11,
+  "events with two messages equal in creation time (identifier breaks the tie)": 5,
+  "rows chosen (one per event and lead bin)": 496
+ },
+ "inputAggregateSha256": "577ff8923a5e3bf6576494a61f28626e8bfd17523499617a9867665563fff625",
+ "configSha256": "427a36ac888e5b2820757efbe7727ddd8992d6f62120e20ed6c7bbe9b9c5e195",
+ "registered": true,
+ "eventsSha256": "112515e1a403c30a7a7f1962ffc5632e38e7b1b5c9d70003edca67a537267aad"
+}

@@ -1,0 +1,17 @@
+{
+ "counts": {
+  "day files outside the read range (not read)": 940,
+  "days in the read range with no file": 0,
+  "set records read": 4870946,
+  "sets of event objects created at or after the cutoff (not used)": 1196,
+  "event objects with a set of an ephemeris type other than 0": 0,
+  "event objects": 646,
+  "event objects with no set created after the start day": 1,
+  "sets kept": 83077
+ },
+ "inputAggregateSha256": "7eb7b48a236ee59c125497ee75c6e42b330d425b0e74aa69f7149e07ec282766",
+ "configSha256": "56cf1ae70a6ca856697ba20d84528445374d0bccab6dd549a2305f9dd55fd305",
+ "registered": false,
+ "builtFromEventsSha256": "23a8c6508235345f48296c3fb91beac99e40ef36bb0efb5582484c601d09ba95",
+ "setsIndexSha256": "90c5578f9da31d770384bdaff018600eeb691c26303644aced63d89e67c028a4"
+}

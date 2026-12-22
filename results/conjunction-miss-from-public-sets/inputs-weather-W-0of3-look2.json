@@ -1,0 +1,448 @@
+{
+ "kind": "weather",
+ "look": 2,
+ "forecasterSha256": "68cb063ab3648ab502fc9f7e0eb7fda0978d7d5a010b941ce718164e9bea4a73",
+ "days": {
+  "2026-11-05": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-05/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "5dfdbd8b784f5be33c139ecc3be90e29fecd2158a8ffa6a31d6ae9997adc554b"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-05/daily-solar-indices.txt",
+    "sha256": "2d3ac4f3b6bdf05445a0a3bec7c80a67fe47597dc8951d08308b71005f80129a"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-05/daily-geomagnetic-indices.txt",
+    "sha256": "74a5e3c2585beb9f4cc71241cc9d05a8022ee56f70fe73023efc8cf146fcfee8"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-05/sgarf.txt",
+    "sha256": "289416ee0c9f688a5d563684f3aa00efe9f48b81da639e13552764a2fda017cc"
+   }
+  ],
+  "2026-11-10": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-10/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "fe97f0ccb6a8a84fedf3e150801fca68157c7c6675b0b2c44c9d20ea65f38866"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-10/daily-solar-indices.txt",
+    "sha256": "a28cfd60a046a37c40ee81535ef605f7a7c8770b170df854d42e62ea52653ede"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-10/daily-geomagnetic-indices.txt",
+    "sha256": "b34a64390af8ceb7be4f58130f8a9da6ae25ca81f55d0f1012b4a1a544b7f37c"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-10/sgarf.txt",
+    "sha256": "673af4e3b8e262538d942423a814aaf59a37d34aa367921c4d3ad38623b5230c"
+   }
+  ],
+  "2026-11-12": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-12/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "aabf10b6bc5c468c54390823ecad797f36602ded50e88da3de87ea233710b2ed"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-12/daily-solar-indices.txt",
+    "sha256": "85cc8d7334e26a5990e31afb882dd0f5dce10c953c127119d31e1a7712f1ed2a"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-12/daily-geomagnetic-indices.txt",
+    "sha256": "d37adcc1ae1f033e2e4865a2d7b04a77947a12c9979ffbda2d1e6794547cbbfd"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-12/sgarf.txt",
+    "sha256": "1745fd260ad91aab8d45257eec7221105ccbc6990051a9e3e307f50fdca1bf0c"
+   }
+  ],
+  "2026-11-13": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-13/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "e082ecb4df2d59517137e928846e77928706eaacb731277169a88b1123755f30"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-13/daily-solar-indices.txt",
+    "sha256": "26fd0eb70645a2dcf93c97c8ebf39f509a513921fc3369302725d66a61afbb6d"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-13/daily-geomagnetic-indices.txt",
+    "sha256": "c5afd9bc490afd89ef3539a5d6fb146cf28ea604815f65144cab4402ceaa43aa"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-13/sgarf.txt",
+    "sha256": "388a7ccd373567676c9d1d5748821f6fd94ea70cb4acb081ad58b421d223e680"
+   }
+  ],
+  "2026-11-14": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-14/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "a7f66766c3c9160761bcbb178a59dfcd4e88d8dce214673d8ba6e10462380f30"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-14/daily-solar-indices.txt",
+    "sha256": "9f82485d5634fb47fa7d9271a31411eb9d32bcd5fc2e3d639143869eeca24f30"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-14/daily-geomagnetic-indices.txt",
+    "sha256": "8d319ef70efe9df157b8d684e97b36f0a3f337db58dedf8625899612763965fe"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-14/sgarf.txt",
+    "sha256": "c82a865cfe3e2ea97a63667148e141530439697a510e067b5c33935c6753bed0"
+   }
+  ],
+  "2026-11-15": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-15/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "63109fbd4dab0d615f384411208553b875ad391d4d34924fd80879e44326a0a0"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-15/daily-solar-indices.txt",
+    "sha256": "120e95173ea39dfe60bda5b380b7da9e0ee9ad04ef43d1467483d9280a5b14c3"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-15/daily-geomagnetic-indices.txt",
+    "sha256": "d9b56b335a2b1dca6a69dd899f5c5cc516c195d1b7dec0962875a20cbddea671"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-15/sgarf.txt",
+    "sha256": "c213bc3d5ee51d6899c5e94d6588f02501696bcc8dabf13139053596d00cab9e"
+   }
+  ],
+  "2026-11-16": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-16/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "bb29dc1ffe2a336086295947cae6dc6a9c547b2bc3074879768ddf2b2952437b"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-16/daily-solar-indices.txt",
+    "sha256": "1abf8c96b338b55ac6ce5275792262a9883900a779a4778782bf42131c6dbe44"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-16/daily-geomagnetic-indices.txt",
+    "sha256": "37a613fdc36dbb78c8370f6a7fd03a38c63650599a2e88fbc2b4a5a10272e9b7"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-16/sgarf.txt",
+    "sha256": "92078bab9f436c555f40adf493dc186ff1757904ded907462245e07f19259b22"
+   }
+  ],
+  "2026-11-17": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-17/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "e89c90f065797f4b2ed3ebde6702ead7228ffcdf511b37ac91a0a4d83a838ee0"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-17/daily-solar-indices.txt",
+    "sha256": "e024f720f567e1290f00f5c0db901c2ead3b97165f534260a6a7be489d092d09"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-17/daily-geomagnetic-indices.txt",
+    "sha256": "7b9ecb81afb4d074c849c43afeeb65e6a73a5b49cef250792247cc81edab2704"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-17/sgarf.txt",
+    "sha256": "03afa16795bacbf1402c1f0f53ef1c110c5757abc6892e7128548b3ab4c1adc9"
+   }
+  ],
+  "2026-11-18": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-18/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "ebe0a82a59a41eca675247f2e5f47ed60003beebfa33e0e4df871e8c3fc1da44"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-18/daily-solar-indices.txt",
+    "sha256": "cf199fdcdb63ccee4a0b1f03acdcb1f56414feb40482801432835f9fb0e8e916"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-18/daily-geomagnetic-indices.txt",
+    "sha256": "9efdd3bb53128e2cbaa0855b3efb32f95d22ac916931ea90459b5304a9d4784d"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-18/sgarf.txt",
+    "sha256": "19ce4c35ac6a117f9fd75c00bad3910fd94bf8cf2f68a8806c0d90a48a829bad"
+   }
+  ],
+  "2026-11-19": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-19/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "58ddbbe13cd682c9888e8e263a41baf6f13b634584765b924baf545587e7f416"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-19/daily-solar-indices.txt",
+    "sha256": "a99e14b8d8af4350ffd4244a4a0344392ae9c2f0bec5d07d604105e9225b5587"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-19/daily-geomagnetic-indices.txt",
+    "sha256": "14fa322f135c4fdb759e93ac7746c5f698d3766d5dfce081221db6bc0d9d560a"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-19/sgarf.txt",
+    "sha256": "81bbdef99147931a3b4154203e01b429615e6c283545a6a36c10801c9edb2973"
+   }
+  ],
+  "2026-11-20": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-20/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "ac554c3c1cac3faaa9cfe1306db014afaf30d4d1463c6b4a6dd44ff770a416d4"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-20/daily-solar-indices.txt",
+    "sha256": "967b84d2fe6d1a6acce7befaf24c6c53e166756242bfa001cc34dd4dd8aee45d"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-20/daily-geomagnetic-indices.txt",
+    "sha256": "a50dedb53917074ab741ac7a79d6caeb75978b33594968de71b352942310f70c"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-20/sgarf.txt",
+    "sha256": "48ef87623ad94d3e4aa34e89dfd35d0cead5a1fa8baf5e0296b75d11634f9b2d"
+   }
+  ],
+  "2026-11-21": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-21/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "38800eecedecb75f7f2495e40373a5774e345a42f57100564b5d2c665451c3a7"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-21/daily-solar-indices.txt",
+    "sha256": "66f15a2abd837e0cd21accc7c46cf2fc50a7096aa17ae794114f5810339b3b25"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-21/daily-geomagnetic-indices.txt",
+    "sha256": "d811d54a8b56e8e4f880e8c5f762d55d297748a5d8586a8abf8c9f5335fbee71"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-21/sgarf.txt",
+    "sha256": "11997ff31eece00a9f99dcfc6567a58e428bc4c901c2b6ab950cc3a00527417d"
+   }
+  ],
+  "2026-11-22": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-22/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "2034a2eeb40b1ea5fedf149195e6c267435a4afc4eb039d8d016619ee0ee6296"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-22/daily-solar-indices.txt",
+    "sha256": "2de2e381e0dd0f461f185399f2cf22e4709ca8690c29dbb2f781e8ad4148ce04"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-22/daily-geomagnetic-indices.txt",
+    "sha256": "acee8f05ff42218a1128be82c43907fe8fb5e5cc0f8795d5d9bae9e6ffbde95f"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-22/sgarf.txt",
+    "sha256": "e6ada83db873b37a05158f781be67da3a1628f62556d69d81f970381157e3837"
+   }
+  ],
+  "2026-11-23": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-23/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "38579e1a0af7ca79141bd4ac4f7a4cfd2cd6f5f87dac01bf53114ebf64518938"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-23/daily-solar-indices.txt",
+    "sha256": "d29eb6c2cbf5a9fae011603d90d22e75320d12ce8d639df110da3538829c242e"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-23/daily-geomagnetic-indices.txt",
+    "sha256": "c61369b3b1f1b4d446d1328e63cd03d5713edc7e5ab659510fbdc16f2ae36db9"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-23/sgarf.txt",
+    "sha256": "c8939dc36b541040e65b39e5612ff951a60e1f4d820143cad7b356c072ccbe8f"
+   }
+  ],
+  "2026-11-24": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-24/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "92b1002fb46ee1bac3a082c213d2b55dbc3bd9e000feb3780735bd43316499ed"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-24/daily-solar-indices.txt",
+    "sha256": "07b379b993af2f86f42a5b060fa6da808f2a98ed65d0546c8205322c2b70b02d"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-24/daily-geomagnetic-indices.txt",
+    "sha256": "c9e2215517395f821029bb2908ebf558ff61204374143bc21f9f753c82be7c3b"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-24/sgarf.txt",
+    "sha256": "cadd8bd8a13717b6e4155f54d2180e8a108bb25aa0431d8c00659b5d7d0fb410"
+   }
+  ],
+  "2026-11-25": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-25/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "d6ca7faceab02dc93eacf42895636a86052838d4c7e0f6bb59ead005880c89b5"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-25/daily-solar-indices.txt",
+    "sha256": "2ade6f8a8637871e82373ca40dd7d9b06e083549136adbf208da270852254725"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-25/daily-geomagnetic-indices.txt",
+    "sha256": "0f63b516bd5297dd98fcb5d366c0bab0cef5da7337590b04884cf8d085133624"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-25/sgarf.txt",
+    "sha256": "2eaf0844578f3b9731a2e94dac52757a9fe6b690583806db0aba4e7288d0fcda"
+   }
+  ],
+  "2026-11-26": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-26/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "769ff175af8ba07f0076f263cc58bebbe039e64a29b46f9e46bf21310191996a"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-26/daily-solar-indices.txt",
+    "sha256": "ec14a44cb3b2a6b495c59febf7e0a32f723003dbefca5eb1e1942d55fb1d5811"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-26/daily-geomagnetic-indices.txt",
+    "sha256": "97b9e58d51ff09ba610dc057ff3196a856b449fd02778addafa130b705b58a6d"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-26/sgarf.txt",
+    "sha256": "f1efe0c63915dc0a0441342115be16b0ec4db0ed6fe368d6a12729be54af26b7"
+   }
+  ],
+  "2026-11-27": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-27/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "2506c92dfadb198633b0cbbf0918ab94b893c47beed827ddbae15e6b3508694a"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-27/daily-solar-indices.txt",
+    "sha256": "fba2e2074a4370759a039830a644aef9a21eed074532a268b375b691b76c3502"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-27/daily-geomagnetic-indices.txt",
+    "sha256": "86101f5d8204408f06d5902667c55572f7993870b996c5b06b9788c97f60c49d"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-27/sgarf.txt",
+    "sha256": "6f598663d333c88c80a42a97c381d4b30b25dda9a7dd31345ab53e3275d7c09d"
+   }
+  ],
+  "2026-11-28": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-28/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "935f9e33c081e86b264c4926b5e8c1d9cd343892efad7cfac957047f9c7ac5ce"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-28/daily-solar-indices.txt",
+    "sha256": "b1a90a399a16ff043c8e6cc2c8dfba0b540fcb2f3bf3a43c2d290a4c134159d8"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-28/daily-geomagnetic-indices.txt",
+    "sha256": "5d764ea86c2597197360d732e26a3084099fdec0fa662407148ed26e70f1c288"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-28/sgarf.txt",
+    "sha256": "f672b48b2527b9cfb54d4db2131042b32175adac2e17978d73d94f8861c63ba8"
+   }
+  ],
+  "2026-11-29": [
+   {
+    "file": "hac/gfz-kp/20261009/Kp_ap_Ap_SN_F107_since_1932.txt",
+    "sha256": "b1887ab89a9230b571a21342d84e1c4687e754683ad7923bfe145855d933dc2e"
+   },
+   {
+    "file": "hac/gfz-kp/2026/2026-11-29/Kp_ap_Ap_SN_F107_nowcast.txt",
+    "sha256": "56223c9f9041c4e9327ddb17102ad0d00f09be4ed4b6c191733214464e4fa8d7"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-29/daily-solar-indices.txt",
+    "sha256": "cda4474303df22c968a743eee971ac53d7e9c7d53d177d1f59143ec40a0da09e"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-29/daily-geomagnetic-indices.txt",
+    "sha256": "a8697489f65782e6f9bc762d2af193ad494fdc94c7090eb185ef7a025c3e4d31"
+   },
+   {
+    "file": "hac/noaa-swpc/2026/2026-11-29/sgarf.txt",
+    "sha256": "aed12bfdb85f9842b6e1722834c240eb34d403eadc95023c7e5d39b37ade99e6"
+   }
+  ]
+ },
+ "aggregateSha256": "77202c8a30b4f8a32dd56764075d714d37f6a72954bfa72c54f4734dc84abde2"
+}
