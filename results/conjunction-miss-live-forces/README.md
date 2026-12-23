@@ -14,6 +14,8 @@ SDN-AP 0.7.27, flown by `../../experiments/conjunction-miss-forward/fly-late-sta
 
 **What was known when.** Events, sets, weather files and scorer are those of `../conjunction-miss-late-start`. Public sets and weather files were taken only as received before each message; the reference is the provider's last computed miss, known afterwards. For the October events, 103 of the 590 primary rows used weather 1 to 3 days older than the job would have, because six days can't be built from files received at the time.
 
+**Large errors.** Over all 2,137 predictions with an answer, primary and secondary, the predicted miss distance was off by more than 10 km in 36 (SGP4: 38). Where either orbit's perigee is below 450 km it was 8 of 77 (SGP4: 5). Two were off by more than 100 km, with both models: 814 km below 450 km altitude and 142 km near the geostationary ring (SGP4: 818 and 143 km). Neither is a primary event.
+
 **In a reader.** In a sample of 68 released objects, all keep AP next to the catalog of 2026-12-20, in both reader versions the daily job uses.
 
 **Limits.**
