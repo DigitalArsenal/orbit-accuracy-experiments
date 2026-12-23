@@ -29,3 +29,7 @@ Written 2026-12-23T13:57:28Z, before any score of it was made or read.
 3. The results are published either way.
 
 It is chosen for the reason above, not for a score. As before, this is no new independent evidence.
+
+**Correction, 2026-12-23, after scoring.** Two statements above are wrong; the version, the rules and the scores are not affected.
+- The records of the first version do state IERS 2010 solid tides. Only their gravity degrees (20 and 31, or 0) differ from the live records' 70 and 70, and that alone causes the refusal.
+- "The registered test on events from 2026-12-23 on stays as it is" is true, but that test flies the November recipe without the later start or the 24-hour fallback. It checks neither version described here.
