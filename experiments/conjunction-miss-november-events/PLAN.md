@@ -18,7 +18,9 @@ Past data can answer it because the recipe is older than the events. It was froz
 
 Events, rows, reference and arm S: the frozen code and dates of look 2, so the event table is the same. Arm W: `../conjunction-miss-forward/fly-forward.mjs --recipe november`, unchanged, on the pinned 0.7.27 build.
 
-Weather: the daily job's own input as of 12:00 UTC of each day, built by `environment-november.py` from what the archive had received by then; a prediction uses the newest day already made at the message's time. For 2026-11-13 to 11-21 the archive did not yet hold GFZ's long file, so measured flux and Ap come from the same provider's file of 2026-10-09 and the daily nowcast files. On five later days where both exist, the two ways agree exactly in flux and within 1 in Ap.
+Weather: the daily job's own input as of 12:00 UTC of each day, built by `environment-november.py` from what the archive had received by then; a prediction uses the newest day already made at the message's time. For 2026-11-12 to 11-21 the archive did not yet hold GFZ's long file, so measured flux and Ap come from the same provider's file of 2026-10-09 and the daily nowcast files. On five later days where both exist, the two ways agree exactly in flux and within 1 in Ap.
+
+**Restart, 2026-12-23.** The first run, started 00:13:06Z, stopped by itself: the weather began on 2026-11-13 and one row's message is from earlier that day. Nothing was scored and no row was read. The weather of 2026-11-12 was added, nothing else changed, and the run starts again from an empty store.
 
 ## Pass rules
 
