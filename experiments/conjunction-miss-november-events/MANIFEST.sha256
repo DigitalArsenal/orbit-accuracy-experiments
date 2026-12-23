@@ -1,0 +1,17 @@
+239977f243ae97aec09e06e38f1ec6f57ffd0206da4fad5dcdedbee7dceb4bd1  PLAN.md
+91e898e1bc1ed650354611a6ec20ee2777b80add562881f18f502b22f5e76c9e  config.json
+6ee6a025c6bb090b25bc8b702f003dedb2890e7a5183090ead8dd93a5eec62db  run.sh
+2a0da5d7d27e119ab33e52dcfda61417c2b01aa00c477e49736f4ca46e665abe  verdict.py
+0b929eaa6a512eef3fc0bf0c189b2e055e285eb6376fefbf4f745031fb816a30  environment-november.py
+ee04643153d0c74f8217cb6443baa2aa5304279c40901ddb592891306ed36d79  ENVIRONMENTS.sha256
+78187356c2ce20621a9574005fbce8be95784905f1a99954f1e792744af1bb54  ../conjunction-miss-new-events/BUILD.sha256
+0bb2fe5ec8f3bf0172d1b74a65b50db3e7a29a95825ada3c42d6702a6a8e9504  ../conjunction-miss-forward/fly-forward.mjs
+fbeb866341689c17370c2047d791615b5a690cd4b99061d4cb0ebfa3f3f0bd43  ../conjunction-miss-from-public-sets/build-events.py
+e6862fecbbbf38adb5db7d7b0901bf6b44231348426f015fd222658fefdc8374  ../conjunction-miss-from-public-sets/build-set-index.py
+1737fb20c13d9bf943f2b1a15ad5528611ab167bc852742ec261b7ae9c60ac95  ../conjunction-miss-from-public-sets/fly-sgp4.mjs
+4bb0961dc060eec05a708f83497f4ba9c33f71610fe61376ee37e332a59b3331  ../conjunction-miss-from-public-sets/score.py
+9802e0e7ef2ce9efe2c33515c36e95ddd6b7d3caec64db45d475f2b1dac02a67  ../conjunction-miss-from-public-sets/look_config.py
+59562350e0c180a853bd7e3a925d1435cb3e44a6a7d1b6f61c032fcb979c8f43  ../conjunction-miss-from-public-sets/lib/config.mjs
+f9ab9b25866d680b4a0810cf32ae48c03445c006b66b61f09cb21a3a573f5698  ../conjunction-miss-from-public-sets/lib/module.mjs
+221f0efe9a55821154b6992a083953193e5321c949bf237751a53b45da993492  ../conjunction-miss-from-public-sets/lib/records.mjs
+b7b665db53a0d8045eb657c127f87717d68a7bc28ffada712a5be3fb5796322b  ../conjunction-miss-from-public-sets/lib/weather-manifest.mjs
