@@ -1,6 +1,7 @@
 // Arm W with a forward fit: the newest public set at the message, flown on the shipped evaluator's SGP4 from 2.5 days before its epoch to 5 days after,
 // every 1500 s, is fitted with the AP theory by the daily job's build, and the record is flown by the shipped evaluator.
-//   node fly-forward.mjs --config <file> --environments <dir> --recipe job|november [--shard i/n] [--smoke k]
+// Its arc starts no earlier than 5.5 days before the message (LATE-START.md); the 24-hour fit serves where that leaves under 2.5 days, or for a bad fit.
+//   node fly-late-start.mjs --config <file> --environments <dir> --recipe job|november [--shard i/n] [--smoke k]
 // job: the daily job's own fit call and force settings (engine.mjs), so only the arc differs from the job.
 // november: the recipe of ../conjunction-miss-from-public-sets (zonal 20, tesseral 31 or 0 above eccentricity 0.048, no stated tides, the record's
 //   epoch at the first state), with a 25-day weather horizon in place of 30, because the job's weather input ends 27 days ahead.
@@ -81,7 +82,7 @@ async function writerFor(c, daily) {
   if (writerDay !== e.d) {
     if (writer) { await writer.close(); await dailyWriter.close(); }
     const env = JSON.parse(fs.readFileSync(path.join(envDir, e.d, 'environment.json'))).data;
-    writer = await novemberWriter(env); dailyWriter = await writers(env);
+    writer = RECIPE === 'job' ? await writers(env) : await novemberWriter(env); dailyWriter = await writers(env);
     writerDay = e.d;
   }
   return daily ? dailyWriter : writer;
