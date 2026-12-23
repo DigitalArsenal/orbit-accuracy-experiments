@@ -1,5 +1,7 @@
 # The forward fit with a later start for older sets: passes on all three past periods (stack #3715)
 
+**Correction, 2026-12-23: this version can't be published.** Its records state other forces than the catalog's, and a reader that still holds an earlier catalog then refuses most objects: 395 of 424 in a sample. The version that went into the daily job is in `../conjunction-miss-live-forces`. The scores below stand.
+
 Written 2026-12-23. **Retrospective, on events already used**, so not new independent evidence. The version and the rules were published before any score of it was made (`../../experiments/conjunction-miss-forward/LATE-START.md`). One run on each period; nothing was changed to pass.
 
 SDN-AP 0.7.27, flown by `../../experiments/conjunction-miss-forward/fly-late-start.mjs --recipe november`: the newest public set's own SGP4 flight, sampled every 1500 s, from the later of 2.5 days before the set's epoch and 5.5 days before the message, to 5 days after the epoch. The 24-hour fit serves only where the set is over 8 days old or the forward fit is refused, doesn't converge or misses its arc by over 20 km.
