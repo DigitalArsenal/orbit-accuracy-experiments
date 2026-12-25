@@ -1,0 +1,115 @@
+{
+ "experiment": "sdn-ap-seven-days",
+ "issue": "DigitalArsenal/spacedatanetwork-stack#3715",
+ "days": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "rule": {
+  "inside95": [
+   0.93,
+   0.97
+  ],
+  "meanD2Over3": [
+   0.8,
+   1.25
+  ],
+  "inside95EveryDay": 0.9
+ },
+ "grossPublicSetM": 20000,
+ "bootstrap": {
+  "draws": 2000,
+  "seed": 5
+ },
+ "precise": [
+  {
+   "id": "low",
+   "group": "under 600 km",
+   "version": "installed",
+   "folder": "precise-7d-older-low",
+   "cases": [
+    "lab-job@stage1*.jsonl",
+    "lab-job@stage2-*.jsonl"
+   ]
+  },
+  {
+   "id": "mid",
+   "group": "600 to 2,000 km",
+   "version": "installed",
+   "folder": "precise-7d-older-mid",
+   "cases": [
+    "lab-job@stage1-*.jsonl",
+    "lab-job@stage2-*.jsonl"
+   ],
+   "uncertaintyFrom": "2023-06-01T00:00:00Z"
+  },
+  {
+   "id": "high",
+   "group": "over 2,000 km",
+   "version": "installed",
+   "folder": "precise-7d-older-highboth",
+   "cases": [
+    "lab-job@stage2.jsonl",
+    "lab-job@added.jsonl"
+   ],
+   "uncertaintyFrom": "2023-06-01T00:00:00Z"
+  },
+  {
+   "id": "geo",
+   "group": "geosynchronous",
+   "version": "installed",
+   "folder": "precise-7d-geo",
+   "cases": [
+    "lab-job@list-b-*of3.jsonl"
+   ],
+   "uncertaintyFrom": "2023-06-01T00:00:00Z"
+  },
+  {
+   "id": "mid-new",
+   "group": "600 to 2,000 km",
+   "version": "new",
+   "folder": "precise-7d-older-mid",
+   "root": "new",
+   "cases": [
+    "pod/mid/lab-job@stage1-*of4.jsonl",
+    "pod/mid/lab-job@stage2-*of4.jsonl",
+    "pod/last/lab-job@stage2-*of3.jsonl"
+   ],
+   "uncertaintyFrom": "2023-06-01T00:00:00Z",
+   "uncertaintyCases": [
+    "pod/last/lab-job@stage2-*of3.jsonl"
+   ]
+  }
+ ],
+ "versions": {
+  "installed": "the daily catalogs from 2026-12-24 on: space-data-network-modules#640, #649 and #656",
+  "new": "space-data-network-modules#661, not merged when this was written",
+  "module": "SDN-AP 0.7.27",
+  "fitWasmSha256": "bbaf45d7e31ada47e0a46f034c6175e3110a3189b743b42fbb6e8010cc1e90d3",
+  "evaluatorWasmSha256": "86d672f44fc59ba4390896c8fca6ef5d003799974af492a984b11e982e7ae4c8"
+ },
+ "frozenRule": {
+  "file": "RULE-2026-12-23.md",
+  "sha256": "0e7f4c585002bd65ecdd71fc1200c1fba9994761bb4e6a667b39f7d4059c0d18"
+ },
+ "sources": [
+  "esa-earth-observation",
+  "esa-navigation-office",
+  "gfz-isdc-rso",
+  "ilrs",
+  "ilrs-nsgf",
+  "ids-doris",
+  "iers",
+  "space-track",
+  "celestrak",
+  "spacex-starlink",
+  "gfz-kp",
+  "noaa-swpc"
+ ]
+}
