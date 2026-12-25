@@ -119,9 +119,9 @@ Median position error, in km:
 How the reference was made:
 
 - (a) the two later sets nearest to each day mark, flown with SGP4. They share SGP4's own error, so this reference leans to SGP4 on days 0 and 1: against precise orbits SDN-AP is closer in 93 and 68 % of the cases on those days.
-- (b) a numerical orbit through the later sets. A day counts where the orbits through either half of the sets agree to 500 m, for eccentric orbits to 1 km.
-- (c) an orbit through the later sets of the day before and after each mark, two dates.
-- (d) one orbit through the public sets of the five weeks around the cutoff, two dates. Objects whose orbit misses its own sets by 8 km or more are left out: 81 geosynchronous cases, 77 of them satellites, and 1 other. Those that keep their place with burns are therefore mostly not in this figure.
+- (b) a numerical orbit through the later sets, made with the full-force module and not with SDN-AP. A day counts where the orbits through either half of the sets agree to 500 m, for eccentric orbits to 1 km.
+- (c) an SDN-AP orbit fitted to the later sets of the day before and after each mark, two dates. It has SDN-AP's force model, so it may lean to SDN-AP.
+- (d) one SDN-AP orbit fitted to the public sets from 14 days before to 21 days after the cutoff, two dates. It has SDN-AP's force model and shares the sets before the cutoff with the new version, so these figures may flatter the new version. A check against later sets alone is still to be made. Objects whose orbit misses its own sets by 8 km or more are left out: 81 geosynchronous cases, 77 of them satellites, and 1 other. Those that keep their place with burns are therefore mostly not in this figure.
 
 With two dates a mean share is good to about 5 points.
 
@@ -194,7 +194,7 @@ Iridium did not meet that condition and keeps the operator's record.
 - **Starlink on day 0.** SGP4 on CelesTrak's newest set of SpaceX's data is better at first, with a median of 0.25 km against 0.40. On day 1 it is 13.4 against 0.91 km.
 - **Starlink's uncertainty.** 78 and 81 % of the errors lie inside the stated 95 % region on days 5 and 6. Many of these satellites change their orbit, and later changes are not known ahead.
 - **Over 2,000 km** the uncertainty is wider than needed: 97.2 % inside, mean d²/3 0.71.
-- **High orbits, new version.** On the navigation satellites its errors are smaller in the median, but it is closer than SGP4 no more often than the installed one (67 % against 66 %).
+- **High orbits, new version.** The figures for random objects rest on a reference that shares sets with it (section 3, d). Against the precise orbits of navigation satellites its errors are smaller in the median, but it is closer than SGP4 no more often than the installed one (67 % against 66 %).
 - **Geosynchronous, installed version.** Behind SGP4 from day 4 on for random objects (43 to 35 % closer). The new version is ahead on every day.
 - **Burns.** A burn after the cutoff spoils every forecast. Days after a known burn are left out in section 1. In sections 3 and 4 nobody marked them.
 

@@ -74,9 +74,9 @@ add(f"""
 How the reference was made:
 
 - (a) the two later sets nearest to each day mark, flown with SGP4. They share SGP4's own error, so this reference leans to SGP4 on days 0 and 1: against precise orbits SDN-AP is closer in {pct(low['days']['closer'][0])} and {pct(low['days']['closer'][1])} % of the cases on those days.
-- (b) a numerical orbit through the later sets. A day counts where the orbits through either half of the sets agree to 500 m, for eccentric orbits to 1 km.
-- (c) an orbit through the later sets of the day before and after each mark, two dates.
-- (d) one orbit through the public sets of the five weeks around the cutoff, two dates. Objects whose orbit misses its own sets by 8 km or more are left out: {G['leftOut']} geosynchronous cases, {G['leftOutSatellites']} of them satellites, and {O['leftOut']} other. Those that keep their place with burns are therefore mostly not in this figure.
+- (b) a numerical orbit through the later sets, made with the full-force module and not with SDN-AP. A day counts where the orbits through either half of the sets agree to 500 m, for eccentric orbits to 1 km.
+- (c) an SDN-AP orbit fitted to the later sets of the day before and after each mark, two dates. It has SDN-AP's force model, so it may lean to SDN-AP.
+- (d) one SDN-AP orbit fitted to the public sets from 14 days before to 21 days after the cutoff, two dates. It has SDN-AP's force model and shares the sets before the cutoff with the new version, so these figures may flatter the new version. A check against later sets alone is still to be made. Objects whose orbit misses its own sets by 8 km or more are left out: {G['leftOut']} geosynchronous cases, {G['leftOutSatellites']} of them satellites, and {O['leftOut']} other. Those that keep their place with burns are therefore mostly not in this figure.
 
 With two dates a mean share is good to about 5 points.
 
@@ -117,7 +117,7 @@ Iridium did not meet that condition and keeps the operator's record.
 - **Starlink on day 0.** SGP4 on CelesTrak's newest set of SpaceX's data is better at first, with a median of {km(K['sgp4Operator']['median'][0])} km against {km(K['ap']['median'][0])}. On day 1 it is {km(K['sgp4Operator']['median'][1])} against {km(K['ap']['median'][1])} km.
 - **Starlink's uncertainty.** {pct(su['inside95ByDay'][5])} and {pct(su['inside95ByDay'][6])} % of the errors lie inside the stated 95 % region on days 5 and 6. Many of these satellites change their orbit, and later changes are not known ahead.
 - **Over 2,000 km** the uncertainty is wider than needed: {100*high['uncertainty']['inside95']:.1f} % inside, mean d²/3 {high['uncertainty']['meanD2Over3']:.2f}.
-- **High orbits, new version.** On the navigation satellites its errors are smaller in the median, but it is closer than SGP4 no more often than the installed one ({share(N['new'])} against {share(N['installed'])}).
+- **High orbits, new version.** The figures for random objects rest on a reference that shares sets with it (section 3, d). Against the precise orbits of navigation satellites its errors are smaller in the median, but it is closer than SGP4 no more often than the installed one ({share(N['new'])} against {share(N['installed'])}).
 - **Geosynchronous, installed version.** Behind SGP4 from day 4 on for random objects ({pct(max(G['installed']['closer'][4:]))} to {pct(min(G['installed']['closer'][4:]))} % closer). The new version is ahead on every day.
 - **Burns.** A burn after the cutoff spoils every forecast. Days after a known burn are left out in section 1. In sections 3 and 4 nobody marked them.
 

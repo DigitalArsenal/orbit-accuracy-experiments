@@ -26,8 +26,8 @@ Both sides hold what was known at the same cutoff. Nothing is compared across da
 | Random objects under 600 km | the two later sets nearest to each day mark | 200 dates, 2024-11 to 2026-12 |
 | Random objects from 600 to 2,000 km | a numerical orbit through the later sets, checked by halves | 14 dates of 2026 |
 | Random objects on eccentric orbits (0.05 and more) | the same | 7 dates of 2026 |
-| Random objects from 600 to 2,000 km, both versions | an orbit through the later sets of the day before and after each mark | 2026-12-15 and 2026-12-17 |
-| Random geosynchronous and other high objects, both versions | one orbit through the public sets of the five weeks around the cutoff | 2026-10-20 and 2026-11-05 |
+| Random objects from 600 to 2,000 km, both versions | an SDN-AP orbit fitted to the later sets of the day before and after each mark | 2026-12-15 and 2026-12-17 |
+| Random geosynchronous and other high objects, both versions | one SDN-AP orbit fitted to the public sets from 14 days before to 21 days after the cutoff | 2026-10-20 and 2026-11-05 |
 | Starlinks with SpaceX's own file, both versions | CelesTrak's later sets of SpaceX's data | 2026-11-23, 20:00, and 2026-12-19, 04:00 |
 | Satellites with CelesTrak's sets of their operator's data | precise orbits for GPS and GLONASS, else later sets of the same operator | 6 dates, 2026-11-27 to 2026-12-16 |
 | Satellites with laser predictions | precise orbits | every second of 48 cutoffs, 2025-10 to 2026-12 |
