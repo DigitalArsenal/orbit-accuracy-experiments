@@ -31,7 +31,7 @@ Conjunction Screening whitepaper says about the states it screens.
 
 | Path | Contents |
 | --- | --- |
-| `harness/` | Module loading and provenance, record framing, archive and reference readers, statistics |
+| `harness/` | Module loading and provenance, record framing, archive and reference readers, statistics, reference-aware covariance scoring (`reference-aware-scoring.mjs`) |
 | `experiments/<id>/` | `PLAN.md`, `config.json`, and numbered steps |
 | `test/` | End-to-end checks of the harness against public vectors and the real archive |
 | `site/` | The GitHub Pages site: the experiments run live in the browser |
