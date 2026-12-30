@@ -69,3 +69,35 @@ export const weightedRms = (cells) => {
   for (const c of cells) { n += c.weight * c.n; sse += c.weight * c.sse; }
   return Math.sqrt(sse / n);
 };
+
+// Student's t quantile for a whole number of degrees of freedom: the closed
+// series of the central probability (Abramowitz & Stegun 26.7.3, 26.7.4),
+// inverted by bisection on the angle theta = atan(t / sqrt(df)).
+export function studentTQuantile(p, df) {
+  if (!(Number.isInteger(df) && df >= 1)) throw new Error(`degrees of freedom: a whole number of at least 1, not ${df}`);
+  if (!(p > 0 && p < 1)) throw new Error(`probability: between 0 and 1, not ${p}`);
+  const odd = df % 2 === 1;
+  const central = (theta) => {
+    const c = Math.cos(theta), s = Math.sin(theta);
+    let sum = 0, term = odd ? c : 1;
+    for (let k = odd ? 1 : 0; k <= df - 2; k += 2) { sum += term; term *= c * c * (k + 1) / (k + 2); }
+    return odd ? (2 / Math.PI) * (theta + s * sum) : s * sum;
+  };
+  const target = Math.abs(2 * p - 1);
+  let lo = 0, hi = Math.PI / 2;
+  for (let i = 0; i < 80; ++i) { const mid = (lo + hi) / 2; if (central(mid) < target) lo = mid; else hi = mid; }
+  return Math.sign(p - 0.5) * Math.sqrt(df) * Math.tan(lo);
+}
+
+// Mean over clusters, each cluster one value of equal weight, with the standard
+// error between clusters and its Student-t interval. One cluster says nothing
+// about the spread between clusters: its error and interval are null, not zero.
+export function clusteredMean(clusterValues, confidence = 0.95) {
+  const n = clusterValues.length;
+  if (!n) throw new Error('no clusters');
+  const m = mean(clusterValues);
+  if (n < 2) return { clusters: n, mean: m, standardError: null, lower: null, upper: null };
+  const standardError = Math.sqrt(clusterValues.reduce((a, v) => a + (v - m) ** 2, 0) / (n - 1) / n);
+  const half = studentTQuantile((1 + confidence) / 2, n - 1) * standardError;
+  return { clusters: n, mean: m, standardError, lower: m - half, upper: m + half };
+}
