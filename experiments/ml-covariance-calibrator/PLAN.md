@@ -92,6 +92,11 @@ Control for false alerts: the same pairs with the second object moved along its 
 
 Reported with test 2: rows at 1e-4 or more, median ratio to the provider, share within a factor of 10, likelihood of the reference miss, and the control. More rows over 1e-4 are an improvement only if the likelihood does not get worse.
 
+**Added after the development events were scored and before the unseen rows were:** the likelihood of the provider's miss, named above, is useless here: the rows were chosen for a small one, so every one lies
+inside our 68 % region whatever its size. The provider's last miss is far better than ours, and our error had no part in the choice of the rows. So the question is turned round: how likely is **our** miss if the provider's
+last one is true, with the direction between them unknown. That likelihood replaces the other in the rule of the last sentence. The factor on the pair's covariance that makes it largest on the development events is applied,
+unchanged, to the unseen rows as a sixth arm.
+
 ## Data that stays out of git
 
 Element sets, messages, SpaceX files, object numbers and per-row tables. Committed are code, the model's weights and summary tables.
