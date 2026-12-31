@@ -66,7 +66,7 @@ trees: there are three training dates, and it would only name the date.
 **Settings added before any test score, from a dry run on part of the training rows:** SCALE2 is at most 100 times SCALE1 (a satellite that burned can be hundreds of km off, and the likelihood
 would let the second component grow without end). An axis on which the reference's own error is larger than the base size is integrated out of the region in training and calibration, as it says
 nothing about the size; a lead group left without such rows takes the factors of the nearest one. For public sets an axis is learned only if at least 40 % of the group's rows can judge it.
-The records of the close-approach run come from one fit and those of the catalog from two, so the public back-tests are run both ways and `two_fits` tells them apart.
+The records of the close-approach run come from one fit and those of the catalog from two, so the public back-tests are run both ways and `two_fits` tells them apart. Each of the two has to meet the 40 % on its own.
 
 The conformal step may also multiply w2 by 1, 1.5, 2, 3 or 4: with a fixed small weight no pair of scales gives 68 % and 95 % at once. Among settings within a hundredth of 68 % the likelihood of the
 calibration errors decides. For a mixture the median is that of the chi-square value with the same containment, which is d² itself for one Gaussian; mean d²/3 is taken from its total covariance, as said below.

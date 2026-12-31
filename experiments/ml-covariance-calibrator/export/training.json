@@ -1,0 +1,252 @@
+{
+ "rows": {
+  "starlink ln_sigma_along": {
+   "held": 3335,
+   "moving": 2702
+  },
+  "starlink ln_sigma_normal": {
+   "held": 822,
+   "moving": 1429
+  },
+  "starlink ln_sigma_radial": {
+   "held": 822,
+   "moving": 2457
+  },
+  "public ln_sigma_along": {
+   "low": 2711,
+   "mid": 2296,
+   "low one": 2483,
+   "mid one": 2404
+  },
+  "public ln_sigma_normal": {
+   "low": 219,
+   "mid": 1511,
+   "low one": 2483,
+   "mid one": 2162
+  },
+  "public ln_sigma_radial": {
+   "low": 1863,
+   "mid": 1858,
+   "low one": 2483,
+   "mid one": 2148
+  }
+ },
+ "trees": {
+  "starlink 0": {
+   "trees": 60,
+   "pinball_first": 0.47994205054180406,
+   "pinball": 0.41173114474569694,
+   "constant": 0.48287360059012935
+  },
+  "starlink 1": {
+   "trees": 60,
+   "pinball_first": 0.38061477609213873,
+   "pinball": 0.3459514371064158,
+   "constant": 0.3843154268214784
+  },
+  "starlink 2": {
+   "trees": 59,
+   "pinball_first": 0.5933909470819847,
+   "pinball": 0.4610910791771849,
+   "constant": 0.6100202790407716
+  },
+  "public 0": {
+   "trees": 59,
+   "pinball_first": 0.4132247096005939,
+   "pinball": 0.41006030054835796,
+   "constant": 0.41258663980842836
+  },
+  "public 1": {
+   "trees": 60,
+   "pinball_first": 0.5603818135550593,
+   "pinball": 0.49401217379549256,
+   "constant": 0.5662018914180007
+  },
+  "public 2": {
+   "trees": 60,
+   "pinball_first": 0.6044270265404222,
+   "pinball": 0.5320661902454192,
+   "constant": 0.610282658852047
+  }
+ },
+ "groups": {
+  "held": {
+   "train": 3335,
+   "nll_base": 12.268303761972522,
+   "nll_mixture_out_of_fold": 11.867091987294245
+  },
+  "moving": {
+   "train": 2702,
+   "nll_base": 24.45259328191414,
+   "nll_mixture_out_of_fold": 21.163649602006306
+  },
+  "low": {
+   "train": 5200,
+   "nll_base": 23.33496730337768,
+   "nll_mixture_out_of_fold": 21.73938588844103
+  },
+  "mid": {
+   "train": 4700,
+   "nll_base": 19.054248954070033,
+   "nll_mixture_out_of_fold": 18.194014057604093
+  }
+ },
+ "A": {
+  "trees": 60,
+  "rows": 5025,
+  "share": 0.13862895053769803,
+  "auc_out_of_fold": 0.9626165347436934,
+  "auc_conformal": 0.9299585189159509
+ },
+ "conformal": [
+  [
+   "held",
+   0,
+   379,
+   0.683,
+   4.06,
+   1.5
+  ],
+  [
+   "held",
+   1,
+   577,
+   0.677,
+   9.05,
+   1.5
+  ],
+  [
+   "held",
+   2,
+   444,
+   0.689,
+   13.5,
+   3.0
+  ],
+  [
+   "moving",
+   0,
+   278,
+   0.69,
+   11.05,
+   1.0
+  ],
+  [
+   "moving",
+   1,
+   475,
+   0.679,
+   30.08,
+   2.0
+  ],
+  [
+   "moving",
+   2,
+   456,
+   0.766,
+   100.0,
+   1.5
+  ],
+  [
+   "low",
+   0,
+   119,
+   0.681,
+   20.15,
+   1.0
+  ],
+  [
+   "low",
+   1,
+   508,
+   0.675,
+   30.08,
+   1.0
+  ],
+  [
+   "low",
+   2,
+   1056,
+   0.688,
+   20.15,
+   1.5
+  ],
+  [
+   "mid",
+   0,
+   162,
+   0.685,
+   7.41,
+   4.0
+  ],
+  [
+   "mid",
+   1,
+   308,
+   0.672,
+   11.05,
+   4.0
+  ],
+  [
+   "mid",
+   2,
+   462,
+   0.68,
+   16.5,
+   2.0
+  ]
+ ],
+ "split_public": "2026-06-10",
+ "lost": {
+  "starlink a": {
+   "no forecast": 19,
+   "no reference": 9
+  },
+  "starlink b": {
+   "no forecast": 33
+  },
+  "starlink c": {
+   "no reference": 688,
+   "no forecast": 31
+  },
+  "starlink d": {
+   "no reference": 2350,
+   "no forecast": 21
+  },
+  "mid": {
+   "no reference": 430,
+   "no forecast": 2
+  },
+  "mid one": {
+   "no reference": 430,
+   "no forecast": 2
+  },
+  "low": {
+   "no error or size": 28
+  },
+  "low one": {
+   "no reference": 400,
+   "no forecast": 25
+  }
+ },
+ "counts": {
+  "train": {
+   "held": 3335,
+   "moving": 2704,
+   "low": 5385,
+   "mid": 4700
+  },
+  "conformal": {
+   "held": 1400,
+   "moving": 1211,
+   "low": 1777,
+   "mid": 932
+  }
+ },
+ "dates": {
+  "held": 4,
+  "moving": 4,
+  "low": 200,
+  "mid": 181
+ }
+}
