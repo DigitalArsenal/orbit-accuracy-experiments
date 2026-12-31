@@ -1,0 +1,41 @@
+{
+ "experiment": "conjunction-miss-new-events",
+ "configSha256": "481838814543c7096287a0ee9b251f55d1bbac283c46460c022dcc9f0bf46fef",
+ "primaryRowsWithSgp4": 78,
+ "rowsBoth": 78,
+ "refusedRows": 0,
+ "refusedShare": 0.0,
+ "closerCountingRefusals": 0.6666666666666666,
+ "rowsFinalUnderLimit": 72,
+ "missedUnder1km": {
+  "W": 7,
+  "S": 11
+ },
+ "error95": {
+  "W": 1399.4804798935036,
+  "S": 1588.7428685266088
+ },
+ "scorerVerdict": "INSUFFICIENT",
+ "leadBins": {
+  "0-0.5 d": {
+   "events": 28,
+   "share": 0.6428571428571429,
+   "ratio": 0.7470858168740439
+  },
+  "0.5-1 d": {
+   "events": 23,
+   "share": 0.5652173913043478,
+   "ratio": 0.8265505731859668
+  },
+  "1-2 d": null,
+  "2-3 d": null
+ },
+ "rules": {
+  "A scorer verdict CONFIRMED (share, median error ratio, guard; at least 100 primary events)": false,
+  "B closer in more than half the rows and a median error ratio below 1 in every lead bin": false,
+  "C no more approaches under 1 km missed than SGP4": true,
+  "D 95th percentile error no larger than SGP4": true,
+  "E at most 5 % of rows without an answer, and still closer in more than half when those count against SDN-AP": true
+ },
+ "verdict": "FAIL"
+}
