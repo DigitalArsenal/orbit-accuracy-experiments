@@ -71,3 +71,7 @@ Both end at 2026-12-29T00:00Z, the last midnight that `make-config.py` accepts o
 **Consequence.** The approaches from 2026-12-21 to 12-28 are now seen. A later test with enough events must be registered anew and start after them.
 
 Run: `run-4624.sh`, configurations by `make-config-4624.py`. Results: `../../results/conjunction-miss-new-events`.
+
+**Restarts, written before any score.** The run was started three times on 2026-12-31. The first stopped before any flight (the files were on a disk too busy to read), the second after arm S and before any fit (a package was missing beside the bindings). Nothing was scored. Each start used an empty folder and nothing in the method changed.
+
+**Collision probability, a diagnostic outside rules A to E** (`pc-diagnostic.mjs`, written before any score). For the primary rows of `0737-job`, conjunction-assessment 0.23.0 computes the probability from the 0.7.37 tools' stated covariance for public sets, with and without that build's candidate error mixtures, and it is compared with the provider's last published probability. The covariance sizes were measured on the daily job's records, not on this fit; the mixtures are candidates that no published record uses, and none exists under 600 km; the radii are the provider's exclusion volumes, read as meters.
