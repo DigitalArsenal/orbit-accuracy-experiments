@@ -1,5 +1,5 @@
 """Test 1 of PLAN.md: the published catalogs of 2026-12-26 to 12-31 against later references. Reads the frozen export/model.json; writes summary tables only.
-  python3 evaluate.py <scratch> <model.json> <out.json> [--part test|v37]"""
+  python3 evaluate.py <scratch> <model.json> <out.json>"""
 import sys, os, json, glob, math, collections, hashlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib'))
 import numpy as np
@@ -18,7 +18,8 @@ def learned(L, single):
 one = lambda n: (np.ones((n, 1)), np.ones((n, 1)))
 def cell(P, e, w, s, R, day):
     i, nll, d2 = S.score(P, e, w, s, R); eq = chi2.ppf(np.minimum(i, 1 - 1e-15), 3); c = [float((i <= q).mean()) for q in (.68, .95, .99)]; v = [np.minimum(nll[day == k], CAP).mean() for k in sorted(set(day))]
-    return dict(n=len(e), cov=[round(x, 4) for x in c], mean_d2_3=round(float(d2.mean() / 3), 3), median_d2_3=round(float(np.median(eq) / 2.366), 3), median_d=round(float(np.sqrt(np.median(eq))), 3), nll=round(float(np.minimum(nll, CAP).mean()), 4), capped=int((nll > CAP).sum()), days=len(v)), np.minimum(nll, CAP)
+    far = d2 > 100  # beyond ten sigma: diagnostic, added after the test was read
+    return dict(n=len(e), far=int(far.sum()), mean_without_far=round(float(d2[~far].mean() / 3), 3), cov=[round(x, 4) for x in c], mean_d2_3=round(float(d2.mean() / 3), 3), median_d2_3=round(float(np.median(eq) / 2.366), 3), median_d=round(float(np.sqrt(np.median(eq))), 3), nll=round(float(np.minimum(nll, CAP).mean()), 4), capped=int((nll > CAP).sum()), days=len(v)), np.minimum(nll, CAP)
 strict = lambda c: .8 <= c['mean_d2_3'] <= 1.25 and .93 <= c['cov'][1] <= .97
 median = lambda c: .8 <= c['median_d2_3'] <= 1.25 and .93 <= c['cov'][1] <= .97
 wide = lambda c: .8 <= c['mean_d2_3'] <= 1.25 and .90 <= c['cov'][1] <= .99
@@ -61,6 +62,9 @@ if new:  # the same satellites and days by three arms; 0.7.37 has its own orbit,
             if q < 8: continue
             z = np.zeros((q, 3)); sets[f'{name}|{k}'] = {'0.7.27': cell(a0['P'][m], a0['e'][m], *one(q), z, a0['day'][m])[0], '0.7.37': cell(a1['P'][m], a1['e'][m], *one(q), z, a1['day'][m])[0], 'ML mixture': cell(ml[0][m], a0['e'][m], ml[1][m], ml[2][m], z, a0['day'][m])[0]}
     d0 = a0['d'] == 0; res['v37'] = dict(table=sets, satellites=int(d0.sum()), not_held=int((d0 & ~held).sum()), refused=int((d0 & ~held & a1['refused']).sum()), refused_change_km=[round(float(x), 2) for x in np.quantile(change[d0 & ~held & a1['refused']], [0, .5, 1])] if (d0 & ~held & a1['refused']).any() else None, called_held_only_by_037=int((d0 & ~held & (a1['g'] == 'held')).sum()), lost=lost37)
+# diagnostic, added after the test was read: how old the operator's file was at the cutoff, here and in the model's own dates
+F = T.FEATURES.index('input_age_days'); age = lambda L: {g: dict(rows=len(v), hours=[round(float(x) * 24, 1) for x in np.quantile(v, [.1, .5, .9])]) for g in ('held', 'moving') for v in [[r['x'][F] for r in L if r['g'] == g and r['d'] == 0]] if v}
+dev, _ = T.forecasts(G('sl/f*.jsonl'), G('sl/r-*.jsonl'), leads=1); res['input_age'] = dict(development=age(dev), test=age(L))
 json.dump(res, open(OUT, 'w'), indent=1)
 print(res['rows'], res['lost'], json.dumps(res['cells']))
 for g in ('held', 'moving', 'low', 'mid', 'climbing 2.3 to 13 km'):

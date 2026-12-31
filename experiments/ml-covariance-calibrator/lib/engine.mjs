@@ -38,6 +38,11 @@ export async function producer(root) {
       return { states: L.map((l) => N.map((k) => l[k])), covariances: C.length === times.length ? C.map((c) => [[c.CX_X, c.CY_X, c.CZ_X], [c.CY_X, c.CY_Y, c.CZ_Y], [c.CZ_X, c.CZ_Y, c.CZ_Z]]) : null };
     });
   }
+  // The reader the fits ask for the flight of a set or of a record, on this tree's own evaluator: a released reader refuses the records of a later build.
+  const ownReader = { async single(m, first, step, count) {
+    const [f] = await fly([m.theory === 'SGP4' ? { omm: m.data } : { ocm: m.data }], Array.from({ length: count }, (_, i) => first + i * step)); if (f.error) throw Error(f.error);
+    return { pv: Float64Array.from(f.states.flat()) };
+  } };
   // A public set as lib/gp-window.py writes it: [norad, epoch, created, n, e, inc, raan, argp, ma, bstar, ndot, nddot].
   const omm = ([norad, epoch, received, n, e, inc, raan, argp, ma, bstar, ndot, nddot]) => ({ norad, theory: 'SGP4', epoch, received,
     data: elements({ theory: 'SGP4', norad, epoch, issued: received, n, e, inc, raan, argp, ma, bstar, ndot, nddot }, '18 SPCS', null) });
@@ -50,5 +55,5 @@ export async function producer(root) {
     const all = []; for (const c of sizes) { const m = await c.measured(W, sets, set, cutoff, member, 'one', undefined, false); all.push(m); }
     const { data, ...facts } = all[0]; item.covariance = facts; item.all = all; return { ...member, data: data ?? member.data };
   }
-  return { ...engine, history, oneFit, publicFit: publicFit.publicFit, usable: publicFit.usable, trajectoryFit: operator.trajectoryFit, covariance, omm, fly, OMM, fb };
+  return { ...engine, history, oneFit, publicFit: publicFit.publicFit, usable: publicFit.usable, trajectoryFit: operator.trajectoryFit, covariance, omm, fly, ownReader, OMM, fb };
 }

@@ -1,11 +1,12 @@
 """Trains the three models of PLAN.md on cutoffs before 2026-12-26 and writes the export's one source, model.json, and a report of the training side.
-  python3 train.py <scratch> <back-test root> <out dir>        reads sl/, mid/, one/ of the scratch folder; refuses any row or reference from the test days"""
+  python3 train.py <scratch> <back-test root> <out dir> [flat]        reads sl/, mid/, one/ of the scratch folder; refuses any row or reference from the test days
+  flat: the same mixture and conformal step without any tree, the comparison that shows what the trees add"""
 import sys, os, json, math, glob, collections, zlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib'))
 import numpy as np, lightgbm as lgb
 from scipy.optimize import minimize
 import table as T, score as S, calibrator as C
-SCR, ROOT, OUT = sys.argv[1:4]; END = 1798243200.  # 2026-12-26T00:00Z
+SCR, ROOT, OUT = sys.argv[1:4]; FLAT = sys.argv[4:] == ['flat']; END = 1798243200.  # 2026-12-26T00:00Z
 SEED = 4653; CLIP = (-1.4, 2.5); W2 = (0.02, 0.6); LEVEL = 0.6827; GROUPS = ('held', 'moving', 'low', 'mid'); FORMS = GROUPS + ('low one', 'mid one'); RATIO = 100.
 draw = lambda k: zlib.crc32(f'{SEED}-{k}'.encode())  # the same on every run
 G = lambda p: sorted(glob.glob(os.path.join(SCR, p)))
@@ -89,6 +90,7 @@ for side, gs in (('starlink', ('held', 'moving')), ('public', ('low', 'mid', 'lo
         M['B'][side][k] = dict(base=0., trees=dump(b)); report['trees'][f'{side} {k}'] = dict(trees=n, pinball_first=first, pinball=loss, constant=float(np.average(np.maximum(LEVEL * (y - (c := np.quantile(y, LEVEL))), (LEVEL - 1) * (y - c)), weights=w)))
         on = np.isin(tr['form'], [g for g in gs if M['learned'][g][k]]); full = b.predict(tr['X'][on]); idx = rng(tr['d'])[on]; D_tr[idx, k] = full; D_tr[rng(tr['d'])[use], k] = oof
         D_tr[idx, k] = np.exp(np.clip(D_tr[idx, k], *CLIP))
+if FLAT: M['A'] = dict(base=-40., trees=[]); p_tr = np.zeros(len(p_tr)); M['learned'] = {g: [False] * 3 for g in M['learned']}; D_tr = np.ones_like(D_tr); M['B'] = {k: [dict(base=0., trees=[])] * 3 for k in M['B']}
 stretch = lambda P, D: P * D[:, :, None] * D[:, None, :]
 P_tr = stretch(tr['P'], D_tr)
 

@@ -14,13 +14,16 @@ def density(at, given, C):
     I = np.linalg.inv(C); x, y = at * CT[:, None] - given * CT, at * ST[:, None] - given * ST; return float(np.exp(-.5 * (I[0, 0] * x * x + 2 * I[0, 1] * x * y + I[1, 1] * y * y)).mean() * at / math.sqrt(np.linalg.det(C)))
 def share(at, given, C, z): L = np.linalg.cholesky(C); k = np.arange(z.shape[1]) % len(TH); return float((np.hypot(given * CT[k] + L[0] @ z, given * ST[k] + L[1] @ z) <= at).mean())
 GRID = np.geomspace(.01, 20, 77)
+BASE = {}
 def own_law(S, arm):
     """How well the covariance explains OUR miss when the provider's last one is taken as true. The rows were chosen by the provider's numbers, not by our error, so this is free of that choice."""
     z = np.random.default_rng(4653).normal(size=(2, 4800)); u, ll = [], []
     for o in S:
         K = components(o, arm); u.append(sum(w * share(o['miss'], o['missLast'], C, z) for w, C in K)); ll.append([math.log(max(sum(w * density(o['miss'], o['missLast'], k * C) for w, C in K), 1e-30)) for k in (1., *GRID)])
     u, ll = np.array(u), np.array(ll); ev = np.array([o['ev'] for o in S]); names = sorted(set(ev)); weight = np.array([1 / (ev == e).sum() for e in ev]); r = np.random.default_rng(1); per = np.array([(ll * weight[:, None])[ev == e].sum(0) for e in names]); best = [GRID[np.argmax(per[r.integers(0, len(names), len(names))].sum(0)[1:])] for _ in range(1000)]
-    return dict(loglik=round(float(np.average(ll[:, 0], weights=weight)), 4), median_share=round(float(np.median(u)), 3), under_68=round(float((u <= .68).mean()), 3), under_95=round(float((u <= .95).mean()), 3), best_factor=r5(float(GRID[np.argmax(per.sum(0)[1:])])), best_factor_95=[r5(float(x)) for x in np.quantile(best, [.025, .975])], events=len(names))
+    if arm == ARMS[0]: BASE['per'] = per[:, 0]
+    gain = [float((per[:, 0] - BASE['per'])[r.integers(0, len(names), len(names))].mean()) for _ in range(2000)]
+    return dict(gain=round(float((per[:, 0] - BASE['per']).mean()), 4), gain_95=[round(float(x), 4) for x in np.quantile(gain, [.025, .975])], loglik=round(float(np.average(ll[:, 0], weights=weight)), 4), median_share=round(float(np.median(u)), 3), under_68=round(float((u <= .68).mean()), 3), under_95=round(float((u <= .95).mean()), 3), best_factor=r5(float(GRID[np.argmax(per.sum(0)[1:])])), best_factor_95=[r5(float(x)) for x in np.quantile(best, [.025, .975])], events=len(names))
 res = {}
 for part, files in PARTS.items():
     L = [json.loads(l) for f in files for l in open(f) if l.endswith('\n')]; ok = [o for o in L if o.get('pc') and all(o['pc'][a] is not None for a in ARMS)]; S = [o for o in ok if o['pcLast']]; r = dict(rows=len(L), with_probability=len(ok), with_provider=len(S), refused=sum(1 for o in L if o.get('error')), events=len({o['ev'] for o in S}))
@@ -28,8 +31,8 @@ for part, files in PARTS.items():
     r['arms'] = {}
     for a in ARMS:
         p = np.array([o['pc'][a] for o in S]); q = p / last; c = [x for o in ok for x in o.get('controls', [])]; cp = np.array([x['pc'][a] or 0. for x in c]); cm = np.array([x['miss'] for x in c]); wide = cm > 5000
-        r['arms'][a] = dict(median=med(p), at_1e4=int((p >= 1e-4).sum()), at_1e5=int((p >= 1e-5).sum()), median_ratio=med(q), within_10=round(float((np.abs(np.log10(np.maximum(q, 1e-30))) <= 1).mean()), 3), rms_log10=round(float(np.sqrt(np.mean(np.maximum(np.log10(np.maximum(q, 1e-30)), -10) ** 2))), 3),
-            own_miss=own_law(S, a),
+        r['arms'][a] = dict(median=med(p), at_1e4=int((p >= 1e-4).sum()), events_at_1e4=len({o['ev'] for o, y in zip(S, p) if y >= 1e-4}), at_1e5=int((p >= 1e-5).sum()), median_ratio=med(q), within_10=round(float((np.abs(np.log10(np.maximum(q, 1e-30))) <= 1).mean()), 3), rms_log10=round(float(np.sqrt(np.mean(np.maximum(np.log10(np.maximum(q, 1e-30)), -10) ** 2))), 3),
+            own_miss=None if a == 'v37 candidate' else own_law(S, a),  # its components are not kept in the rows
             controls=len(cp), controls_flagged_1e4=int((cp >= 1e-4).sum()), controls_flagged_1e5=int((cp >= 1e-5).sum()), wide=int(wide.sum()), wide_flagged_1e4=int((cp[wide] >= 1e-4).sum()), wide_flagged_1e6=int((cp[wide] >= 1e-6).sum()))
     # ---- why: one input at a time, on the 0.7.37 single Gaussian
     P0 = np.array([o['pc']['v37 single'] for o in S]); Mah = []; major = []; minor = []; turn = []; best = []; area = []

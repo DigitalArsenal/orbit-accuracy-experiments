@@ -1,6 +1,6 @@
 // Forecasts with their stated covariance, one line a case: states at the seven marks of each day (d days after the cutoff, 45 minutes either side) and the
 // covariance at the middle one, along the velocity, normal and outward, m^2.
-//   node forecast.mjs fit <producers root> <reader install> <cases.jsonl> <sets.jsonl> <env.json or -> <out.jsonl> [i/n] [days] [one]  fits each case first (one: a single fit)
+//   node forecast.mjs fit <producers root> <reader install, or own: the tree's evaluator> <cases.jsonl> <sets.jsonl> <env.json or -> <out.jsonl> [i/n] [days] [one]  fits each case first (one: a single fit)
 //   node forecast.mjs published <producers root> <run dir> <shares as JSON> <sets.jsonl or -> <out.jsonl> [list.json]                    the day's published records
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +30,7 @@ function elementsOf(bytes) {
 }
 if (mode === 'fit') {
   const [install, cases, sets, env, out, shard = '0/1', count = '8', recipe = ''] = rest, [si, sn] = shard.split('/').map(Number), known = setsOf(sets), done = new Set(fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter((l) => l.endsWith('}')).map((l) => JSON.parse(l).case) : []);
-  const client = await P.reader(install), fd = fs.openSync(out, 'a'); let W = null, own = null, k = -1, E = null;
+  const client = install === 'own' ? P.ownReader : await P.reader(install), fd = fs.openSync(out, 'a'); let W = null, own = null, k = -1, E = null;
   for await (const l of readline.createInterface({ input: fs.createReadStream(cases), crlfDelay: Infinity })) {
     k += 1; if (k % sn !== si || !l) continue; const x = JSON.parse(l); if (done.has(x.case)) continue; const e = env === '-' ? x.env : env;
     if (own !== e) { if (W) await W.close(); const j = JSON.parse(fs.readFileSync(e)); E = j.data ?? j; W = await P.writers(E); own = e; }
