@@ -63,6 +63,11 @@ trees: there are three training dates, and it would only name the date.
 - Tree counts by cross-validation over whole dates in the training part. Seeds fixed. No setting is changed after test 1 or 2 has been read; if one had to be,
   the report says so and calls the result diagnostic.
 
+**Settings added before any test score, from a dry run on part of the training rows:** SCALE2 is at most 100 times SCALE1 (a satellite that burned can be hundreds of km off, and the likelihood
+would let the second component grow without end). An axis on which the reference's own error is larger than the base size is integrated out of the region in training and calibration, as it says
+nothing about the size; a lead group left without such rows takes the factors of the nearest one. For public sets an axis is learned only if at least 40 % of the group's rows can judge it.
+The records of the close-approach run come from one fit and those of the catalog from two, so the public back-tests are run both ways and `two_fits` tells them apart.
+
 ## Scores
 
 Per kind of orbit (Starlink held, Starlink not held, under 600 km, 600 to 2,000 km) and day 0 to 5: 68, 95 and 99 % coverage, raw and with the reference's error; mean d²/3; median d;
