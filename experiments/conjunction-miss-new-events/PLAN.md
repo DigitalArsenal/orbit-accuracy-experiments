@@ -48,3 +48,30 @@ One run (`run.sh`). A run that stops on an error is repeated from an empty folde
 ## Data
 
 Source: USSPACECOM / 18th Space Defense Squadron, via Space-Track.org. Aggregates only are published. Weather: GFZ Potsdam and NOAA SWPC.
+
+## Amendment, 2026-12-31: scored early, on the owner's ruling
+
+Written before any score of these events was computed; only events were counted. The text above is unchanged. As registered, this file had SHA-256 `ece45e12bcf79ee66e1ee448bdc12968a87e81c59806e3b59338a44754d9c8ac`, and `make-config.py` and `run.sh` stay as they were registered.
+
+**Reason.** The owner's ruling of 2026-12-31 (DigitalArsenal/spacedatanetwork-stack#4624) removes the hold until January: messages archived so far may be scored now, aggregates only.
+
+**What changes: the window, and two more arms.** The registered stopping rule (110 primary events, not before 2027-01-09) is not met, so **this is not the registered run.** The pass rules A to E, the minimum of 100 events, the statistics and the scorer are unchanged.
+
+| Window (final approaches) | Primary events with a row, counted before scoring | What it is |
+| --- | --- | --- |
+| `registered`: 2026-12-23 to 12-28 | 27 | approaches after registration |
+| `unseen`: 2026-12-21 to 12-28 | 30 | adds the two days after the 0727 test's window, which are before registration and in no earlier score |
+
+Both end at 2026-12-29T00:00Z, the last midnight that `make-config.py` accepts on 2026-12-31. Earlier approaches were all scored before (`../conjunction-miss-0727`, `../conjunction-miss-forward`) and are not added to reach 100.
+
+**Known before the run: no arm can pass.** Rule A needs 100 primary events, and rule B needs 20 in each lead bin. The verdict can only be FAIL for want of events. It says nothing by itself about accuracy, and the figures are descriptive.
+
+**Arms.** `0727-november` is the registered arm. `0737-november` and `0737-job` were not registered, so they are diagnostic: sdn-ap 0.7.37 (modules commit `6c1200a9`), same driver and SGP4 arc (flown by the same reader package as for 0.7.27). `job` is that build's own fit call on the forward arc, not the daily job's live recipe. All arms read the same weather, built by the pinned 0.7.27 code. 2026-12-22 cannot be built (a flux value is missing), so 12-21 serves, as registered.
+
+**Consequence.** The approaches from 2026-12-21 to 12-28 are now seen. A later test with enough events must be registered anew and start after them.
+
+Run: `run-4624.sh`, configurations by `make-config-4624.py`. Results: `../../results/conjunction-miss-new-events`.
+
+**Restarts, written before any score.** The run was started three times on 2026-12-31. The first stopped before any flight (the files were on a disk too busy to read), the second after arm S and before any fit (a package was missing beside the bindings). Nothing was scored. Each start used an empty folder and nothing in the method changed.
+
+**Collision probability, a diagnostic outside rules A to E** (`pc-diagnostic.mjs`, written before any score). For the primary rows of `0737-job`, conjunction-assessment 0.23.0 computes the probability from the 0.7.37 tools' stated covariance for public sets, with and without that build's candidate error mixtures, and it is compared with the provider's last published probability. The covariance sizes were measured on the daily job's records, not on this fit; the mixtures are candidates that no published record uses, and none exists under 600 km; the radii are the provider's exclusion volumes, read as meters.

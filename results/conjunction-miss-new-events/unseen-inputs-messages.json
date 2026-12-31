@@ -1,0 +1,79 @@
+{
+ "kind": "messages",
+ "configSha256": "523edc5f48c510e83eb2b750ebbca6cbfe1ae9220a4edaec3daa6ab41777a8f7",
+ "registered": false,
+ "missingDays": [],
+ "files": [
+  {
+   "file": "2026-12-17.json.gz",
+   "records": 212,
+   "sha256": "d764f09a47b25ac2dac1378e416b88b3923b3c58f6ca2fe6d9fdf4a1cad2db8f"
+  },
+  {
+   "file": "2026-12-18.json.gz",
+   "records": 193,
+   "sha256": "b21dec49e325e4787f49b21da508fef4c3c0a0c24de96cd76962a9cb9fca4cc8"
+  },
+  {
+   "file": "2026-12-19.json.gz",
+   "records": 193,
+   "sha256": "889b96a89ca206954b42215fd8cc29c2de36e439cf78cbb7f6f04271b317b4be"
+  },
+  {
+   "file": "2026-12-20.json.gz",
+   "records": 172,
+   "sha256": "3157f7c0ca098b64a6e5be3738dbd505ba5d2c1233de76ca9577725c0df27a77"
+  },
+  {
+   "file": "2026-12-21.json.gz",
+   "records": 108,
+   "sha256": "e6a9b2d42ff0d520edac4dfff53938b2660d0818708e9492325b9c0898a55828"
+  },
+  {
+   "file": "2026-12-22.json.gz",
+   "records": 89,
+   "sha256": "ca11b75c07c4a04476ccefb810e0f59791b7c2cad6ffb93132d9036337b64d7b"
+  },
+  {
+   "file": "2026-12-23.json.gz",
+   "records": 155,
+   "sha256": "5541e9a76e1aaee0232be13a5dc71f52a464e4c228b9b191c245739795baadb8"
+  },
+  {
+   "file": "2026-12-24.json.gz",
+   "records": 158,
+   "sha256": "0fbf248e218bbf92b6a909624e368d960143dd92edc4869bcbe14c59d0b9d3d8"
+  },
+  {
+   "file": "2026-12-25.json.gz",
+   "records": 211,
+   "sha256": "e67b6b34979234d3f600245994c205b68c7a4ae7dd1587ad3c82c83e8eb456f0"
+  },
+  {
+   "file": "2026-12-26.json.gz",
+   "records": 199,
+   "sha256": "6d0b37a549967430968703708e7b5ae3d350588022c301375be4c44b2f616788"
+  },
+  {
+   "file": "2026-12-27.json.gz",
+   "records": 184,
+   "sha256": "207d47b420b6211e86a1a72941ea7b6b6e545cd2f50a1fa334897ac556024fab"
+  },
+  {
+   "file": "2026-12-28.json.gz",
+   "records": 155,
+   "sha256": "fa3390c05ea2f6dd82a3b3d20180a3a57b5c3e2e165a750383d78e6256258957"
+  },
+  {
+   "file": "2026-12-29.json.gz",
+   "records": 189,
+   "sha256": "99e034a4b78fdb9305355a6865331898e6e1004fc0a243c8af590c51930ea11d"
+  },
+  {
+   "file": "2026-12-30.json.gz",
+   "records": 200,
+   "sha256": "6e9fa9823a74ec2a0663d35fa585133802e01beb4026eb72668b1312c5c77ad2"
+  }
+ ],
+ "aggregateSha256": "a64697eef9dbe2cc4466588b01316e9eb6d3268009a2e83efbc9dd182803d9ac"
+}

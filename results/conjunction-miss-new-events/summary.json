@@ -1,0 +1,796 @@
+{
+ "registered-0727-november": {
+  "window": {
+   "finalFrom": "2026-12-23T00:00:00Z",
+   "finalTo": "2026-12-29T00:00:00Z"
+  },
+  "version": "0.7.27",
+  "recipe": "november",
+  "eventsInWindow": 82,
+  "primaryEventsWithRow": 27,
+  "verdict": "FAIL",
+  "fits": {
+   "accepted": 300
+  },
+  "pooled": {
+   "events": 27,
+   "rows": 74,
+   "rowsBoth": 74,
+   "refused": 0,
+   "closerRows": 51,
+   "closerShare": 0.6891891891891891,
+   "medianErrorM": {
+    "W": 166.55793099872784,
+    "S": 308.12358050705404
+   },
+   "medianRatio": 0.540555613188179,
+   "error95M": {
+    "W": 1448.68907628741,
+    "S": 1596.9850933842952
+   },
+   "rowsFinalUnder1km": 68,
+   "missedUnder1km": {
+    "W": 7,
+    "S": 10
+   }
+  },
+  "leadBins": {
+   "0-0.5 d": {
+    "events": 25,
+    "rows": 25,
+    "rowsBoth": 25,
+    "refused": 0,
+    "closerRows": 17,
+    "closerShare": 0.68,
+    "medianErrorM": {
+     "W": 145.42669322326842,
+     "S": 256.07925293938206
+    },
+    "medianRatio": 0.5678972097661233,
+    "error95M": {
+     "W": 371.3188040654059,
+     "S": 1062.4186704792264
+    },
+    "rowsFinalUnder1km": 23,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 2
+    }
+   },
+   "0.5-1 d": {
+    "events": 22,
+    "rows": 22,
+    "rowsBoth": 22,
+    "refused": 0,
+    "closerRows": 13,
+    "closerShare": 0.5909090909090909,
+    "medianErrorM": {
+     "W": 194.9953307782108,
+     "S": 325.4707582361721
+    },
+    "medianRatio": 0.5991178188632107,
+    "error95M": {
+     "W": 1356.4794825095867,
+     "S": 1621.7117679573544
+    },
+    "rowsFinalUnder1km": 20,
+    "missedUnder1km": {
+     "W": 3,
+     "S": 4
+    }
+   },
+   "1-2 d": {
+    "events": 16,
+    "rows": 16,
+    "rowsBoth": 16,
+    "refused": 0,
+    "closerRows": 11,
+    "closerShare": 0.6875,
+    "medianErrorM": {
+     "W": 148.4923872840691,
+     "S": 308.0656497961803
+    },
+    "medianRatio": 0.48201539958224277,
+    "error95M": {
+     "W": 1008.2165781424933,
+     "S": 998.3008822383064
+    },
+    "rowsFinalUnder1km": 15,
+    "missedUnder1km": {
+     "W": 2,
+     "S": 3
+    }
+   },
+   "2-3 d": {
+    "events": 11,
+    "rows": 11,
+    "rowsBoth": 11,
+    "refused": 0,
+    "closerRows": 10,
+    "closerShare": 0.9090909090909091,
+    "medianErrorM": {
+     "W": 236.38757264693828,
+     "S": 420.2065921771763
+    },
+    "medianRatio": 0.5625508429607587,
+    "error95M": {
+     "W": 1228.7210748925527,
+     "S": 2204.701327439234
+    },
+    "rowsFinalUnder1km": 10,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 1
+    }
+   }
+  }
+ },
+ "registered-0737-job": {
+  "window": {
+   "finalFrom": "2026-12-23T00:00:00Z",
+   "finalTo": "2026-12-29T00:00:00Z"
+  },
+  "version": "0.7.37",
+  "recipe": "job",
+  "eventsInWindow": 82,
+  "primaryEventsWithRow": 27,
+  "verdict": "FAIL",
+  "fits": {
+   "accepted": 300
+  },
+  "pooled": {
+   "events": 27,
+   "rows": 74,
+   "rowsBoth": 74,
+   "refused": 0,
+   "closerRows": 51,
+   "closerShare": 0.6891891891891891,
+   "medianErrorM": {
+    "W": 170.55494154544715,
+    "S": 308.12358050705404
+   },
+   "medianRatio": 0.5535277152913084,
+   "error95M": {
+    "W": 1452.8674149597905,
+    "S": 1596.9850933842952
+   },
+   "rowsFinalUnder1km": 68,
+   "missedUnder1km": {
+    "W": 7,
+    "S": 10
+   }
+  },
+  "leadBins": {
+   "0-0.5 d": {
+    "events": 25,
+    "rows": 25,
+    "rowsBoth": 25,
+    "refused": 0,
+    "closerRows": 17,
+    "closerShare": 0.68,
+    "medianErrorM": {
+     "W": 135.6830744227048,
+     "S": 256.07925293938206
+    },
+    "medianRatio": 0.5298479781758153,
+    "error95M": {
+     "W": 371.5270978881364,
+     "S": 1062.4186704792264
+    },
+    "rowsFinalUnder1km": 23,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 2
+    }
+   },
+   "0.5-1 d": {
+    "events": 22,
+    "rows": 22,
+    "rowsBoth": 22,
+    "refused": 0,
+    "closerRows": 13,
+    "closerShare": 0.5909090909090909,
+    "medianErrorM": {
+     "W": 200.8946082180868,
+     "S": 325.4707582361721
+    },
+    "medianRatio": 0.6172431873966114,
+    "error95M": {
+     "W": 1358.9651313476497,
+     "S": 1621.7117679573544
+    },
+    "rowsFinalUnder1km": 20,
+    "missedUnder1km": {
+     "W": 3,
+     "S": 4
+    }
+   },
+   "1-2 d": {
+    "events": 16,
+    "rows": 16,
+    "rowsBoth": 16,
+    "refused": 0,
+    "closerRows": 11,
+    "closerShare": 0.6875,
+    "medianErrorM": {
+     "W": 152.6147918170879,
+     "S": 308.0656497961803
+    },
+    "medianRatio": 0.49539697761843804,
+    "error95M": {
+     "W": 1009.3250278588555,
+     "S": 998.3008822383064
+    },
+    "rowsFinalUnder1km": 15,
+    "missedUnder1km": {
+     "W": 2,
+     "S": 3
+    }
+   },
+   "2-3 d": {
+    "events": 11,
+    "rows": 11,
+    "rowsBoth": 11,
+    "refused": 0,
+    "closerRows": 10,
+    "closerShare": 0.9090909090909091,
+    "medianErrorM": {
+     "W": 237.62082228924885,
+     "S": 420.2065921771763
+    },
+    "medianRatio": 0.5654857080134958,
+    "error95M": {
+     "W": 1287.2582354718775,
+     "S": 2204.701327439234
+    },
+    "rowsFinalUnder1km": 10,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 1
+    }
+   }
+  }
+ },
+ "registered-0737-november": {
+  "window": {
+   "finalFrom": "2026-12-23T00:00:00Z",
+   "finalTo": "2026-12-29T00:00:00Z"
+  },
+  "version": "0.7.37",
+  "recipe": "november",
+  "eventsInWindow": 82,
+  "primaryEventsWithRow": 27,
+  "verdict": "FAIL",
+  "fits": {
+   "accepted": 300
+  },
+  "pooled": {
+   "events": 27,
+   "rows": 74,
+   "rowsBoth": 74,
+   "refused": 0,
+   "closerRows": 51,
+   "closerShare": 0.6891891891891891,
+   "medianErrorM": {
+    "W": 170.28052346477378,
+    "S": 308.12358050705404
+   },
+   "medianRatio": 0.5526371048413656,
+   "error95M": {
+    "W": 1449.7013189911936,
+    "S": 1596.9850933842952
+   },
+   "rowsFinalUnder1km": 68,
+   "missedUnder1km": {
+    "W": 7,
+    "S": 10
+   }
+  },
+  "leadBins": {
+   "0-0.5 d": {
+    "events": 25,
+    "rows": 25,
+    "rowsBoth": 25,
+    "refused": 0,
+    "closerRows": 17,
+    "closerShare": 0.68,
+    "medianErrorM": {
+     "W": 137.99290410683983,
+     "S": 256.07925293938206
+    },
+    "medianRatio": 0.5388679579579408,
+    "error95M": {
+     "W": 371.066539408708,
+     "S": 1062.4186704792264
+    },
+    "rowsFinalUnder1km": 23,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 2
+    }
+   },
+   "0.5-1 d": {
+    "events": 22,
+    "rows": 22,
+    "rowsBoth": 22,
+    "refused": 0,
+    "closerRows": 13,
+    "closerShare": 0.5909090909090909,
+    "medianErrorM": {
+     "W": 200.76135663170894,
+     "S": 325.4707582361721
+    },
+    "medianRatio": 0.6168337755431472,
+    "error95M": {
+     "W": 1356.6958004298995,
+     "S": 1621.7117679573544
+    },
+    "rowsFinalUnder1km": 20,
+    "missedUnder1km": {
+     "W": 3,
+     "S": 4
+    }
+   },
+   "1-2 d": {
+    "events": 16,
+    "rows": 16,
+    "rowsBoth": 16,
+    "refused": 0,
+    "closerRows": 11,
+    "closerShare": 0.6875,
+    "medianErrorM": {
+     "W": 151.51820463929516,
+     "S": 308.0656497961803
+    },
+    "medianRatio": 0.4918373883603748,
+    "error95M": {
+     "W": 1013.1863945650402,
+     "S": 998.3008822383064
+    },
+    "rowsFinalUnder1km": 15,
+    "missedUnder1km": {
+     "W": 2,
+     "S": 3
+    }
+   },
+   "2-3 d": {
+    "events": 11,
+    "rows": 11,
+    "rowsBoth": 11,
+    "refused": 0,
+    "closerRows": 10,
+    "closerShare": 0.9090909090909091,
+    "medianErrorM": {
+     "W": 236.38757337044342,
+     "S": 420.2065921771763
+    },
+    "medianRatio": 0.5625508446825431,
+    "error95M": {
+     "W": 1266.0304890436068,
+     "S": 2204.701327439234
+    },
+    "rowsFinalUnder1km": 10,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 1
+    }
+   }
+  }
+ },
+ "unseen-0727-november": {
+  "window": {
+   "finalFrom": "2026-12-21T00:00:00Z",
+   "finalTo": "2026-12-29T00:00:00Z"
+  },
+  "version": "0.7.27",
+  "recipe": "november",
+  "eventsInWindow": 111,
+  "primaryEventsWithRow": 30,
+  "verdict": "FAIL",
+  "fits": {
+   "accepted": 380
+  },
+  "pooled": {
+   "events": 30,
+   "rows": 78,
+   "rowsBoth": 78,
+   "refused": 0,
+   "closerRows": 52,
+   "closerShare": 0.6666666666666666,
+   "medianErrorM": {
+    "W": 173.746700542526,
+    "S": 267.87713421497756
+   },
+   "medianRatio": 0.6486059403752255,
+   "error95M": {
+    "W": 1396.1344791238835,
+    "S": 1588.7428685266088
+   },
+   "rowsFinalUnder1km": 72,
+   "missedUnder1km": {
+    "W": 7,
+    "S": 11
+   }
+  },
+  "leadBins": {
+   "0-0.5 d": {
+    "events": 28,
+    "rows": 28,
+    "rowsBoth": 28,
+    "refused": 0,
+    "closerRows": 18,
+    "closerShare": 0.6428571428571429,
+    "medianErrorM": {
+     "W": 178.00268974975285,
+     "S": 237.73445974427554
+    },
+    "medianRatio": 0.748745848377326,
+    "error95M": {
+     "W": 601.2572115183707,
+     "S": 1191.2159760502766
+    },
+    "rowsFinalUnder1km": 26,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 3
+    }
+   },
+   "0.5-1 d": {
+    "events": 23,
+    "rows": 23,
+    "rowsBoth": 23,
+    "refused": 0,
+    "closerRows": 13,
+    "closerShare": 0.5652173913043478,
+    "medianErrorM": {
+     "W": 216.2439610138956,
+     "S": 275.62109514586194
+    },
+    "medianRatio": 0.7845697039243559,
+    "error95M": {
+     "W": 1356.2404337679318,
+     "S": 1619.651211742933
+    },
+    "rowsFinalUnder1km": 21,
+    "missedUnder1km": {
+     "W": 3,
+     "S": 4
+    }
+   },
+   "1-2 d": {
+    "events": 16,
+    "rows": 16,
+    "rowsBoth": 16,
+    "refused": 0,
+    "closerRows": 11,
+    "closerShare": 0.6875,
+    "medianErrorM": {
+     "W": 148.4923872840691,
+     "S": 308.0656497961803
+    },
+    "medianRatio": 0.48201539958224277,
+    "error95M": {
+     "W": 1008.2165781424933,
+     "S": 998.3008822383064
+    },
+    "rowsFinalUnder1km": 15,
+    "missedUnder1km": {
+     "W": 2,
+     "S": 3
+    }
+   },
+   "2-3 d": {
+    "events": 11,
+    "rows": 11,
+    "rowsBoth": 11,
+    "refused": 0,
+    "closerRows": 10,
+    "closerShare": 0.9090909090909091,
+    "medianErrorM": {
+     "W": 236.38757264693828,
+     "S": 420.2065921771763
+    },
+    "medianRatio": 0.5625508429607587,
+    "error95M": {
+     "W": 1228.7210748925527,
+     "S": 2204.701327439234
+    },
+    "rowsFinalUnder1km": 10,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 1
+    }
+   }
+  }
+ },
+ "unseen-0737-job": {
+  "window": {
+   "finalFrom": "2026-12-21T00:00:00Z",
+   "finalTo": "2026-12-29T00:00:00Z"
+  },
+  "version": "0.7.37",
+  "recipe": "job",
+  "eventsInWindow": 111,
+  "primaryEventsWithRow": 30,
+  "verdict": "FAIL",
+  "fits": {
+   "accepted": 380
+  },
+  "pooled": {
+   "events": 30,
+   "rows": 78,
+   "rowsBoth": 78,
+   "refused": 0,
+   "closerRows": 52,
+   "closerShare": 0.6666666666666666,
+   "medianErrorM": {
+    "W": 177.4740497703013,
+    "S": 267.87713421497756
+   },
+   "medianRatio": 0.6625203389994246,
+   "error95M": {
+    "W": 1399.4804798935036,
+    "S": 1588.7428685266088
+   },
+   "rowsFinalUnder1km": 72,
+   "missedUnder1km": {
+    "W": 7,
+    "S": 11
+   }
+  },
+  "leadBins": {
+   "0-0.5 d": {
+    "events": 28,
+    "rows": 28,
+    "rowsBoth": 28,
+    "refused": 0,
+    "closerRows": 18,
+    "closerShare": 0.6428571428571429,
+    "medianErrorM": {
+     "W": 177.60804305716158,
+     "S": 237.73445974427554
+    },
+    "medianRatio": 0.7470858168740439,
+    "error95M": {
+     "W": 595.8625100201609,
+     "S": 1191.2159760502766
+    },
+    "rowsFinalUnder1km": 26,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 3
+    }
+   },
+   "0.5-1 d": {
+    "events": 23,
+    "rows": 23,
+    "rowsBoth": 23,
+    "refused": 0,
+    "closerRows": 13,
+    "closerShare": 0.5652173913043478,
+    "medianErrorM": {
+     "W": 227.81477417495609,
+     "S": 275.62109514586194
+    },
+    "medianRatio": 0.8265505731859668,
+    "error95M": {
+     "W": 1358.489984101508,
+     "S": 1619.651211742933
+    },
+    "rowsFinalUnder1km": 21,
+    "missedUnder1km": {
+     "W": 3,
+     "S": 4
+    }
+   },
+   "1-2 d": {
+    "events": 16,
+    "rows": 16,
+    "rowsBoth": 16,
+    "refused": 0,
+    "closerRows": 11,
+    "closerShare": 0.6875,
+    "medianErrorM": {
+     "W": 152.6147918170879,
+     "S": 308.0656497961803
+    },
+    "medianRatio": 0.49539697761843804,
+    "error95M": {
+     "W": 1009.3250278588555,
+     "S": 998.3008822383064
+    },
+    "rowsFinalUnder1km": 15,
+    "missedUnder1km": {
+     "W": 2,
+     "S": 3
+    }
+   },
+   "2-3 d": {
+    "events": 11,
+    "rows": 11,
+    "rowsBoth": 11,
+    "refused": 0,
+    "closerRows": 10,
+    "closerShare": 0.9090909090909091,
+    "medianErrorM": {
+     "W": 237.62082228924885,
+     "S": 420.2065921771763
+    },
+    "medianRatio": 0.5654857080134958,
+    "error95M": {
+     "W": 1287.2582354718775,
+     "S": 2204.701327439234
+    },
+    "rowsFinalUnder1km": 10,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 1
+    }
+   }
+  },
+  "probabilityDiagnostic": {
+   "rows": 78,
+   "withProbability": 66,
+   "without": {
+    "public set over 5 days old": 12
+   },
+   "rowsWithAMixture": 66,
+   "objectsByKind": {
+    "mid": 117,
+    "geo": 12,
+    "low": 3
+   },
+   "largestOrbitDifferenceM": 0.00025484354125637765,
+   "rowsWithProviderFinalPc": 60,
+   "mixture": {
+    "medianPc": 2.4453203551890486e-05,
+    "medianLog10RatioToProviderFinal": -1.1111224283319372,
+    "withinFactor10": 0.4,
+    "atLeast1e4": 7,
+    "atLeast1e4WhereProviderFinalIs": 7
+   },
+   "single": {
+    "medianPc": 2.3996076429837338e-05,
+    "medianLog10RatioToProviderFinal": -1.128633803623059,
+    "withinFactor10": 0.4166666666666667,
+    "atLeast1e4": 7,
+    "atLeast1e4WhereProviderFinalIs": 7
+   },
+   "providerSameMessage": {
+    "medianPc": 0.00023718095,
+    "medianLog10RatioToProviderFinal": -0.002874189695819303,
+    "withinFactor10": 0.9666666666666667,
+    "atLeast1e4": 60,
+    "atLeast1e4WhereProviderFinalIs": 60
+   },
+   "providerFinalAtLeast1e4": 60,
+   "medianMixtureOverSingle": 1.0456223014428065
+  }
+ },
+ "unseen-0737-november": {
+  "window": {
+   "finalFrom": "2026-12-21T00:00:00Z",
+   "finalTo": "2026-12-29T00:00:00Z"
+  },
+  "version": "0.7.37",
+  "recipe": "november",
+  "eventsInWindow": 111,
+  "primaryEventsWithRow": 30,
+  "verdict": "FAIL",
+  "fits": {
+   "accepted": 380
+  },
+  "pooled": {
+   "events": 30,
+   "rows": 78,
+   "rowsBoth": 78,
+   "refused": 0,
+   "closerRows": 52,
+   "closerShare": 0.6666666666666666,
+   "medianErrorM": {
+    "W": 174.61040324311946,
+    "S": 267.87713421497756
+   },
+   "medianRatio": 0.6518301898175102,
+   "error95M": {
+    "W": 1396.7189556491535,
+    "S": 1588.7428685266088
+   },
+   "rowsFinalUnder1km": 72,
+   "missedUnder1km": {
+    "W": 7,
+    "S": 11
+   }
+  },
+  "leadBins": {
+   "0-0.5 d": {
+    "events": 28,
+    "rows": 28,
+    "rowsBoth": 28,
+    "refused": 0,
+    "closerRows": 18,
+    "closerShare": 0.6428571428571429,
+    "medianErrorM": {
+     "W": 177.8090611553161,
+     "S": 237.73445974427554
+    },
+    "medianRatio": 0.7479313741330578,
+    "error95M": {
+     "W": 599.3774697463585,
+     "S": 1191.2159760502766
+    },
+    "rowsFinalUnder1km": 26,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 3
+    }
+   },
+   "0.5-1 d": {
+    "events": 23,
+    "rows": 23,
+    "rowsBoth": 23,
+    "refused": 0,
+    "closerRows": 13,
+    "closerShare": 0.5652173913043478,
+    "medianErrorM": {
+     "W": 227.78641880339063,
+     "S": 275.62109514586194
+    },
+    "medianRatio": 0.826447695096935,
+    "error95M": {
+     "W": 1356.4094177171728,
+     "S": 1619.651211742933
+    },
+    "rowsFinalUnder1km": 21,
+    "missedUnder1km": {
+     "W": 3,
+     "S": 4
+    }
+   },
+   "1-2 d": {
+    "events": 16,
+    "rows": 16,
+    "rowsBoth": 16,
+    "refused": 0,
+    "closerRows": 11,
+    "closerShare": 0.6875,
+    "medianErrorM": {
+     "W": 151.51820463929516,
+     "S": 308.0656497961803
+    },
+    "medianRatio": 0.4918373883603748,
+    "error95M": {
+     "W": 1013.1863945650402,
+     "S": 998.3008822383064
+    },
+    "rowsFinalUnder1km": 15,
+    "missedUnder1km": {
+     "W": 2,
+     "S": 3
+    }
+   },
+   "2-3 d": {
+    "events": 11,
+    "rows": 11,
+    "rowsBoth": 11,
+    "refused": 0,
+    "closerRows": 10,
+    "closerShare": 0.9090909090909091,
+    "medianErrorM": {
+     "W": 236.38757337044342,
+     "S": 420.2065921771763
+    },
+    "medianRatio": 0.5625508446825431,
+    "error95M": {
+     "W": 1266.0304890436068,
+     "S": 2204.701327439234
+    },
+    "rowsFinalUnder1km": 10,
+    "missedUnder1km": {
+     "W": 1,
+     "S": 1
+    }
+   }
+  }
+ }
+}
