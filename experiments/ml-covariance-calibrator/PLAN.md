@@ -68,6 +68,9 @@ would let the second component grow without end). An axis on which the reference
 nothing about the size; a lead group left without such rows takes the factors of the nearest one. For public sets an axis is learned only if at least 40 % of the group's rows can judge it.
 The records of the close-approach run come from one fit and those of the catalog from two, so the public back-tests are run both ways and `two_fits` tells them apart.
 
+The conformal step may also multiply w2 by 1, 1.5, 2, 3 or 4: with a fixed small weight no pair of scales gives 68 % and 95 % at once. Among settings within a hundredth of 68 % the likelihood of the
+calibration errors decides. For a mixture the median is that of the chi-square value with the same containment, which is d² itself for one Gaussian; mean d²/3 is taken from its total covariance, as said below.
+
 ## Scores
 
 Per kind of orbit (Starlink held, Starlink not held, under 600 km, 600 to 2,000 km) and day 0 to 5: 68, 95 and 99 % coverage, raw and with the reference's error; mean d²/3; median d;
